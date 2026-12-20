@@ -906,8 +906,7 @@ footer a{color:var(--accent); font-weight:700}
     <i class="fas fa-arrow-left"></i> <span class="ml">തിരികെ</span></button></div>
   <div class="lookup-card" id="ticketLookup">
     <h2 class="lookup-title ml"><i class="fas fa-ticket"></i> ഹാൾ ടിക്കറ്റ് ഡൗൺലോഡ്</h2>
-    <p class="lookup-desc ml">മൊബൈൽ നമ്പറും ജനന തീയ്യതിയും നൽകി ഹാൾ ടിക്കറ്റ് ഡൗൺലോഡ് ചെയ്യുക.
-      <b>ഫീസ് അടച്ചിരിക്കണം</b>.</p>
+    <p class="lookup-desc ml">മൊബൈൽ നമ്പറും ജനന തീയ്യതിയും നൽകി ഹാൾ ടിക്കറ്റ് ഡൗൺലോഡ് ചെയ്യുക.</p>
     <form id="ticketForm" onsubmit="return handleTicket(event)">
       <div class="row">
         <div class="field">
@@ -1562,7 +1561,6 @@ async function handleRecover(e){
       '<b>ജനന തീയ്യതി:</b> ' + formatDate(d.date_of_birth) + '<br>' +
       '<b>മൊബൈൽ:</b> ' + escapeHtml(d.mobile) + '<br>' +
       '<b>Status:</b> ' + escapeHtml(d.status || 'pending') + '<br>' +
-      '<b>ഫീസ് അടച്ചോ:</b> ' + (d.fee_paid ? '✅ അതെ' : '❌ ഇല്ല') + '<br>' +
       '<b>റിസൾട്ട്:</b> ' + (d.result_published ? (d.result || '—') : 'ഇനി പ്രഖ്യാപിച്ചിട്ടില്ല');
     document.getElementById('recResult').style.display = 'block';
   }catch(err){
@@ -1598,11 +1596,6 @@ async function handleTicket(e){
       return false;
     }
     const d = res.data;
-    if(!d.fee_paid){
-      msgEl.className = 'info-msg warn show';
-      msgEl.innerHTML = '<b>⚠ ഫീസ് അടച്ചിട്ടില്ല.</b><br>ഹാൾ ടിക്കറ്റ് ലഭിക്കാൻ അപേക്ഷാ ഫീസ് അടക്കണം. സംശയങ്ങൾക്ക് <a href="tel:' + CONFIG.PHONE + '" style="color:inherit;text-decoration:underline">' + CONFIG.PHONE + '</a>';
-      return false;
-    }
     out.innerHTML = buildHallTicketHtml(d, d.photoUrl);
     out.style.display = 'block';
     setTimeout(() => out.scrollIntoView({ behavior:'smooth', block:'start' }), 100);
