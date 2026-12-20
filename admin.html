@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#007A8E">
 <title>Little Scholars 2027 | Admin</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛠️</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Poppins:wght@400;500;600;700&family=Anek+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -36,6 +38,16 @@ button{font-family:inherit; cursor:pointer}
 .btn-danger:hover{background:#FFD6D6}
 .btn-success{background:linear-gradient(135deg,var(--mint),var(--mint-light)); color:#fff; box-shadow:0 6px 16px rgba(0,184,148,.3)}
 .btn-success:hover{transform:translateY(-2px)}
+
+/* ERROR OVERLAY */
+#errorOverlay{position:fixed; top:0; left:0; right:0; z-index:99999;
+  background:#C0392B; color:#fff; padding:1rem; font-size:.85rem;
+  box-shadow:0 4px 16px rgba(0,0,0,.3); display:none;
+  max-height:50vh; overflow-y:auto; font-family:monospace}
+#errorOverlay.show{display:block}
+#errorOverlay .err-title{font-weight:800; margin-bottom:.5rem; font-size:.95rem}
+#errorOverlay .err-close{float:right; background:none; border:none; color:#fff;
+  font-size:1.2rem; cursor:pointer; padding:0 .5rem}
 
 .login-screen{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:1.2rem;
   background:linear-gradient(135deg,#007A8E 0%,#009FB7 50%,#FF6600 100%)}
@@ -152,7 +164,6 @@ tr:hover{background:#F9FDFE}
 .score-total-value{font-size:1.4rem; color:var(--accent); font-family:'Baloo 2',sans-serif}
 @media (max-width:520px){.score-grid{grid-template-columns:1fr}}
 
-/* Settings panel */
 .toggle-row{display:flex; justify-content:space-between; align-items:center;
   gap:1rem; padding:.85rem 1rem; border-radius:12px;
   background:#F9FDFE; border:1.5px solid var(--border);
@@ -199,6 +210,14 @@ tr:hover{background:#F9FDFE}
 </head>
 <body>
 
+<!-- Error overlay -->
+<div id="errorOverlay">
+  <button class="err-close" onclick="this.parentElement.classList.remove('show')">✕</button>
+  <div class="err-title">⚠ Script Error</div>
+  <div id="errorText"></div>
+</div>
+
+<!-- Login -->
 <div class="login-screen" id="loginScreen">
   <div class="login-card">
     <img src="bsmart-logo.png" alt="b.smart" class="login-logo" onerror="this.style.display='none'">
@@ -221,6 +240,7 @@ tr:hover{background:#F9FDFE}
   </div>
 </div>
 
+<!-- Admin shell -->
 <div class="admin-shell" id="adminShell">
   <div class="admin-header">
     <div class="admin-header-left">
@@ -348,7 +368,6 @@ tr:hover{background:#F9FDFE}
         </div>
         <label class="toggle-switch"><input type="checkbox" id="setApply"><span class="toggle-slider"></span></label>
       </div>
-
       <div class="toggle-row">
         <div class="toggle-info">
           <div class="toggle-label ml"><i class="fas fa-search"></i> ID കണ്ടെത്തുക</div>
@@ -356,7 +375,6 @@ tr:hover{background:#F9FDFE}
         </div>
         <label class="toggle-switch"><input type="checkbox" id="setRecover"><span class="toggle-slider"></span></label>
       </div>
-
       <div class="toggle-row">
         <div class="toggle-info">
           <div class="toggle-label ml"><i class="fas fa-ticket"></i> ഹാൾ ടിക്കറ്റ്</div>
@@ -364,7 +382,6 @@ tr:hover{background:#F9FDFE}
         </div>
         <label class="toggle-switch"><input type="checkbox" id="setTicket"><span class="toggle-slider"></span></label>
       </div>
-
       <div class="toggle-row">
         <div class="toggle-info">
           <div class="toggle-label ml"><i class="fas fa-chart-line"></i> റിസൾട്ട്</div>
@@ -421,63 +438,143 @@ tr:hover{background:#F9FDFE}
 <div class="toast" id="toast"></div>
 
 <script>
+/* ============================================================
+   ERROR HANDLER
+   ============================================================ */
+function showError(msg){
+  const overlay = document.getElementById('errorOverlay');
+  const text = document.getElementById('errorText');
+  if(overlay && text){
+    text.textContent = (text.textContent ? text.textContent + '\n' : '') + msg;
+    overlay.classList.add('show');
+  }
+  console.error('[ADMIN ERROR]', msg);
+}
+window.addEventListener('error', (e) => {
+  showError(e.message + ' @ ' + (e.filename||'').split('/').pop() + ':' + e.lineno);
+});
+
+/* ============================================================
+   CONFIG
+   ============================================================ */
 const CONFIG = {
   SUPABASE_URL: 'https://nxtjmwboqsthnktfrolt.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_gnv155eL0C2s_VCtTZ0MvQ_jpuP2n6z',
   BUCKET: 'applications-photo',
   MAX_PER_SUBJECT: 20,
-  TOTAL_MAX: 100
+  TOTAL_MAX: 100,
+  EXAM_DATE: '2027-01-15'
 };
-const supabase = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+
+/* ============================================================
+   SUPABASE CLIENT — variable "sb" (NOT "supabase")
+   because @supabase/supabase-js declares window.supabase
+   ============================================================ */
+let sb = null;
+let initError = null;
+try {
+  if (typeof window.supabase === 'undefined' || !window.supabase.createClient) {
+    initError = 'Supabase SDK not loaded. Check internet.';
+  } else if (!CONFIG.SUPABASE_URL || CONFIG.SUPABASE_URL.includes('YOUR-PROJECT')) {
+    initError = 'CONFIG.SUPABASE_URL missing.';
+  } else if (!CONFIG.SUPABASE_ANON_KEY) {
+    initError = 'CONFIG.SUPABASE_ANON_KEY missing.';
+  } else {
+    sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+    console.log('✅ Admin: Supabase client initialized');
+  }
+} catch(e){
+  initError = 'Init failed: ' + e.message;
+}
+if (initError) { showError('⚠ ' + initError); }
+
 let allApplications = [];
 let currentEdit = null;
 
-/* AUTH */
-document.getElementById('loginForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const email = document.getElementById('loginEmail').value.trim();
-  const password = document.getElementById('loginPassword').value;
-  const errEl = document.getElementById('loginErr');
-  errEl.classList.remove('show');
-  try{
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if(error) throw error;
-    enterAdmin(data.user);
-  }catch(err){
-    errEl.textContent = err.message || 'Login failed';
-    errEl.classList.add('show');
-  }
-});
-async function checkSession(){
-  const { data: { session } } = await supabase.auth.getSession();
-  if(session && session.user) enterAdmin(session.user);
+/* ============================================================
+   AUTH
+   ============================================================ */
+const loginForm = document.getElementById('loginForm');
+if (loginForm) {
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!sb) { alert('Supabase not configured'); return; }
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const errEl = document.getElementById('loginErr');
+    errEl.classList.remove('show');
+
+    try{
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if(error) throw error;
+      enterAdmin(data.user);
+    }catch(err){
+      errEl.textContent = err.message || 'Login failed';
+      errEl.classList.add('show');
+      console.error('Login error:', err);
+    }
+  });
 }
+
+async function checkSession(){
+  if (!sb) return;
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session && session.user) {
+      console.log('✅ Existing session found:', session.user.email);
+      enterAdmin(session.user);
+    }
+  } catch(e){
+    console.warn('Session check failed:', e.message);
+  }
+}
+
 function enterAdmin(user){
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('adminShell').classList.add('show');
   document.getElementById('adminEmail').textContent = user.email || '';
   loadApplications();
 }
+
 async function logout(){
-  await supabase.auth.signOut();
+  if (!sb) { location.reload(); return; }
+  await sb.auth.signOut();
   location.reload();
 }
 
-/* LOAD + RENDER */
+/* ============================================================
+   LOAD + RENDER
+   ============================================================ */
 async function loadApplications(){
-  const { data, error } = await supabase.from('applications').select('*').order('id', { ascending: false });
-  if(error){ toast(error.message, 'error'); return; }
+  if (!sb) { toast('Supabase not configured', 'error'); return; }
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '<tr><td colspan="9" class="empty"><i class="fas fa-circle-notch fa-spin"></i>Loading...</td></tr>';
+
+  const { data, error } = await sb.from('applications').select('*').order('id', { ascending: false });
+  if(error){
+    console.error('Load error:', error);
+    toast('Load failed: ' + error.message, 'error');
+    tbody.innerHTML = `<tr><td colspan="9" class="empty"><i class="fas fa-triangle-exclamation"></i>Error: ${escapeHtml(error.message)}</td></tr>`;
+    return;
+  }
   allApplications = data || [];
+  console.log('✅ Loaded', allApplications.length, 'applications');
   updateStats();
   renderTable();
 }
+
 function updateStats(){
   document.getElementById('statTotal').textContent = allApplications.length;
-  document.getElementById('statAttended').textContent = allApplications.filter(a => a.exam_attended).length;
-  document.getElementById('statScored').textContent = allApplications.filter(a => a.total_marks !== null && a.total_marks !== undefined).length;
-  document.getElementById('statPublished').textContent = allApplications.filter(a => a.result_published).length;
-  document.getElementById('statNotified').textContent = allApplications.filter(a => a.result_notified_at).length;
+  document.getElementById('statAttended').textContent =
+    allApplications.filter(a => a.exam_attended).length;
+  document.getElementById('statScored').textContent =
+    allApplications.filter(a => a.total_marks !== null && a.total_marks !== undefined).length;
+  document.getElementById('statPublished').textContent =
+    allApplications.filter(a => a.result_published).length;
+  document.getElementById('statNotified').textContent =
+    allApplications.filter(a => a.result_notified_at).length;
 }
+
 function applyFilters(list){
   const search = document.getElementById('searchInput').value.trim().toLowerCase();
   const status = document.getElementById('statusFilter').value;
@@ -485,7 +582,8 @@ function applyFilters(list){
   const result = document.getElementById('resultFilter').value;
   return list.filter(a => {
     if(search){
-      const hay = [a.application_id, a.child_name, a.mobile, a.father_name, a.mother_name].join(' ').toLowerCase();
+      const hay = [a.application_id, a.child_name, a.mobile, a.father_name, a.mother_name]
+        .join(' ').toLowerCase();
       if(!hay.includes(search)) return false;
     }
     if(status && a.status !== status) return false;
@@ -496,6 +594,7 @@ function applyFilters(list){
     return true;
   });
 }
+
 function renderTable(){
   const list = applyFilters(allApplications);
   const tbody = document.getElementById('tableBody');
@@ -537,6 +636,7 @@ function renderTable(){
     </tr>
   `).join('');
 }
+
 function statusBadge(s){
   const map = { pending:'pending', verified:'verified', rejected:'rejected' };
   return `<span class="badge badge-${map[s] || 'pending'}">${escapeHtml(s || 'pending')}</span>`;
@@ -547,16 +647,21 @@ function resultBadge(r){
   return `<span class="badge badge-${map[r] || 'no'}">${escapeHtml(r)}</span>`;
 }
 
-/* EDIT MODAL */
+/* ============================================================
+   EDIT MODAL
+   ============================================================ */
 async function openEdit(appId, focusScores){
   const app = allApplications.find(a => a.application_id === appId);
   if(!app){ toast('Not found', 'error'); return; }
   currentEdit = app;
 
   let photoUrl = null;
-  if(app.photo_path){
-    const { data } = await supabase.storage.from(CONFIG.BUCKET).createSignedUrl(app.photo_path, 600);
-    photoUrl = data?.signedUrl;
+  if(app.photo_path && sb){
+    try {
+      const { data } = await sb.storage.from(CONFIG.BUCKET)
+        .createSignedUrl(app.photo_path, 600);
+      photoUrl = data?.signedUrl;
+    } catch(e){ console.warn('photo url:', e); }
   }
   const age = calcAge(app.date_of_birth);
   const ageStr = age ? `${age.years}y ${age.months}m` : '—';
@@ -564,7 +669,8 @@ async function openEdit(appId, focusScores){
   document.getElementById('editModalTitle').textContent = app.application_id;
   document.getElementById('editModalBody').innerHTML = `
     <div style="display:flex; gap:1rem; margin-bottom:1rem; align-items:flex-start">
-      ${photoUrl ? `<img src="${escapeHtml(photoUrl)}" class="photo-thumb" alt="Photo">`
+      ${photoUrl
+        ? `<img src="${escapeHtml(photoUrl)}" class="photo-thumb" alt="Photo">`
         : '<div class="photo-thumb" style="display:flex;align-items:center;justify-content:center"><i class="fas fa-user" style="color:#ccc;font-size:1.5rem"></i></div>'}
       <div style="flex:1">
         <div class="readonly" style="margin-bottom:.35rem"><b>${escapeHtml(app.child_name)}</b></div>
@@ -656,6 +762,7 @@ async function openEdit(appId, focusScores){
     }, 100);
   }
 }
+
 function calcTotal(){
   const ids = ['editQiraath','editHifz','editSpot','editGK','editMemory'];
   let total = 0;
@@ -665,12 +772,16 @@ function calcTotal(){
   });
   document.getElementById('editTotal').textContent = Math.round(total * 10) / 10;
 }
+
 function closeModal(){
   document.getElementById('editModal').classList.remove('show');
   currentEdit = null;
 }
+
 async function saveApplication(){
   if(!currentEdit) return;
+  if(!sb){ toast('Supabase not configured', 'error'); return; }
+
   const qiraath = parseFloat(document.getElementById('editQiraath').value);
   const hifz = parseFloat(document.getElementById('editHifz').value);
   const spot = parseFloat(document.getElementById('editSpot').value);
@@ -696,7 +807,7 @@ async function saveApplication(){
   };
   if(updates.status === 'verified') updates.verified_at = new Date().toISOString();
 
-  const { error } = await supabase.from('applications').update(updates)
+  const { error } = await sb.from('applications').update(updates)
     .eq('application_id', currentEdit.application_id);
   if(error){ toast('Save failed: ' + error.message, 'error'); return; }
   toast('✅ Saved', 'success');
@@ -704,10 +815,14 @@ async function saveApplication(){
   loadApplications();
 }
 
-/* RANKS */
+/* ============================================================
+   RANK RECALCULATION
+   ============================================================ */
 async function recalculateRanks(){
+  if(!sb){ toast('Supabase not configured', 'error'); return; }
   if(!confirm('എല്ലാ score-ഉള്ള വിദ്യാർത്ഥികളുടെയും rank വീണ്ടും കണക്കാക്കട്ടെ?')) return;
-  const { data, error } = await supabase.from('applications')
+
+  const { data, error } = await sb.from('applications')
     .select('application_id, total_marks, result')
     .not('total_marks', 'is', null)
     .order('total_marks', { ascending: false });
@@ -718,7 +833,7 @@ async function recalculateRanks(){
   for(let i = 0; i < data.length; i++){
     const app = data[i];
     if(app.total_marks !== prevMarks){ currentRank = i + 1; prevMarks = app.total_marks; }
-    const { error: ue } = await supabase.from('applications')
+    const { error: ue } = await sb.from('applications')
       .update({ rank: currentRank }).eq('application_id', app.application_id);
     if(!ue) success++;
   }
@@ -726,31 +841,45 @@ async function recalculateRanks(){
   loadApplications();
 }
 
-/* WHATSAPP RESULT */
+/* ============================================================
+   WHATSAPP RESULT NOTIFICATION
+   ============================================================ */
 async function sendResult(appId){
   const app = allApplications.find(a => a.application_id === appId);
   if(!app){ toast('Not found', 'error'); return; }
   if(!app.result_published || !app.result){ toast('ആദ്യം റിസൾട്ട് publish ചെയ്യുക', 'error'); return; }
   if(app.result_notified_at){ toast('ഇതിനകം അയച്ചിട്ടുണ്ട്', 'error'); return; }
+  if(!sb){ toast('Supabase not configured', 'error'); return; }
+
   const resultText = app.result + (app.rank ? ` — Rank ${app.rank}` : '');
   if(!confirm(`WhatsApp അയക്കുക?\n\n${app.child_name}\n${resultText}\n\n→ ${app.whatsapp || app.mobile}`)) return;
+
   toast('📤 അയക്കുന്നു...');
   try{
-    const { data, error } = await supabase.functions.invoke('send-result', { body:{ applicationId: appId } });
+    const { data, error } = await sb.functions.invoke('send-result',
+      { body:{ applicationId: appId } });
     if(error) throw error;
     if(data.ok){ toast('✅ WhatsApp അയച്ചു', 'success'); loadApplications(); }
     else { toast('Error: ' + (data.reason || 'Unknown'), 'error'); }
-  }catch(err){ console.error(err); toast('Error: ' + (err.message || 'Failed'), 'error'); }
+  }catch(err){
+    console.error(err);
+    toast('Error: ' + (err.message || 'Failed'), 'error');
+  }
 }
+
 async function sendAllResults(){
-  const pending = allApplications.filter(a => a.result_published && a.result && !a.result_notified_at);
+  if(!sb){ toast('Supabase not configured', 'error'); return; }
+  const pending = allApplications.filter(a =>
+    a.result_published && a.result && !a.result_notified_at
+  );
   if(!pending.length){ toast('അയക്കാൻ pending results ഇല്ല', 'error'); return; }
   if(!confirm(`📢 ${pending.length} വിദ്യാർത്ഥികൾക്ക് WhatsApp അയക്കുക?`)) return;
+
   let success = 0, failed = 0;
   toast(`📤 അയക്കുന്നു... 0/${pending.length}`);
   for(let i = 0; i < pending.length; i++){
     try{
-      const { data, error } = await supabase.functions.invoke('send-result',
+      const { data, error } = await sb.functions.invoke('send-result',
         { body:{ applicationId: pending[i].application_id } });
       if(!error && data?.ok) success++; else failed++;
     }catch(e){ failed++; }
@@ -761,19 +890,23 @@ async function sendAllResults(){
   loadApplications();
 }
 
-/* SETTINGS */
+/* ============================================================
+   SETTINGS
+   ============================================================ */
 let selectedAnnType = 'info';
+
 async function openSettings(){
+  if(!sb){ toast('Supabase not configured', 'error'); return; }
   try{
-    const { data, error } = await supabase.from('portal_settings').select('key, value');
+    const { data, error } = await sb.from('portal_settings').select('key, value');
     if(error) throw error;
     const s = {};
     (data || []).forEach(r => { s[r.key] = r.value; });
 
-    document.getElementById('setApply').checked = s.new_application_enabled !== 'false';
+    document.getElementById('setApply').checked   = s.new_application_enabled !== 'false';
     document.getElementById('setRecover').checked = s.recover_id_enabled !== 'false';
-    document.getElementById('setTicket').checked = s.hall_ticket_enabled !== 'false';
-    document.getElementById('setResult').checked = s.result_enabled !== 'false';
+    document.getElementById('setTicket').checked  = s.hall_ticket_enabled !== 'false';
+    document.getElementById('setResult').checked  = s.result_enabled !== 'false';
     document.getElementById('setAnnEnabled').checked = s.announcement_enabled === 'true';
     document.getElementById('setAnnText').value = s.announcement_text || '';
 
@@ -786,12 +919,21 @@ async function openSettings(){
     toast('Settings load failed: ' + err.message, 'error');
   }
 }
-function closeSettings(){ document.getElementById('settingsModal').classList.remove('show'); }
+
+function closeSettings(){
+  document.getElementById('settingsModal').classList.remove('show');
+}
+
 function toggleAnnouncementFields(){
   const on = document.getElementById('setAnnEnabled').checked;
   document.getElementById('annFields').style.display = on ? 'block' : 'none';
 }
-function selectAnnType(type){ selectedAnnType = type; updateAnnTypeUI(); }
+
+function selectAnnType(type){
+  selectedAnnType = type;
+  updateAnnTypeUI();
+}
+
 function updateAnnTypeUI(){
   document.querySelectorAll('.ann-type-btn').forEach(btn => {
     btn.classList.remove('active-info','active-warning','active-success','active-urgent');
@@ -800,7 +942,10 @@ function updateAnnTypeUI(){
     }
   });
 }
+
 async function saveSettings(){
+  if(!sb){ toast('Supabase not configured', 'error'); return; }
+
   const updates = [
     { key:'new_application_enabled', value: document.getElementById('setApply').checked ? 'true' : 'false' },
     { key:'recover_id_enabled',      value: document.getElementById('setRecover').checked ? 'true' : 'false' },
@@ -816,29 +961,43 @@ async function saveSettings(){
     if(!txt){ toast('⚠ Announcement text ശൂന്യമാക്കരുത്', 'error'); return; }
   }
 
-  const user = (await supabase.auth.getUser()).data?.user;
+  let userEmail = null;
+  try {
+    const { data } = await sb.auth.getUser();
+    userEmail = data?.user?.email || null;
+  } catch(e){}
+
   const now = new Date().toISOString();
   let success = 0;
   for(const u of updates){
-    const { error } = await supabase.from('portal_settings').upsert({
-      key: u.key, value: u.value, updated_at: now, updated_by: user?.email || null
+    const { error } = await sb.from('portal_settings').upsert({
+      key: u.key, value: u.value, updated_at: now, updated_by: userEmail
     }, { onConflict: 'key' });
     if(!error) success++;
   }
-  if(success === updates.length){ toast('✅ Settings saved', 'success'); closeSettings(); }
-  else { toast(`⚠ ${success}/${updates.length} saved`, 'error'); }
+
+  if(success === updates.length){
+    toast('✅ Settings saved', 'success');
+    closeSettings();
+  } else {
+    toast(`⚠ ${success}/${updates.length} saved — retry`, 'error');
+  }
 }
 
-/* CSV */
+/* ============================================================
+   CSV EXPORT
+   ============================================================ */
 function exportCSV(){
   const rows = applyFilters(allApplications);
   if(!rows.length){ toast('No data to export', 'error'); return; }
+
   const headers = ['application_id','child_name','dob','gender','mobile','whatsapp',
     'father_name','mother_name','address','panchayat','institution',
     'status','fee_paid','exam_attended',
     'qiraath_marks','hifz_marks','spot_marks','gk_marks','memory_marks','total_marks',
     'rank','result','result_published','result_notified_at','verified_by','application_date'];
   const lines = [headers.join(',')];
+
   rows.forEach(a => {
     const vals = headers.map(h => {
       let v = a[h] ?? '';
@@ -847,6 +1006,7 @@ function exportCSV(){
     });
     lines.push(vals.join(','));
   });
+
   const csv = '\ufeff' + lines.join('\n');
   const blob = new Blob([csv], { type:'text/csv;charset=utf-8' });
   const link = document.createElement('a');
@@ -857,10 +1017,12 @@ function exportCSV(){
   toast('📥 CSV Downloaded', 'success');
 }
 
-/* UTILITIES */
+/* ============================================================
+   UTILITIES
+   ============================================================ */
 function calcAge(dobStr){
   if(!dobStr) return null;
-  const dob = new Date(dobStr), ref = new Date('2027-01-15');
+  const dob = new Date(dobStr), ref = new Date(CONFIG.EXAM_DATE);
   if(isNaN(dob)) return null;
   let y = ref.getFullYear() - dob.getFullYear();
   let m = ref.getMonth() - dob.getMonth();
@@ -869,10 +1031,14 @@ function calcAge(dobStr){
   if(m < 0){ y--; m += 12; }
   return { years:y, months:m, days:d };
 }
+
 function escapeHtml(t){
   if(t === null || t === undefined) return '';
-  return String(t).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;' })[m]);
+  return String(t).replace(/[&<>"']/g, m => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'
+  })[m]);
 }
+
 function formatDate(s){
   if(!s) return '—';
   if(/^\d{4}-\d{2}-\d{2}/.test(s)){
@@ -881,11 +1047,15 @@ function formatDate(s){
   }
   return s;
 }
+
 function formatDateTime(iso){
   if(!iso) return '';
   const d = new Date(iso);
-  return d.toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+  return d.toLocaleString('en-IN', {
+    day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'
+  });
 }
+
 let toastTimer;
 function toast(msg, type){
   const el = document.getElementById('toast');
@@ -895,12 +1065,24 @@ function toast(msg, type){
   toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
 }
 
+/* ============================================================
+   EVENT LISTENERS + BOOT
+   ============================================================ */
 ['searchInput','statusFilter','feeFilter','resultFilter'].forEach(id => {
-  document.getElementById(id).addEventListener('input', renderTable);
-  document.getElementById(id).addEventListener('change', renderTable);
+  const el = document.getElementById(id);
+  if(el){
+    el.addEventListener('input', renderTable);
+    el.addEventListener('change', renderTable);
+  }
 });
 
-checkSession();
+/* Boot */
+document.addEventListener('DOMContentLoaded', () => {
+  console.log('🚀 Admin booting...');
+  console.log('   Supabase:', sb ? '✅' : '❌ ' + initError);
+  console.log('   URL:', CONFIG.SUPABASE_URL);
+  checkSession();
+});
 </script>
 </body>
 </html>
