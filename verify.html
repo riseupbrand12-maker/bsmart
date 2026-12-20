@@ -1,76 +1,1043 @@
-/* ============================================================
-   WHATSAPP RESULT NOTIFICATION
-   ============================================================ */
-async function sendResult(appId){
-  const app = allApplications.find(a => a.application_id === appId);
-  if(!app) { toast('Not found', 'error'); return; }
-  if(!app.result_published || !app.result){
-    toast('ആദ്യം റിസൾട്ട് publish ചെയ്യുക', 'error'); return;
-  }
-  if(app.result_notified_at){
-    toast('ഇതിനകം അയച്ചിട്ടുണ്ട്', 'error'); return;
-  }
+<!doctype html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#007A8E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>QR Verify | Little Scholars 2027</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📷</text></svg>">
 
-  const resultText = app.result + (app.rank ? ` — Rank ${app.rank}` : '');
-  if(!confirm(`WhatsApp അയക്കുക?\n\n${app.child_name}\n${resultText}\n\n→ ${app.whatsapp || app.mobile}`)) return;
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Poppins:wght@400;500;600;700&family=Anek+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
-  toast('📤 അയക്കുന്നു...');
+<style>
+:root{
+  --primary:#007A8E; --primary-dark:#005A69; --primary-light:#38B6C9;
+  --accent:#FF6600; --accent-2:#FFB347;
+  --mint:#00B894; --mint-light:#55EFC4; --coral:#FF6B6B;
+  --bg:#F4FAFC; --card:#FFFFFF; --text:#22313F; --muted:#607D8B;
+  --border:#DCEEF2; --transition:all .3s ease;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0; font-family:'Poppins','Anek Malayalam',sans-serif;
+  background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden}
+.ml{font-family:'Anek Malayalam','Poppins',sans-serif}
+h1,h2,h3{font-family:'Baloo 2','Anek Malayalam',sans-serif}
+button{font-family:inherit; cursor:pointer}
+
+/* ERROR OVERLAY */
+#errorOverlay{position:fixed; top:0; left:0; right:0; z-index:99999;
+  background:#C0392B; color:#fff; padding:1rem; font-size:.82rem;
+  font-family:monospace; display:none; max-height:50vh; overflow-y:auto;
+  box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#errorOverlay.show{display:block}
+#errorOverlay .err-close{float:right; background:none; border:none; color:#fff;
+  font-size:1.2rem; cursor:pointer; padding:0 .5rem}
+
+/* Header */
+.vh-header{
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  color:#fff; padding:1rem 1.2rem;
+  display:flex; align-items:center; justify-content:space-between;
+  gap:1rem; box-shadow:0 4px 16px rgba(0,122,142,.2);
+  padding-top:calc(1rem + env(safe-area-inset-top));
+  position:sticky; top:0; z-index:50;
+}
+.vh-brand{display:flex; align-items:center; gap:.6rem}
+.vh-brand img{
+  height:36px; background:#fff; padding:.25rem .5rem;
+  border-radius:8px; object-fit:contain;
+}
+.vh-brand h1{margin:0; font-size:1rem; line-height:1.15}
+.vh-brand small{
+  display:block; font-size:.68rem; opacity:.85;
+  font-weight:500; margin-top:2px;
+}
+.vh-mode{
+  display:inline-flex; align-items:center; gap:.4rem;
+  font-size:.72rem; font-weight:700; padding:.4rem .8rem;
+  border-radius:999px; background:rgba(255,255,255,.2);
+  border:1px solid rgba(255,255,255,.35); white-space:nowrap;
+  transition:var(--transition);
+}
+.vh-mode.attendance{background:rgba(255,102,0,.35); border-color:rgba(255,102,0,.6)}
+.vh-mode i{font-size:.8rem}
+
+/* Screens */
+.screen{padding:1.2rem; max-width:600px; margin:0 auto; padding-bottom:3rem}
+.screen.hidden{display:none}
+
+/* Mode cards */
+.mode-card{
+  background:#fff; border-radius:20px; padding:1.8rem 1.4rem;
+  margin-bottom:1rem; border:2px solid var(--border);
+  text-align:center; cursor:pointer; transition:var(--transition);
+  box-shadow:0 8px 24px rgba(0,122,142,.08);
+}
+.mode-card:hover{
+  transform:translateY(-3px); box-shadow:0 16px 36px rgba(0,122,142,.16);
+  border-color:var(--primary-light);
+}
+.mode-card:active{transform:scale(.98)}
+.mode-icon{
+  width:72px; height:72px; border-radius:20px; margin:0 auto .9rem;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.8rem; color:#fff;
+  box-shadow:0 8px 20px rgba(0,122,142,.25);
+  transition:var(--transition);
+}
+.mode-card:hover .mode-icon{transform:rotate(-8deg) scale(1.05)}
+.mi-verify{background:linear-gradient(135deg,var(--primary),var(--primary-light))}
+.mi-attend{background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.mode-title{
+  font-size:1.15rem; font-weight:800; color:var(--primary-dark);
+  margin-bottom:.3rem; font-family:'Anek Malayalam','Poppins',sans-serif;
+}
+.mode-desc{font-size:.82rem; color:var(--muted); line-height:1.5}
+
+/* Auth badge */
+.auth-badge{
+  display:inline-flex; align-items:center; gap:.4rem;
+  background:#E6FBF3; color:#007A5E; padding:.35rem .75rem;
+  border-radius:999px; font-size:.72rem; font-weight:700;
+  margin-top:.6rem; border:1px solid #B8F0DC;
+}
+.auth-badge.off{background:#FFF4E0; color:#8A6D3B; border-color:#FFE0A3}
+
+/* Scanner */
+.scanner-wrap{
+  background:#000; border-radius:20px; overflow:hidden;
+  position:relative; min-height:320px; margin-bottom:1rem;
+  display:flex; align-items:center; justify-content:center;
+  border:3px solid var(--primary-light);
+}
+#qrReader{width:100%; height:100%}
+#qrReader video{border-radius:14px}
+.scanner-hint{
+  position:absolute; bottom:12px; left:50%;
+  transform:translateX(-50%);
+  background:rgba(0,0,0,.78); color:#fff;
+  padding:.5rem 1rem; border-radius:999px;
+  font-size:.78rem; font-weight:600;
+  backdrop-filter:blur(6px); white-space:nowrap;
+  box-shadow:0 4px 12px rgba(0,0,0,.3);
+}
+.scanner-frame{
+  position:absolute; inset:0; pointer-events:none;
+  border-radius:14px; overflow:hidden;
+}
+.scanner-frame::before, .scanner-frame::after{
+  content:''; position:absolute; width:40px; height:40px;
+  border:4px solid var(--accent);
+}
+.scanner-frame::before{top:16px; left:16px; border-right:none; border-bottom:none; border-radius:14px 0 0 0}
+.scanner-frame::after{bottom:16px; right:16px; border-left:none; border-top:none; border-radius:0 0 14px 0}
+
+.scan-btn{
+  width:100%; padding:.9rem; border-radius:14px;
+  border:none; font-weight:700; font-size:.95rem;
+  margin-bottom:.5rem; min-height:50px;
+  display:flex; align-items:center; justify-content:center;
+  gap:.5rem; transition:var(--transition);
+  font-family:'Poppins','Anek Malayalam',sans-serif;
+}
+.scan-btn:active{transform:scale(.98)}
+.scan-btn.stop{background:#FFEAEA; color:#C0392B; border:1.5px solid #FFC9C9}
+.scan-btn.manual{background:#EEF6F8; color:var(--primary-dark); border:1.5px solid var(--border)}
+.scan-btn.primary{
+  background:linear-gradient(135deg,var(--primary),#009FB7);
+  color:#fff; box-shadow:0 6px 16px rgba(0,122,142,.3);
+}
+.scan-btn.primary:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,122,142,.4)}
+.scan-btn:disabled{opacity:.5; cursor:not-allowed; transform:none}
+
+/* Manual entry */
+.manual-box{
+  background:#fff; border-radius:16px; padding:1.2rem;
+  border:2px solid var(--border); margin-bottom:1rem;
+  box-shadow:0 4px 14px rgba(0,122,142,.08);
+}
+.manual-box label{
+  display:block; font-size:.78rem; font-weight:700;
+  color:var(--primary-dark); margin-bottom:.4rem;
+}
+.manual-input{
+  width:100%; padding:.8rem 1rem; font-size:16px;
+  font-family:'Poppins','Anek Malayalam',sans-serif;
+  border:2px solid var(--border); border-radius:12px;
+  background:#F9FDFE; outline:none; transition:var(--transition);
+  text-transform:uppercase; letter-spacing:.5px;
+  font-weight:600;
+}
+.manual-input:focus{
+  border-color:var(--primary); background:#fff;
+  box-shadow:0 0 0 4px rgba(0,122,142,.12);
+}
+
+/* Result card */
+.result-card{
+  background:#fff; border-radius:20px; overflow:hidden;
+  box-shadow:0 12px 32px rgba(0,122,142,.12);
+  border:2px solid var(--border); margin-bottom:1rem;
+  animation:slideUp .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes slideUp{
+  from{opacity:0; transform:translateY(20px)}
+  to{opacity:1; transform:translateY(0)}
+}
+.result-banner{
+  padding:1.3rem 1rem; text-align:center; color:#fff;
+  position:relative;
+}
+.result-banner.valid{background:linear-gradient(135deg,#00B894,#55EFC4)}
+.result-banner.invalid{background:linear-gradient(135deg,#FF6B6B,#FF9F43)}
+.result-banner.attended{background:linear-gradient(135deg,#007A8E,#38B6C9)}
+.result-banner.loading{background:linear-gradient(135deg,#607D8B,#90A4AE)}
+.result-icon{font-size:2.5rem; margin-bottom:.4rem; display:block; line-height:1}
+.result-title{
+  font-size:1.3rem; font-weight:800; margin:0;
+  font-family:'Baloo 2','Anek Malayalam',sans-serif;
+}
+.result-sub{font-size:.82rem; opacity:.95; margin:.3rem 0 0; font-weight:600}
+
+/* Student info */
+.student-info{
+  padding:1.2rem; display:flex; gap:1rem; align-items:flex-start;
+}
+.student-photo{
+  width:90px; height:115px; border-radius:12px;
+  object-fit:cover; border:3px solid var(--accent);
+  flex-shrink:0; background:#F9FDFE;
+}
+.student-photo-placeholder{
+  width:90px; height:115px; border-radius:12px;
+  border:3px solid var(--border); background:#F9FDFE;
+  display:flex; align-items:center; justify-content:center;
+  color:#ccc; font-size:2rem; flex-shrink:0;
+}
+.student-meta{flex:1; min-width:0}
+.student-meta h3{
+  margin:0 0 .3rem; font-size:1.1rem; color:var(--primary-dark);
+  line-height:1.2; font-family:'Anek Malayalam','Poppins',sans-serif;
+}
+.student-id{
+  font-family:'Baloo 2',monospace; font-size:.82rem; font-weight:800;
+  color:var(--accent); letter-spacing:.5px; margin-bottom:.4rem;
+}
+.student-detail{
+  font-size:.82rem; color:var(--muted); line-height:1.7;
+  font-family:'Anek Malayalam','Poppins',sans-serif;
+}
+.student-detail b{color:var(--primary-dark); font-weight:700}
+
+/* Check grid */
+.check-grid{
+  padding:0 1.2rem 1.2rem;
+  display:grid; grid-template-columns:1fr 1fr 1fr; gap:.5rem;
+}
+.check-item{
+  background:#F9FDFE; border-radius:12px; padding:.7rem .5rem;
+  text-align:center; border:1.5px solid var(--border);
+  font-size:.72rem; font-weight:700;
+}
+.check-item.ok{background:#E6FBF3; border-color:#B8F0DC; color:#007A5E}
+.check-item.fail{background:#FFEAEA; border-color:#FFC9C9; color:#C0392B}
+.check-item i{display:block; font-size:1.2rem; margin-bottom:.25rem}
+.check-item span{display:block; font-weight:700}
+
+/* Attendance */
+.attendance-box{padding:0 1.2rem 1.2rem}
+.attendance-status{
+  background:#F9FDFE; border-radius:14px; padding:1rem;
+  border:2px dashed var(--border); text-align:center;
+  margin-bottom:1rem;
+}
+.attendance-status.marked{
+  background:#E6FBF3; border-color:#B8F0DC; border-style:solid;
+}
+.attendance-status.not-marked{
+  background:#FFF4E0; border-color:#FFE0A3; border-style:solid;
+}
+.attendance-label{
+  font-size:.72rem; font-weight:700; color:var(--muted);
+  text-transform:uppercase; letter-spacing:.5px; margin-bottom:.3rem;
+}
+.attendance-value{
+  font-size:.9rem; font-weight:800; color:var(--primary-dark);
+  font-family:'Anek Malayalam','Poppins',sans-serif;
+}
+.attendance-time{font-size:.72rem; color:var(--muted); margin-top:.25rem}
+
+.action-btn{
+  width:100%; padding:.9rem; border-radius:14px; border:none;
+  font-weight:800; font-size:.95rem; min-height:52px;
+  display:flex; align-items:center; justify-content:center;
+  gap:.55rem; transition:var(--transition);
+  font-family:'Baloo 2','Anek Malayalam',sans-serif;
+}
+.action-btn:active{transform:scale(.98)}
+.action-btn.mark{
+  background:linear-gradient(135deg,var(--mint),var(--mint-light));
+  color:#fff; box-shadow:0 6px 16px rgba(0,184,148,.35);
+}
+.action-btn.mark:hover:not(:disabled){transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,184,148,.45)}
+.action-btn.mark:disabled{opacity:.55; cursor:not-allowed}
+.action-btn.scan-next{
+  background:#EEF6F8; color:var(--primary-dark); margin-top:.5rem;
+  border:1.5px solid var(--border);
+}
+.action-btn.scan-next:hover{background:#DCEEF2}
+
+/* Login modal */
+.modal-backdrop{
+  position:fixed; inset:0; background:rgba(0,0,0,.6);
+  z-index:100; display:none; align-items:center;
+  justify-content:center; padding:1rem;
+}
+.modal-backdrop.show{display:flex}
+.modal{
+  background:#fff; border-radius:20px; max-width:380px; width:100%;
+  padding:1.8rem 1.5rem;
+  box-shadow:0 24px 60px rgba(0,0,0,.35);
+  animation:popIn .3s ease;
+}
+@keyframes popIn{from{opacity:0; transform:scale(.92)}to{opacity:1; transform:scale(1)}}
+.modal-title{
+  font-size:1.2rem; font-weight:800; color:var(--primary-dark);
+  text-align:center; margin:0 0 .3rem;
+  font-family:'Anek Malayalam','Poppins',sans-serif;
+}
+.modal-sub{
+  text-align:center; color:var(--muted); font-size:.82rem;
+  margin-bottom:1.2rem;
+  font-family:'Anek Malayalam','Poppins',sans-serif;
+}
+.modal-err{
+  background:#FFEAEA; color:#C0392B; padding:.6rem .9rem;
+  border-radius:10px; font-size:.82rem; margin-bottom:.9rem;
+  display:none; border:1.5px solid #FFC9C9;
+}
+.modal-err.show{display:block}
+.modal .manual-input{margin-bottom:.85rem}
+
+/* Toast */
+.toast{
+  position:fixed; bottom:20px; left:50%;
+  transform:translateX(-50%) translateY(100px);
+  background:var(--primary-dark); color:#fff;
+  padding:.75rem 1.3rem; border-radius:12px;
+  font-size:.88rem; font-weight:600; opacity:0;
+  transition:all .3s ease; z-index:200;
+  box-shadow:0 10px 30px rgba(0,0,0,.25);
+  max-width:90vw; text-align:center;
+  font-family:'Anek Malayalam','Poppins',sans-serif;
+}
+.toast.show{transform:translateX(-50%) translateY(0); opacity:1}
+.toast.error{background:#C0392B}
+.toast.success{background:#007A5E}
+
+/* Mobile */
+@media (max-width:480px){
+  .student-info{flex-direction:column; align-items:center; text-align:center}
+  .student-photo, .student-photo-placeholder{margin:0 auto}
+  .check-grid{grid-template-columns:1fr 1fr 1fr}
+  .vh-brand h1{font-size:.92rem}
+  .result-title{font-size:1.15rem}
+}
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{animation-duration:.01ms !important; transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+
+<!-- Error overlay -->
+<div id="errorOverlay">
+  <button class="err-close" onclick="this.parentElement.classList.remove('show')">✕</button>
+  <div style="font-weight:800; margin-bottom:.4rem">⚠ Script Error</div>
+  <div id="errorText"></div>
+</div>
+
+<!-- Header -->
+<header class="vh-header">
+  <div class="vh-brand">
+    <img src="bsmart-logo.png" alt="b.smart" onerror="this.style.display='none'">
+    <div>
+      <h1>QR Verify</h1>
+      <small>Little Scholars 2027</small>
+    </div>
+  </div>
+  <div class="vh-mode" id="modeBadge">
+    <i class="fas fa-eye"></i> <span>Verify</span>
+  </div>
+</header>
+
+<!-- SCREEN 1: Mode select -->
+<div class="screen" id="screenMode">
+  <div class="mode-card" onclick="startScanner('verify')">
+    <div class="mode-icon mi-verify"><i class="fas fa-qrcode"></i></div>
+    <div class="mode-title">ടിക്കറ്റ് വെരിഫൈ ചെയ്യുക</div>
+    <div class="mode-desc">QR scan ചെയ്ത് വിദ്യാർത്ഥിയുടെ വിവരങ്ങൾ പരിശോധിക്കുക</div>
+  </div>
+
+  <div class="mode-card" onclick="requestAttendanceMode()">
+    <div class="mode-icon mi-attend"><i class="fas fa-clipboard-check"></i></div>
+    <div class="mode-title">ഹാജർ രേഖപ്പെടുത്തുക</div>
+    <div class="mode-desc">Staff login ആവശ്യമാണ് • പരീക്ഷാ ഹാളിലേക്ക്</div>
+    <div class="auth-badge" id="authBadge">
+      <i class="fas fa-lock"></i> <span>Not logged in</span>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 2: Scanner -->
+<div class="screen hidden" id="screenScan">
+  <div class="scanner-wrap">
+    <div id="qrReader"></div>
+    <div class="scanner-frame"></div>
+    <div class="scanner-hint" id="scanHint">QR കോഡ് ഫ്രെയിമിൽ കാണിക്കുക</div>
+  </div>
+  <button class="scan-btn stop" id="stopBtn" onclick="stopScanner()">
+    <i class="fas fa-stop"></i> <span>സ്കാനർ നിർത്തുക</span>
+  </button>
+  <button class="scan-btn manual" onclick="showManualEntry()">
+    <i class="fas fa-keyboard"></i> <span>Manual ID നൽകുക</span>
+  </button>
+</div>
+
+<!-- SCREEN 3: Manual entry -->
+<div class="screen hidden" id="screenManual">
+  <div class="manual-box">
+    <label>Application ID നൽകുക</label>
+    <input class="manual-input" type="text" id="manualId"
+           placeholder="LSS-2027-0001" autocomplete="off"
+           onkeydown="if(event.key==='Enter'){ event.preventDefault(); lookupManual(); }">
+    <button class="scan-btn primary" style="margin-top:.8rem" onclick="lookupManual()">
+      <i class="fas fa-search"></i> <span>പരിശോധിക്കുക</span>
+    </button>
+    <button class="scan-btn manual" onclick="backToMode()">
+      <i class="fas fa-arrow-left"></i> <span>തിരികെ</span>
+    </button>
+  </div>
+</div>
+
+<!-- SCREEN 4: Result -->
+<div class="screen hidden" id="screenResult">
+  <div class="result-card" id="resultCard"></div>
+  <button class="action-btn scan-next" onclick="scanNext()">
+    <i class="fas fa-qrcode"></i> <span>അടുത്തത് സ്കാൻ ചെയ്യുക</span>
+  </button>
+  <button class="action-btn scan-next" onclick="backToMode()" style="margin-top:.3rem">
+    <i class="fas fa-home"></i> <span>Main Menu</span>
+  </button>
+</div>
+
+<!-- Login modal -->
+<div class="modal-backdrop" id="loginModal">
+  <div class="modal">
+    <h2 class="modal-title">Staff Login</h2>
+    <p class="modal-sub">ഹാജർ രേഖപ്പെടുത്താൻ login ചെയ്യുക</p>
+    <div class="modal-err" id="loginErr"></div>
+    <input class="manual-input" type="email" id="loginEmail"
+           placeholder="Email" autocomplete="email"
+           onkeydown="if(event.key==='Enter'){ event.preventDefault(); doLogin(); }">
+    <input class="manual-input" type="password" id="loginPassword"
+           placeholder="Password" autocomplete="current-password"
+           onkeydown="if(event.key==='Enter'){ event.preventDefault(); doLogin(); }">
+    <button class="scan-btn primary" onclick="doLogin()">
+      <i class="fas fa-sign-in-alt"></i> <span>Login</span>
+    </button>
+    <button class="scan-btn manual" onclick="closeLogin()">
+      <span>Cancel</span>
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   ERROR HANDLER
+   ═══════════════════════════════════════════════════════════ */
+function showError(msg){
+  const o = document.getElementById('errorOverlay');
+  const t = document.getElementById('errorText');
+  if(o && t){
+    t.textContent = (t.textContent ? t.textContent + '\n' : '') + msg;
+    o.classList.add('show');
+  }
+  console.error('[VERIFY ERROR]', msg);
+}
+window.addEventListener('error', e => {
+  showError(e.message + ' @ ' + (e.filename||'').split('/').pop() + ':' + e.lineno);
+});
+
+/* ═══════════════════════════════════════════════════════════
+   CONFIG + SUPABASE CLIENT (variable "sb" — NOT "supabase")
+   ═══════════════════════════════════════════════════════════ */
+const CONFIG = {
+  SUPABASE_URL: 'https://nxtjmwboqsthnktfrolt.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_gnv155eL0C2s_VCtTZ0MvQ_jpuP2n6z'
+};
+
+let sb = null;
+let initError = null;
+try {
+  if (typeof window.supabase === 'undefined' || !window.supabase.createClient) {
+    initError = 'Supabase SDK not loaded. Check internet.';
+  } else if (!CONFIG.SUPABASE_URL.includes('supabase.co')) {
+    initError = 'Invalid SUPABASE_URL';
+  } else if (!CONFIG.SUPABASE_ANON_KEY) {
+    initError = 'Missing SUPABASE_ANON_KEY';
+  } else {
+    sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+    console.log('✅ Verify: Supabase ready');
+  }
+} catch(e){
+  initError = 'Init failed: ' + e.message;
+}
+if (initError) showError('⚠ ' + initError);
+
+/* ═══════════════════════════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════════════════════════ */
+let scanner = null;
+let scanning = false;
+let currentMode = 'verify';  // 'verify' | 'attendance'
+let currentUser = null;
+let lastResult = null;
+let manualFallbackOpen = false;
+
+/* ═══════════════════════════════════════════════════════════
+   SESSION CHECK
+   ═══════════════════════════════════════════════════════════ */
+(async () => {
+  if (!sb) return;
   try {
-    const { data, error } = await sb.functions.invoke('send-result', {
-      body: { applicationId: appId }
-    });
-    if(error) throw error;
-    if(data.ok){
-      toast('✅ WhatsApp അയച്ചു', 'success');
-      loadApplications();
-    } else {
-      toast('Error: ' + (data.reason || 'Unknown'), 'error');
+    const { data: { session } } = await sb.auth.getSession();
+    if (session?.user) {
+      currentUser = session.user;
+      console.log('✅ Session:', currentUser.email);
+      updateAuthBadge();
     }
-  } catch(err){
-    console.error(err);
-    toast('Error: ' + (err.message || 'Failed'), 'error');
+  } catch(e){ console.warn('Session:', e); }
+})();
+
+function updateAuthBadge(){
+  const badge = document.getElementById('authBadge');
+  if(!badge) return;
+  if(currentUser){
+    badge.className = 'auth-badge';
+    badge.innerHTML = `<i class="fas fa-check-circle"></i> <span>${escapeHtml(currentUser.email)}</span>`;
+  } else {
+    badge.className = 'auth-badge off';
+    badge.innerHTML = `<i class="fas fa-lock"></i> <span>Not logged in</span>`;
   }
 }
 
-async function sendAllResults(){
-  const pending = allApplications.filter(a =>
-    a.result_published && a.result && !a.result_notified_at
-  );
-  if(!pending.length){
-    toast('അയക്കാൻ pending results ഇല്ല', 'error'); return;
+/* ═══════════════════════════════════════════════════════════
+   MODE SWITCH
+   ═══════════════════════════════════════════════════════════ */
+function setMode(mode){
+  currentMode = mode;
+  const badge = document.getElementById('modeBadge');
+  if(!badge) return;
+
+  if(mode === 'attendance'){
+    badge.className = 'vh-mode attendance';
+    badge.innerHTML = '<i class="fas fa-clipboard-check"></i> <span>Attendance</span>';
+  } else {
+    badge.className = 'vh-mode';
+    badge.innerHTML = '<i class="fas fa-eye"></i> <span>Verify</span>';
   }
-  if(!confirm(
-    `📢 ${pending.length} വിദ്യാർത്ഥികൾക്ക് WhatsApp അയക്കുക?\n\n` +
-    `ഇത് ഒരിക്കൽ മാത്രം — duplicate അയക്കില്ല.`
-  )) return;
+}
 
-  let success = 0, failed = 0;
-  toast(`📤 അയക്കുന്നു... 0/${pending.length}`);
+function requestAttendanceMode(){
+  if(currentUser){ startScanner('attendance'); return; }
+  document.getElementById('loginModal').classList.add('show');
+  setTimeout(() => document.getElementById('loginEmail').focus(), 250);
+}
 
-  for(let i = 0; i < pending.length; i++){
-    const app = pending[i];
-    try {
-      const { data, error } = await sb.functions.invoke('send-result', {
-        body: { applicationId: app.application_id }
-      });
-      if(!error && data?.ok) success++;
-      else failed++;
-    } catch(e){
-      console.error('send:', app.application_id, e);
-      failed++;
+/* ═══════════════════════════════════════════════════════════
+   LOGIN
+   ═══════════════════════════════════════════════════════════ */
+async function doLogin(){
+  if(!sb){ alert('Supabase not configured'); return; }
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const errEl = document.getElementById('loginErr');
+  errEl.classList.remove('show');
+
+  if(!email || !password){
+    errEl.textContent = 'Email + Password നൽകുക';
+    errEl.classList.add('show');
+    return;
+  }
+
+  try{
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if(error) throw error;
+    currentUser = data.user;
+    console.log('✅ Logged in:', currentUser.email);
+    updateAuthBadge();
+    closeLogin();
+    toast('✅ Login successful', 'success');
+    startScanner('attendance');
+  }catch(err){
+    console.error('Login:', err);
+    errEl.textContent = err.message || 'Login failed';
+    errEl.classList.add('show');
+  }
+}
+
+function closeLogin(){
+  document.getElementById('loginModal').classList.remove('show');
+  document.getElementById('loginErr').classList.remove('show');
+  document.getElementById('loginPassword').value = '';
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SCREENS
+   ═══════════════════════════════════════════════════════════ */
+const SCREENS = ['screenMode','screenScan','screenManual','screenResult'];
+function showScreen(id){
+  SCREENS.forEach(s => {
+    const el = document.getElementById(s);
+    if(el) el.classList.toggle('hidden', s !== id);
+  });
+  window.scrollTo({ top: 0, behavior:'smooth' });
+}
+
+function backToMode(){
+  stopScanner();
+  showScreen('screenMode');
+  manualFallbackOpen = false;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SCANNER
+   ═══════════════════════════════════════════════════════════ */
+async function startScanner(mode){
+  setMode(mode);
+  showScreen('screenScan');
+  const hint = document.getElementById('scanHint');
+  if(hint){
+    hint.textContent = mode === 'attendance'
+      ? 'ഹാൾ ടിക്കറ്റ് QR സ്കാൻ ചെയ്യുക'
+      : 'QR കോഡ് ഫ്രെയിമിൽ കാണിക്കുക';
+  }
+
+  if(scanning) return;
+
+  // Ensure html5-qrcode is loaded
+  if(typeof Html5Qrcode === 'undefined'){
+    toast('📷 QR library load ആയില്ല. Manual ID ഉപയോഗിക്കുക', 'error');
+    showManualEntry();
+    return;
+  }
+
+  document.getElementById('qrReader').innerHTML = '';
+  scanner = new Html5Qrcode('qrReader');
+
+  try{
+    await scanner.start(
+      { facingMode: 'environment' },
+      { fps: 10, qrbox: { width: 250, height: 250 }, aspectRatio: 1.0 },
+      onScanSuccess,
+      onScanError
+    );
+    scanning = true;
+    console.log('✅ Scanner started');
+  }catch(err){
+    console.error('Camera:', err);
+    scanning = false;
+    const errStr = String(err);
+    if(errStr.includes('NotAllowedError') || errStr.includes('Permission')){
+      toast('📷 Camera permission നിഷേധിച്ചു. Settings-ൽ allow ചെയ്യുക', 'error');
+    } else if(errStr.includes('NotFoundError') || errStr.includes('No camera')){
+      toast('📷 Camera കണ്ടെത്തിയില്ല. Manual ID ഉപയോഗിക്കുക', 'error');
+    } else if(errStr.includes('NotReadableError')){
+      toast('📷 Camera മറ്റൊരു app ഉപയോഗിക്കുന്നു. Close ചെയ്യുക', 'error');
+    } else {
+      toast('Camera error — Manual ID ഉപയോഗിക്കുക', 'error');
     }
-    toast(`📤 ${i+1}/${pending.length} (✅${success} ❌${failed})`);
-    await new Promise(r => setTimeout(r, 300));  // Rate limit
+    showManualEntry();
+  }
+}
+
+async function stopScanner(){
+  if(!scanner || !scanning) return;
+  try{
+    await scanner.stop();
+    scanner.clear();
+  }catch(e){ console.warn('stop:', e); }
+  scanning = false;
+}
+
+function onScanSuccess(decodedText){
+  if(!scanning) return;
+  // Stop immediately to avoid multiple scans
+  scanning = false;
+  if(navigator.vibrate) navigator.vibrate(80);
+  stopScanner().then(() => {
+    verifyQR(decodedText);
+  });
+}
+
+function onScanError(err){
+  // Ignore per-frame errors (normal during scanning)
+}
+
+/* ═══════════════════════════════════════════════════════════
+   VERIFY QR
+   ═══════════════════════════════════════════════════════════ */
+async function verifyQR(qrData){
+  showScreen('screenResult');
+  document.getElementById('resultCard').innerHTML = `
+    <div class="result-banner loading">
+      <span class="result-icon"><i class="fas fa-circle-notch fa-spin"></i></span>
+      <h2 class="result-title">പരിശോധിക്കുന്നു...</h2>
+      <p class="result-sub">QR scan ചെയ്തു — verify ചെയ്യുന്നു</p>
+    </div>`;
+
+  if(!sb){
+    renderError('Supabase not configured');
+    return;
   }
 
-  toast(`✅ Done: ${success} sent, ${failed} failed`, success ? 'success' : 'error');
-  loadApplications();
+  try{
+    const { data, error } = await sb.functions.invoke('verify-qr', {
+      body: { qrData }
+    });
+    if(error) throw error;
+    lastResult = data;
+    renderResult(data, qrData);
+  }catch(err){
+    console.error('Verify:', err);
+    renderError(err.message || 'Verification failed');
+  }
+}
+
+function renderError(msg){
+  document.getElementById('resultCard').innerHTML = `
+    <div class="result-banner invalid">
+      <span class="result-icon"><i class="fas fa-triangle-exclamation"></i></span>
+      <h2 class="result-title">പിശക്</h2>
+      <p class="result-sub">${escapeHtml(msg)}</p>
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RENDER RESULT
+   ═══════════════════════════════════════════════════════════ */
+function renderResult(res, qrData){
+  const card = document.getElementById('resultCard');
+
+  // INVALID
+  if(!res || !res.valid){
+    const reasons = {
+      not_found: 'ഈ Application ID ഡാറ്റാബേസിൽ ഇല്ല',
+      no_id: 'QR-ൽ ID ഇല്ല',
+      invalid_format: 'QR format തെറ്റാണ്'
+    };
+    const mismatch = res && res.matches && (
+      !res.matches.name || !res.matches.dob || !res.matches.mobile
+    );
+    const reasonText = mismatch
+      ? 'QR-ലെ വിവരങ്ങളും ഡാറ്റാബേസിലെ വിവരങ്ങളും പൊരുത്തപ്പെടുന്നില്ല'
+      : (reasons[res.reason] || 'Invalid QR');
+
+    card.innerHTML = `
+      <div class="result-banner invalid">
+        <span class="result-icon"><i class="fas fa-circle-xmark"></i></span>
+        <h2 class="result-title">അസാധുവായ ടിക്കറ്റ്</h2>
+        <p class="result-sub">${escapeHtml(reasonText)}</p>
+      </div>
+      ${res && res.matches ? `
+      <div class="check-grid">
+        <div class="check-item ${res.matches.name?'ok':'fail'}">
+          <i class="fas ${res.matches.name?'fa-circle-check':'fa-circle-xmark'}"></i>
+          <span>Name</span>
+        </div>
+        <div class="check-item ${res.matches.dob?'ok':'fail'}">
+          <i class="fas ${res.matches.dob?'fa-circle-check':'fa-circle-xmark'}"></i>
+          <span>DOB</span>
+        </div>
+        <div class="check-item ${res.matches.mobile?'ok':'fail'}">
+          <i class="fas ${res.matches.mobile?'fa-circle-check':'fa-circle-xmark'}"></i>
+          <span>Mobile</span>
+        </div>
+      </div>` : ''}
+      <div style="padding:0 1.2rem 1.2rem; text-align:center; font-size:.78rem; color:var(--muted)">
+        QR Data: <code style="background:#F9FDFE; padding:.25rem .5rem; border-radius:6px;
+        font-size:.7rem; word-break:break-all; display:inline-block; max-width:100%">
+        ${escapeHtml((qrData || '').slice(0, 60))}${(qrData||'').length>60?'…':''}</code>
+      </div>`;
+
+    if(navigator.vibrate) navigator.vibrate([100, 50, 100]);
+    return;
+  }
+
+  // VALID
+  const d = res.data;
+  const isAdmin = res.isAdmin;
+  const attended = d.exam_attended;
+  const photo = d.photoUrl;
+  const canMark = currentMode === 'attendance' && currentUser && !attended;
+
+  const bannerClass = attended ? 'attended' : 'valid';
+  const bannerIcon = attended ? 'fa-circle-check' : 'fa-shield-halved';
+  const bannerText = attended ? 'ഹാജർ രേഖപ്പെടുത്തി' : 'സാധുവായ ടിക്കറ്റ്';
+  const bannerSub = attended ? 'Already marked present' : 'Verified successfully';
+
+  card.innerHTML = `
+    <div class="result-banner ${bannerClass}">
+      <span class="result-icon"><i class="fas ${bannerIcon}"></i></span>
+      <h2 class="result-title">${bannerText}</h2>
+      <p class="result-sub">${bannerSub}</p>
+    </div>
+
+    <div class="student-info">
+      ${photo
+        ? `<img src="${escapeHtml(photo)}" class="student-photo" alt="Photo">`
+        : `<div class="student-photo-placeholder"><i class="fas fa-user"></i></div>`}
+      <div class="student-meta">
+        <div class="student-id">${escapeHtml(d.application_id)}</div>
+        <h3>${escapeHtml(d.child_name)}</h3>
+        <div class="student-detail">
+          <b>DOB:</b> ${formatDate(d.date_of_birth)}<br>
+          <b>Gender:</b> ${d.gender === 'male' ? 'ആൺ' : 'പെൺ'}<br>
+          ${isAdmin && d.mobile ? `<b>Mobile:</b> ${escapeHtml(d.mobile)}<br>` : ''}
+          ${isAdmin && d.father_name ? `<b>Father:</b> ${escapeHtml(d.father_name)}<br>` : ''}
+          ${isAdmin && d.fee_paid !== undefined ? `<b>Fee:</b> ${d.fee_paid ? '✅ Paid' : '❌ Not paid'}` : ''}
+        </div>
+      </div>
+    </div>
+
+    <div class="check-grid">
+      <div class="check-item ok">
+        <i class="fas fa-circle-check"></i>
+        <span>Name</span>
+      </div>
+      <div class="check-item ok">
+        <i class="fas fa-circle-check"></i>
+        <span>DOB</span>
+      </div>
+      <div class="check-item ok">
+        <i class="fas fa-circle-check"></i>
+        <span>Mobile</span>
+      </div>
+    </div>
+
+    <div class="attendance-box">
+      ${attended ? `
+        <div class="attendance-status marked">
+          <div class="attendance-label">Attendance</div>
+          <div class="attendance-value">✅ ഹാജർ രേഖപ്പെടുത്തി</div>
+          ${d.attendance_marked_at
+            ? `<div class="attendance-time">${formatDateTime(d.attendance_marked_at)}</div>`
+            : ''}
+        </div>
+      ` : canMark ? `
+        <div class="attendance-status not-marked">
+          <div class="attendance-label">Attendance</div>
+          <div class="attendance-value">⚠ ഹാജർ രേഖപ്പെടുത്തിയിട്ടില്ല</div>
+        </div>
+        <button class="action-btn mark" id="markBtn"
+                onclick="markAttendance('${escapeHtml(d.application_id)}')">
+          <i class="fas fa-user-check"></i>
+          <span>ഹാജർ രേഖപ്പെടുത്തുക</span>
+        </button>
+      ` : `
+        <div class="attendance-status not-marked">
+          <div class="attendance-label">Attendance</div>
+          <div class="attendance-value">⚠ ഹാജർ രേഖപ്പെടുത്തിയിട്ടില്ല</div>
+          <div class="attendance-time" style="margin-top:.5rem">
+            ${currentMode === 'attendance' && !currentUser
+              ? 'ഹാജർ രേഖപ്പെടുത്താൻ Staff login ആവശ്യമാണ്'
+              : 'ഹാജർ രേഖപ്പെടുത്താൻ "Attendance" mode ഉപയോഗിക്കുക'}
+          </div>
+        </div>
+      `}
+    </div>`;
+
+  if(navigator.vibrate) navigator.vibrate(50);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MARK ATTENDANCE
+   ═══════════════════════════════════════════════════════════ */
+async function markAttendance(appId){
+  const btn = document.getElementById('markBtn');
+  if(!btn) return;
+
+  if(!sb){ toast('Supabase not configured', 'error'); return; }
+  if(!currentUser){ toast('Login ആവശ്യമാണ്', 'error'); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> <span>രേഖപ്പെടുത്തുന്നു...</span>';
+
+  try{
+    const { data, error } = await sb.functions.invoke('mark-attendance', {
+      body: { applicationId: appId }
+    });
+    if(error) throw error;
+
+    if(data && data.ok){
+      toast('✅ ഹാജർ രേഖപ്പെടുത്തി', 'success');
+      if(navigator.vibrate) navigator.vibrate([80, 40, 80]);
+
+      // Re-fetch to show updated state
+      try{
+        const { data: fresh } = await sb.functions.invoke('verify-qr', {
+          body: { applicationId: appId }
+        });
+        if(fresh) renderResult(fresh, appId);
+      }catch(e){
+        console.warn('Refetch:', e);
+        // Fallback: manually update UI
+        btn.parentElement.innerHTML = `
+          <div class="attendance-status marked">
+            <div class="attendance-label">Attendance</div>
+            <div class="attendance-value">✅ ഹാജർ രേഖപ്പെടുത്തി</div>
+            <div class="attendance-time">${formatDateTime(new Date().toISOString())}</div>
+          </div>`;
+      }
+    } else {
+      const reasons = {
+        already_marked: 'ഇതിനകം ഹാജർ രേഖപ്പെടുത്തിയിട്ടുണ്ട്',
+        fee_not_paid: 'ഫീസ് അടച്ചിട്ടില്ല — ഹാജർ സാധ്യമല്ല',
+        not_found: 'അപേക്ഷ കണ്ടെത്തിയില്ല',
+        unauthorized: 'Login ചെയ്യേണ്ടതുണ്ട്'
+      };
+      const reason = (data && data.reason) || 'unknown';
+      toast(reasons[reason] || 'Error: ' + reason, 'error');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-user-check"></i> <span>വീണ്ടും ശ്രമിക്കുക</span>';
+    }
+  }catch(err){
+    console.error('Mark:', err);
+    toast('Error: ' + (err.message || 'Failed'), 'error');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-user-check"></i> <span>വീണ്ടും ശ്രമിക്കുക</span>';
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MANUAL ENTRY
+   ═══════════════════════════════════════════════════════════ */
+function showManualEntry(){
+  stopScanner();
+  showScreen('screenManual');
+  manualFallbackOpen = true;
+  setTimeout(() => document.getElementById('manualId').focus(), 250);
+}
+
+async function lookupManual(){
+  const id = document.getElementById('manualId').value.trim().toUpperCase();
+  if(!id){ toast('Application ID നൽകുക', 'error'); return; }
+
+  if(!/^LSS-\d{4}-\d{4}$/.test(id)){
+    toast('Format: LSS-2027-0001', 'error');
+    return;
+  }
+
+  if(!sb){ toast('Supabase not configured', 'error'); return; }
+
+  showScreen('screenResult');
+  document.getElementById('resultCard').innerHTML = `
+    <div class="result-banner loading">
+      <span class="result-icon"><i class="fas fa-circle-notch fa-spin"></i></span>
+      <h2 class="result-title">പരിശോധിക്കുന്നു...</h2>
+      <p class="result-sub">${escapeHtml(id)}</p>
+    </div>`;
+
+  try{
+    const { data, error } = await sb.functions.invoke('verify-qr', {
+      body: { applicationId: id }
+    });
+    if(error) throw error;
+    lastResult = data;
+    renderResult(data, id);
+  }catch(err){
+    console.error('Lookup:', err);
+    renderError(err.message || 'Lookup failed');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SCAN NEXT
+   ═══════════════════════════════════════════════════════════ */
+function scanNext(){
+  if(currentMode === 'attendance' && !currentUser){
+    showScreen('screenMode');
+    return;
+  }
+  startScanner(currentMode);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   UTILITIES
+   ═══════════════════════════════════════════════════════════ */
+function escapeHtml(t){
+  if(t === null || t === undefined) return '';
+  return String(t).replace(/[&<>"']/g, m => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'
+  })[m]);
+}
+
+function formatDate(s){
+  if(!s) return '—';
+  if(/^\d{4}-\d{2}-\d{2}/.test(s)){
+    const [y,m,d] = s.slice(0,10).split('-');
+    return `${d}-${m}-${y}`;
+  }
+  return s;
 }
 
 function formatDateTime(iso){
   if(!iso) return '';
-  const d = new Date(iso);
-  return d.toLocaleString('en-IN', {
-    day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'
-  });
+  try{
+    const d = new Date(iso);
+    return d.toLocaleString('en-IN', {
+      day:'2-digit', month:'short', year:'numeric',
+      hour:'2-digit', minute:'2-digit'
+    });
+  }catch(e){ return iso; }
 }
+
+let toastTimer;
+function toast(msg, type){
+  const el = document.getElementById('toast');
+  if(!el) return;
+  el.textContent = msg;
+  el.className = 'toast show' + (type ? ' ' + type : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BOOT
+   ═══════════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  console.log('🚀 Verify booting...');
+  console.log('   Supabase:', sb ? '✅' : '❌ ' + initError);
+  console.log('   Camera API:', typeof Html5Qrcode !== 'undefined' ? '✅' : '❌');
+  updateAuthBadge();
+});
+
+/* Cleanup on page unload */
+window.addEventListener('beforeunload', () => {
+  if(scanner && scanning){
+    try{ scanner.stop(); }catch(e){}
+  }
+});
+</script>
+</body>
+</html>
