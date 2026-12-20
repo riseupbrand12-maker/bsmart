@@ -768,7 +768,7 @@ footer a{color:var(--accent); font-weight:700}
 
 <script>
 /* ============================================================
-   GLOBAL ERROR HANDLER — Shows errors on screen
+   GLOBAL ERROR HANDLER
    ============================================================ */
 function showError(msg){
   const overlay = document.getElementById('errorOverlay');
@@ -784,7 +784,7 @@ window.addEventListener('error', (e) => {
 });
 
 /* ============================================================
-   CONFIG — YOUR SUPABASE CREDENTIALS
+   CONFIG
    ============================================================ */
 const CONFIG = {
   SUPABASE_URL: 'https://nxtjmwboqsthnktfrolt.supabase.co',
@@ -801,9 +801,10 @@ const CONFIG = {
 };
 
 /* ============================================================
-   SUPABASE CLIENT — Defensive initialization
+   SUPABASE CLIENT — variable name is "sb" (not "supabase")
+   because window.supabase = the SDK namespace.
    ============================================================ */
-let supabase = null;
+let sb = null;
 let supabaseError = null;
 
 try {
@@ -817,8 +818,8 @@ try {
     supabaseError = 'CONFIG.SUPABASE_ANON_KEY not updated.';
     console.error(supabaseError);
   } else {
-    supabase = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
-    console.log('✅ Supabase initialized:', CONFIG.SUPABASE_URL);
+    sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+    console.log('✅ Supabase client initialized:', CONFIG.SUPABASE_URL);
   }
 } catch(e){
   supabaseError = 'Supabase init failed: ' + e.message;
@@ -826,14 +827,14 @@ try {
 }
 
 if (supabaseError) {
-  showError('⚠ ' + supabaseError + '\n\nButtons will open forms, but Supabase calls will fail. Fix CONFIG or check internet.');
+  showError('⚠ ' + supabaseError + '\n\nForms open, but Supabase calls will fail.');
 }
 
 const todayISO = new Date().toISOString().split('T')[0];
 const ALL_SECTIONS = ['applySection','recoverSection','ticketSection','resultSection'];
 
 /* ============================================================
-   NAVIGATION — ALWAYS WORKS (no Supabase needed)
+   NAVIGATION
    ============================================================ */
 function showSection(id){
   console.log('[NAV] showSection:', id);
@@ -849,13 +850,11 @@ function showSection(id){
   }
 }
 
-/* Header scroll */
 const header = document.getElementById('siteHeader');
 if (header) {
   window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 10), { passive:true });
 }
 
-/* Loading */
 function showLoading(t, s){
   document.getElementById('loadingTitle').textContent = t || 'Processing...';
   document.getElementById('loadingSub').textContent = s || 'ദയവായി കാത്തിരിക്കുക';
@@ -958,11 +957,7 @@ const appForm = document.getElementById('applicationForm');
 if (appForm) {
   appForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-
-    if (!supabase) {
-      alert('⚠ Supabase connection ഇല്ല. Internet check ചെയ്യുക / CONFIG verify ചെയ്യുക.');
-      return;
-    }
+    if (!sb) { alert('⚠ Supabase connection ഇല്ല'); return; }
 
     const age = calcAge(dobInput.value);
     if(!age || age.years < CONFIG.MIN_AGE || age.years > CONFIG.MAX_AGE){
@@ -990,7 +985,7 @@ if (appForm) {
     showLoading('Submitting...', 'അപേക്ഷ രജിസ്റ്റർ ചെയ്യുന്നു');
 
     try{
-      const { data: inserted, error } = await supabase
+      const { data: inserted, error } = await sb
         .from('applications').insert(payload).select('application_id').single();
       if(error){
         if(error.code === '23505') throw new Error('ഈ മൊബൈൽ നമ്പർ / വിവരങ്ങൾ ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട് 🔁');
@@ -999,22 +994,20 @@ if (appForm) {
       }
       const applicationId = inserted.application_id;
 
-      // Photo upload
       try{
         const blob = await (await fetch(photoDataUrl)).blob();
         const path = `${applicationId}.jpg`;
-        const { error: upErr } = await supabase.storage.from(CONFIG.BUCKET)
+        const { error: upErr } = await sb.storage.from(CONFIG.BUCKET)
           .upload(path, blob, { contentType:'image/jpeg', upsert:true });
         if(!upErr){
-          await supabase.from('applications').update({ photo_path: path })
+          await sb.from('applications').update({ photo_path: path })
             .eq('application_id', applicationId);
         }
       }catch(pe){ console.warn('photo:', pe); }
 
-      // WhatsApp
       let waOk = false;
       try{
-        const { data: waData } = await supabase.functions.invoke('send-whatsapp', {
+        const { data: waData } = await sb.functions.invoke('send-whatsapp', {
           body: { mobile: payload.whatsapp, childName: payload.child_name, applicationId }
         });
         waOk = !!(waData && waData.ok);
@@ -1050,11 +1043,11 @@ function resetApply(){
 }
 
 /* ============================================================
-   LOOKUP (shared)
+   LOOKUP
    ============================================================ */
 async function lookupApplication(mobile, dob){
-  if (!supabase) throw new Error('Supabase not configured');
-  const { data, error } = await supabase.functions.invoke('lookup', { body:{ mobile, dob } });
+  if (!sb) throw new Error('Supabase not configured');
+  const { data, error } = await sb.functions.invoke('lookup', { body:{ mobile, dob } });
   if(error) throw error;
   return data;
 }
@@ -1064,7 +1057,7 @@ async function lookupApplication(mobile, dob){
    ============================================================ */
 async function handleRecover(e){
   e.preventDefault();
-  if(!supabase){ alert('Supabase connection ഇല്ല'); return false; }
+  if(!sb){ alert('Supabase connection ഇല്ല'); return false; }
   const mobile = document.getElementById('recMobile').value.trim();
   const dob = document.getElementById('recDob').value;
   const msgEl = document.getElementById('recMsg');
@@ -1102,7 +1095,7 @@ async function handleRecover(e){
    ============================================================ */
 async function handleTicket(e){
   e.preventDefault();
-  if(!supabase){ alert('Supabase connection ഇല്ല'); return false; }
+  if(!sb){ alert('Supabase connection ഇല്ല'); return false; }
   const mobile = document.getElementById('tktMobile').value.trim();
   const dob = document.getElementById('tktDob').value;
   const msgEl = document.getElementById('tktMsg');
@@ -1115,7 +1108,7 @@ async function handleTicket(e){
     hideLoading();
     if(!res || !res.found){
       msgEl.className = 'info-msg error show';
-      msgEl.innerHTML = '<b>❌ അപേക്ഷ കണ്ടെത്തിയില്ല.</b> മൊബൈൽ നമ്പർ / ജനന തീയ്യതി പരിശോധിക്കുക.';
+      msgEl.innerHTML = '<b>❌ അപേക്ഷ കണ്ടെത്തിയില്ല.</b>';
       return false;
     }
     const d = res.data;
@@ -1225,7 +1218,7 @@ function buildHallTicketHtml(d, photoUrl){
    ============================================================ */
 async function handleResult(e){
   e.preventDefault();
-  if(!supabase){ alert('Supabase connection ഇല്ല'); return false; }
+  if(!sb){ alert('Supabase connection ഇല്ല'); return false; }
   const mobile = document.getElementById('resMobile').value.trim();
   const dob = document.getElementById('resDob').value;
   const msgEl = document.getElementById('resMsg');
@@ -1341,12 +1334,9 @@ function downloadPdf(elementId, filename){
    ============================================================ */
 let portalSettings = {};
 async function loadPortalSettings(){
-  if (!supabase) {
-    console.warn('[settings] Supabase not available — using defaults');
-    return;
-  }
+  if (!sb) { console.warn('[settings] Supabase not available'); return; }
   try{
-    const { data, error } = await supabase.from('portal_settings').select('key, value');
+    const { data, error } = await sb.from('portal_settings').select('key, value');
     if(error) throw error;
     portalSettings = {};
     (data || []).forEach(row => { portalSettings[row.key] = row.value; });
@@ -1354,7 +1344,7 @@ async function loadPortalSettings(){
     applyButtonToggles();
     applyAnnouncement();
   }catch(err){
-    console.warn('Settings load failed (using defaults):', err.message);
+    console.warn('Settings load failed:', err.message);
   }
 }
 
@@ -1405,9 +1395,9 @@ function simpleHash(str){
 }
 
 function subscribeSettingsRealtime(){
-  if (!supabase) return;
+  if (!sb) return;
   try{
-    supabase.channel('portal_settings_changes')
+    sb.channel('portal_settings_changes')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_settings' },
         () => { loadPortalSettings(); })
       .subscribe();
@@ -1415,11 +1405,11 @@ function subscribeSettingsRealtime(){
 }
 
 /* ============================================================
-   BOOT — Verify everything works
+   BOOT
    ============================================================ */
 document.addEventListener('DOMContentLoaded', () => {
   console.log('🚀 Little Scholars booting...');
-  console.log('   Supabase:', supabase ? '✅' : '❌ ' + supabaseError);
+  console.log('   Supabase:', sb ? '✅' : '❌ ' + supabaseError);
   console.log('   Config URL:', CONFIG.SUPABASE_URL);
   console.log('   Key present:', CONFIG.SUPABASE_ANON_KEY ? '✅' : '❌');
   loadPortalSettings();
