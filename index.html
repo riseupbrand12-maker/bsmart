@@ -12,8 +12,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Poppins:wght@400;500;600;700;800&family=Anek+Malayalam:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
 
 <style>
 :root{
@@ -29,7 +31,7 @@
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth; -webkit-text-size-adjust:100%}
-body{margin:0; font-family:'Poppins','Anek Malayalam',sans-serif; color:var(--text);
+body{margin:0; font-family:'Anek Malayalam','Poppins',sans-serif; color:var(--text);
   background:var(--bg); overflow-x:hidden; line-height:1.55;
   background-image:
     radial-gradient(circle at 8% 12%, rgba(0,122,142,.10) 0, transparent 38%),
@@ -225,7 +227,7 @@ header.scrolled{box-shadow:0 6px 24px rgba(0,122,142,.12)}
 .field label .req{color:var(--coral); margin-left:3px; font-weight:800}
 .field label .en{font-weight:500; color:var(--muted); font-size:.72rem; margin-left:.3rem}
 .input, select, textarea{width:100%; padding:.75rem .95rem; font-size:.95rem;
-  font-family:'Poppins','Anek Malayalam',sans-serif; border:2px solid var(--border);
+  font-family:'Anek Malayalam','Poppins',sans-serif; border:2px solid var(--border);
   border-radius:14px; background:#F9FDFE; color:var(--text); transition:var(--transition); outline:none}
 .input:focus, textarea:focus, select:focus{
   border-color:var(--primary);
@@ -505,6 +507,29 @@ footer .brand-mini{color:var(--primary-dark); font-weight:800;
   font-family:'Baloo 2','Anek Malayalam',sans-serif; font-size:.9rem}
 footer a{color:var(--accent); font-weight:700}
 
+/* PDF capture mode */
+.pdf-mode{box-shadow:none !important; border-radius:0 !important; border:none !important}
+
+/* Crop modal */
+.crop-modal{position:fixed; inset:0; z-index:99998; display:none; align-items:center; justify-content:center;
+  padding:1rem; background:rgba(0,20,26,.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px)}
+.crop-modal.show{display:flex}
+.crop-dialog{background:#fff; border-radius:22px; width:100%; max-width:480px; padding:1.1rem;
+  box-shadow:0 24px 60px rgba(0,0,0,.4); animation:pop .3s cubic-bezier(.34,1.56,.64,1)}
+.crop-head{display:flex; align-items:center; gap:.5rem; font-weight:800; color:var(--primary-dark);
+  margin-bottom:.7rem; font-family:'Baloo 2','Anek Malayalam',sans-serif; font-size:1rem}
+.crop-head i{color:var(--accent)}
+.crop-stage{position:relative; width:100%; height:min(56vh, 400px); background:#EEF8FA;
+  border-radius:14px; overflow:hidden; border:2px solid var(--border)}
+.crop-stage img{display:block; max-width:100%}
+.crop-tools{display:flex; gap:.5rem; justify-content:center; margin-top:.7rem; flex-wrap:wrap}
+.crop-tool-btn{padding:.55rem .9rem; border-radius:12px; border:1.5px solid var(--border);
+  background:#F9FDFE; color:var(--primary-dark); font-weight:700; font-size:.82rem;
+  min-height:42px; display:inline-flex; align-items:center; gap:.4rem; transition:var(--transition)}
+.crop-tool-btn:hover{background:#E6F6F9; border-color:var(--primary-light); transform:translateY(-2px)}
+.crop-hint{text-align:center; font-size:.76rem; color:var(--muted); margin-top:.5rem}
+.crop-actions{display:flex; gap:.6rem; justify-content:center; margin-top:.8rem; flex-wrap:wrap}
+
 @media (max-width:768px){
   .input, select, textarea{font-size:16px !important}
   .remove-btn, .header-contact, .back-btn, .doc-btn{min-height:44px}
@@ -523,6 +548,13 @@ footer a{color:var(--accent); font-weight:700}
   .announcement-icon{font-size:1.2rem}
   .announcement-text{font-size:.85rem}
   .submit-btn{max-width:100%}
+
+  /* Hide header/hero/announcement/footer when a section is open on mobile */
+  body.section-active header,
+  body.section-active .hero,
+  body.section-active .announcement-banner,
+  body.section-active footer{display:none !important}
+  body.section-active .section{padding-top:1rem}
 }
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{animation-duration:.01ms !important; transition-duration:.01ms !important}
@@ -567,6 +599,24 @@ footer a{color:var(--accent); font-weight:700}
     <div class="loading-dots"><span></span><span></span><span></span><span></span></div>
     <div class="loading-title" id="loadingTitle">Processing...</div>
     <div class="loading-sub ml" id="loadingSub">ദയവായി കാത്തിരിക്കുക</div>
+  </div>
+</div>
+
+<!-- Crop modal -->
+<div class="crop-modal" id="cropModal" role="dialog" aria-modal="true" onclick="if(event.target===this) cancelCrop()">
+  <div class="crop-dialog">
+    <div class="crop-head"><i class="fas fa-crop-simple"></i> <span class="ml">ഫോട്ടോ ക്രോപ്പ് ചെയ്യുക</span></div>
+    <div class="crop-stage"><img id="cropImage" alt="Crop"></div>
+    <div class="crop-tools">
+      <button type="button" class="crop-tool-btn" onclick="cropZoom(0.12)"><i class="fas fa-magnifying-glass-plus"></i> Zoom +</button>
+      <button type="button" class="crop-tool-btn" onclick="cropZoom(-0.12)"><i class="fas fa-magnifying-glass-minus"></i> Zoom −</button>
+      <button type="button" class="crop-tool-btn" onclick="cropReset()"><i class="fas fa-rotate-left"></i> Reset</button>
+    </div>
+    <div class="crop-hint ml">വലിച്ച് നീക്കി ക്രമീകരിക്കുക • പിഞ്ച് / ബട്ടൺ ഉപയോഗിച്ച് സൂം ചെയ്യുക</div>
+    <div class="crop-actions">
+      <button type="button" class="doc-btn doc-btn-cancel" onclick="cancelCrop()"><i class="fas fa-times"></i> <span class="ml">റദ്ദാക്കുക</span></button>
+      <button type="button" class="doc-btn doc-btn-print" onclick="applyCrop()"><i class="fas fa-check"></i> <span class="ml">ഉപയോഗിക്കുക</span></button>
+    </div>
   </div>
 </div>
 
@@ -748,7 +798,7 @@ footer a{color:var(--accent); font-weight:700}
            ondrop="handleDrop(event)">
         <i class="fas fa-cloud-arrow-up upload-icon"></i>
         <div class="u-title ml">ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക</div>
-        <div class="u-sub ml">Click അല്ലെങ്കിൽ drag &amp; drop • JPG / PNG • പരമാവധി 2MB</div>
+        <div class="u-sub ml">Click അല്ലെങ്കിൽ drag &amp; drop • JPG / PNG • പരമാവധി 2MB • ക്രോപ്പ് ചെയ്യാം</div>
         <input type="file" id="photoInput" name="photo" accept="image/jpeg,image/png" hidden
                onchange="handlePhotoUpload(event)">
       </div>
@@ -765,16 +815,12 @@ footer a{color:var(--accent); font-weight:700}
         <div class="card-icon ic-declare"><i class="fas fa-file-signature"></i></div>
         <div><h3 class="card-title ml">പ്രഖ്യാപനം <small>DECLARATION</small></h3></div>
       </div>
-      <div class="declare-box ml">
-        മുകളിൽ നൽകിയ വിവരങ്ങൾ ശരിയാണെന്നും എന്റെ കുട്ടിയെ
-        <b id="examNameInDeclare">Scholarship Talent Test - 2027</b> ൽ പങ്കെടുപ്പിക്കുന്നതിന്
-        സമ്മതമാണെന്നും അറിയിക്കുന്നു.
-      </div>
-      <div class="check-row">
+      <div class="check-row" style="margin-top:0">
         <input type="checkbox" id="declarationCheck" onchange="toggleSubmit(this.checked)">
         <label for="declarationCheck" class="ml">
-          ഞാൻ ഉറപ്പാക്കുന്നു — മുകളിൽ നൽകിയ വിവരങ്ങൾ ശരിയാണ്,
-          പരീക്ഷയിൽ പങ്കെടുക്കാൻ സമ്മതമാണ്.
+          മുകളിൽ നൽകിയ വിവരങ്ങൾ ശരിയാണെന്നും എന്റെ കുട്ടിയെ
+          <b id="examNameInDeclare">Little Scholars Scholarship Test 2027</b> ൽ
+          പങ്കെടുപ്പിക്കുന്നതിന് സമ്മതമാണെന്നും അറിയിക്കുന്നു.
         </label>
       </div>
     </div>
@@ -1016,6 +1062,7 @@ function showSection(id){
       const el = document.getElementById(s);
       if (el) el.classList.toggle('hidden', s !== id);
     });
+    document.body.classList.toggle('section-active', !!id);
     window.scrollTo({ top: 0, behavior:'smooth' });
   } catch(e){
     showError('Nav failed: ' + e.message);
@@ -1094,9 +1141,10 @@ if (dobInput) {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   PHOTO UPLOAD
+   PHOTO UPLOAD + CROP
    ═══════════════════════════════════════════════════════════ */
 let photoDataUrl = null;
+let cropper = null;
 
 function handleDrop(e){
   e.preventDefault();
@@ -1110,7 +1158,7 @@ function handlePhotoUpload(e){
   if(f) processPhoto(f);
 }
 
-async function processPhoto(file){
+function processPhoto(file){
   if(!file.type.startsWith('image/')){
     alert('JPG അല്ലെങ്കിൽ PNG ഫോട്ടോ മാത്രം');
     return;
@@ -1119,14 +1167,86 @@ async function processPhoto(file){
     alert('ഫോട്ടോ 2MB-ൽ കവിയരുത്');
     return;
   }
-  try{
-    photoDataUrl = await compressImage(file, 800);
-    document.getElementById('photoPreview').src = photoDataUrl;
-    document.getElementById('previewWrap').style.display = 'block';
-  }catch(err){
-    alert('ഫോട്ടോ പ്രോസസ്സ് ചെയ്യാൻ കഴിഞ്ഞില്ല');
-    console.error(err);
-  }
+  const reader = new FileReader();
+  reader.onload = ev => {
+    if(typeof Cropper === 'undefined'){
+      // Fallback if cropper library failed to load
+      compressImage(file, 800).then(d => {
+        photoDataUrl = d;
+        document.getElementById('photoPreview').src = d;
+        document.getElementById('previewWrap').style.display = 'block';
+      }).catch(() => alert('ഫോട്ടോ പ്രോസസ്സ് ചെയ്യാൻ കഴിഞ്ഞില്ല'));
+      return;
+    }
+    openCropModal(ev.target.result);
+  };
+  reader.onerror = () => alert('ഫോട്ടോ വായിക്കാൻ കഴിഞ്ഞില്ല');
+  reader.readAsDataURL(file);
+}
+
+function openCropModal(dataUrl){
+  const modal = document.getElementById('cropModal');
+  const img = document.getElementById('cropImage');
+  if(cropper){ try{ cropper.destroy(); }catch(e){} cropper = null; }
+  modal.classList.add('show');
+  document.body.style.overflow = 'hidden';
+  img.onload = () => {
+    if(cropper){ try{ cropper.destroy(); }catch(e){} }
+    cropper = new Cropper(img, {
+      aspectRatio: 3 / 4,
+      viewMode: 1,
+      dragMode: 'move',
+      autoCropArea: 1,
+      background: true,
+      responsive: true,
+      guides: true,
+      center: true,
+      highlight: false,
+      cropBoxMovable: false,
+      cropBoxResizable: false,
+      toggleDragModeOnDblclick: false,
+      zoomOnWheel: true,
+      zoomOnTouch: true,
+      movable: true,
+      zoomable: true,
+      rotatable: false,
+      scalable: false
+    });
+  };
+  img.removeAttribute('src');
+  img.src = dataUrl;
+}
+
+function cropZoom(delta){ if(cropper) cropper.zoom(delta); }
+function cropReset(){ if(cropper) cropper.reset(); }
+
+function closeCropModal(){
+  const modal = document.getElementById('cropModal');
+  modal.classList.remove('show');
+  document.body.style.overflow = '';
+  if(cropper){ try{ cropper.destroy(); }catch(e){} cropper = null; }
+}
+
+function cancelCrop(){
+  closeCropModal();
+  const pi = document.getElementById('photoInput');
+  if(pi) pi.value = '';
+}
+
+function applyCrop(){
+  if(!cropper){ cancelCrop(); return; }
+  const canvas = cropper.getCroppedCanvas({
+    width: 600,
+    height: 800,
+    imageSmoothingQuality: 'high',
+    fillColor: '#ffffff'
+  });
+  if(!canvas){ alert('ക്രോപ്പ് ചെയ്യാൻ കഴിഞ്ഞില്ല'); return; }
+  const data = canvas.toDataURL('image/jpeg', 0.85);
+  photoDataUrl = data;
+  document.getElementById('photoPreview').src = data;
+  document.getElementById('previewWrap').style.display = 'block';
+  closeCropModal();
 }
 
 function removePhoto(){
@@ -1134,6 +1254,7 @@ function removePhoto(){
   document.getElementById('photoInput').value = '';
   document.getElementById('previewWrap').style.display = 'none';
   document.getElementById('photoPreview').src = '';
+  closeCropModal();
 }
 
 function compressImage(file, maxKB){
@@ -1399,17 +1520,14 @@ function buildHallTicketHtml(d, photoUrl){
     { name:'Spot', max_marks:20 }, { name:'GK', max_marks:20 },
     { name:'Memory Test', max_marks:20 }
   ];
-  const totalMax = subs.reduce((s, x) => s + (parseFloat(x.max_marks) || 0), 0);
 
   const subjectHeaders = subs.map(s =>
     `<th style="background:var(--primary); color:#fff; padding:.5rem; text-align:center; font-weight:700; font-size:.72rem">${escapeHtml(s.name)}</th>`
-  ).join('') +
-    `<th style="background:var(--accent); color:#fff; padding:.5rem; text-align:center; font-weight:700; font-size:.72rem">Total</th>`;
+  ).join('');
 
   const subjectCells = subs.map(s =>
     `<td style="border:1px solid var(--border); height:40px; text-align:center; font-size:.75rem">___ / ${s.max_marks}</td>`
-  ).join('') +
-    `<td style="border:1px solid var(--border); height:40px; text-align:center; background:#F9FDFE; font-weight:800; font-size:.75rem">___ / ${totalMax}</td>`;
+  ).join('');
 
   return `
   <div class="doc-container" id="ticketDoc">
@@ -1576,7 +1694,7 @@ function buildResultHtml(d, photoUrl){
           ${d.rank ? `<div class="doc-info-item"><div class="doc-info-label">Rank</div><div class="doc-info-value" style="color:var(--primary);font-size:1rem">#${escapeHtml(d.rank)}</div></div>` : ''}
         </div>
         <div class="doc-photo">
-          ${photoUrl ? `<img src="${escapeHtml(photoUrl)}" alt="Photo">` : '<i class="fas fa-user" style="font-size:2rem;color:#ccc"></i>'}
+          ${photoUrl ? `<img src="${escapeHtml(photoUrl)}" alt="Photo" crossorigin="anonymous">` : '<i class="fas fa-user" style="font-size:2rem;color:#ccc"></i>'}
         </div>
       </div>
 
@@ -1612,23 +1730,42 @@ function formatDate(s){
   if(!d) return String(s);
   return `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;
 }
+
 function downloadPdf(elementId, filename){
   const el = document.getElementById(elementId);
   if(!el){ alert('Document not found'); return; }
   if(typeof html2pdf === 'undefined'){ alert('PDF library not loaded'); return; }
-  const clone = el.cloneNode(true);
-  clone.style.width = '100%'; clone.style.boxShadow = 'none'; clone.style.borderRadius = '0';
-  const tmp = document.createElement('div');
-  tmp.style.cssText = 'position:fixed; left:-9999px; top:0; width:210mm; background:#fff;';
-  tmp.appendChild(clone);
-  document.body.appendChild(tmp);
-  html2pdf().set({
-    margin: [8,8,8,8], filename: filename || 'document.pdf',
-    image: { type:'jpeg', quality:0.95 },
-    html2canvas: { scale:2, useCORS:true, backgroundColor:'#ffffff' },
-    jsPDF: { unit:'mm', format:'a4', orientation:'portrait' }
-  }).from(clone).save().then(() => tmp.remove()).catch(err => {
-    console.error(err); tmp.remove();
+
+  const prev = { width: el.style.width, maxWidth: el.style.maxWidth };
+  el.classList.add('pdf-mode');
+  el.style.width = el.offsetWidth + 'px';
+  el.style.maxWidth = 'none';
+
+  const restore = () => {
+    el.classList.remove('pdf-mode');
+    el.style.width = prev.width;
+    el.style.maxWidth = prev.maxWidth;
+  };
+
+  const imgs = Array.from(el.querySelectorAll('img'));
+  const waits = imgs.map(img => (img.complete && img.naturalWidth > 0)
+    ? Promise.resolve()
+    : new Promise(res => { img.onload = img.onerror = () => res(); }));
+
+  Promise.all(waits).then(() => {
+    return html2pdf().set({
+      margin: [8,8,8,8],
+      filename: filename || 'document.pdf',
+      image: { type:'jpeg', quality:0.95 },
+      html2canvas: { scale:2, useCORS:true, allowTaint:false, backgroundColor:'#ffffff', logging:false },
+      jsPDF: { unit:'mm', format:'a4', orientation:'portrait' },
+      pagebreak: { mode:['css','legacy'], avoid:['tr','img'] }
+    }).from(el).save();
+  }).then(() => {
+    restore();
+  }).catch(err => {
+    restore();
+    console.error(err);
     alert('PDF ഉണ്ടാക്കാൻ കഴിഞ്ഞില്ല. Print ബട്ടൺ ഉപയോഗിക്കുക.');
   });
 }
