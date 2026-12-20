@@ -13,48 +13,46 @@
 <style>
 :root{
   --primary:#007A8E; --primary-dark:#005A69; --primary-light:#38B6C9;
-  --accent:#FF6600; --accent-2:#FFB347;
-  --mint:#00B894; --mint-light:#55EFC4; --coral:#FF6B6B;
-  --bg:#F4FAFC; --card:#FFFFFF; --text:#22313F; --muted:#607D8B;
+  --accent:#FF6600; --accent-2:#FFB347; --mint:#00B894; --mint-light:#55EFC4;
+  --coral:#FF6B6B; --bg:#F4FAFC; --card:#fff; --text:#22313F; --muted:#607D8B;
   --border:#DCEEF2; --transition:all .3s ease;
 }
 *{box-sizing:border-box}
-body{margin:0; font-family:'Poppins','Anek Malayalam',sans-serif; background:var(--bg); color:var(--text); min-height:100vh}
+body{margin:0; font-family:'Poppins','Anek Malayalam',sans-serif; background:var(--bg);
+  color:var(--text); min-height:100vh}
 .ml{font-family:'Anek Malayalam',sans-serif}
 h1,h2,h3{font-family:'Baloo 2',sans-serif}
 button{font-family:inherit; cursor:pointer}
-.input{width:100%; padding:.7rem .9rem; font-size:.9rem; font-family:inherit; border:2px solid var(--border);
-  border-radius:12px; background:#F9FDFE; outline:none; transition:var(--transition)}
+.input{width:100%; padding:.65rem .85rem; font-size:.88rem; font-family:inherit;
+  border:2px solid var(--border); border-radius:10px; background:#F9FDFE; outline:none;
+  transition:var(--transition)}
 .input:focus{border-color:var(--primary); background:#fff; box-shadow:0 0 0 4px rgba(0,122,142,.12)}
-.btn{padding:.7rem 1.2rem; border-radius:12px; border:none; font-weight:700; font-size:.85rem;
-  display:inline-flex; align-items:center; gap:.5rem; transition:var(--transition); min-height:42px}
-.btn-primary{background:linear-gradient(135deg,var(--primary),#009FB7); color:#fff; box-shadow:0 6px 16px rgba(0,122,142,.3)}
+textarea.input{resize:vertical; min-height:70px}
+.btn{padding:.6rem 1rem; border-radius:10px; border:none; font-weight:700; font-size:.82rem;
+  display:inline-flex; align-items:center; gap:.4rem; transition:var(--transition); min-height:40px}
+.btn-primary{background:linear-gradient(135deg,var(--primary),#009FB7); color:#fff}
 .btn-primary:hover{transform:translateY(-2px)}
-.btn-accent{background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff; box-shadow:0 6px 16px rgba(255,102,0,.3)}
-.btn-accent:hover{transform:translateY(-2px)}
+.btn-accent{background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff}
 .btn-ghost{background:#EEF6F8; color:var(--primary-dark)}
 .btn-ghost:hover{background:#DCEEF2}
 .btn-danger{background:#FFEAEA; color:#C0392B}
 .btn-danger:hover{background:#FFD6D6}
-.btn-success{background:linear-gradient(135deg,var(--mint),var(--mint-light)); color:#fff; box-shadow:0 6px 16px rgba(0,184,148,.3)}
-.btn-success:hover{transform:translateY(-2px)}
+.btn-success{background:linear-gradient(135deg,var(--mint),var(--mint-light)); color:#fff}
 
-/* ERROR OVERLAY */
-#errorOverlay{position:fixed; top:0; left:0; right:0; z-index:99999;
-  background:#C0392B; color:#fff; padding:1rem; font-size:.85rem;
-  box-shadow:0 4px 16px rgba(0,0,0,.3); display:none;
-  max-height:50vh; overflow-y:auto; font-family:monospace}
+#errorOverlay{position:fixed; top:0; left:0; right:0; z-index:99999; background:#C0392B;
+  color:#fff; padding:1rem; font-size:.82rem; font-family:monospace; display:none;
+  max-height:50vh; overflow-y:auto; box-shadow:0 4px 16px rgba(0,0,0,.3)}
 #errorOverlay.show{display:block}
-#errorOverlay .err-title{font-weight:800; margin-bottom:.5rem; font-size:.95rem}
 #errorOverlay .err-close{float:right; background:none; border:none; color:#fff;
-  font-size:1.2rem; cursor:pointer; padding:0 .5rem}
+  font-size:1.2rem; cursor:pointer}
 
-.login-screen{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:1.2rem;
-  background:linear-gradient(135deg,#007A8E 0%,#009FB7 50%,#FF6600 100%)}
-.login-card{background:#fff; border-radius:24px; padding:2rem 1.6rem; max-width:420px; width:100%;
-  box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.login-screen{min-height:100vh; display:flex; align-items:center; justify-content:center;
+  padding:1.2rem; background:linear-gradient(135deg,#007A8E 0%,#009FB7 50%,#FF6600 100%)}
+.login-card{background:#fff; border-radius:24px; padding:2rem 1.6rem; max-width:420px;
+  width:100%; box-shadow:0 24px 60px rgba(0,0,0,.3)}
 .login-logo{height:52px; margin:0 auto 1rem; display:block}
-.login-title{font-size:1.5rem; font-weight:800; color:var(--primary-dark); text-align:center; margin:0 0 .3rem}
+.login-title{font-size:1.5rem; font-weight:800; color:var(--primary-dark);
+  text-align:center; margin:0 0 .3rem}
 .login-sub{text-align:center; color:var(--muted); font-size:.85rem; margin-bottom:1.4rem}
 .login-err{background:#FFEAEA; color:#C0392B; padding:.7rem 1rem; border-radius:10px;
   font-size:.85rem; margin-bottom:1rem; display:none}
@@ -66,37 +64,52 @@ button{font-family:inherit; cursor:pointer}
   display:flex; align-items:center; justify-content:space-between; gap:1rem;
   position:sticky; top:0; z-index:50; box-shadow:0 4px 16px rgba(0,122,142,.06); flex-wrap:wrap}
 .admin-header-left{display:flex; align-items:center; gap:.7rem}
-.admin-header-left img{height:36px; width:auto}
-.admin-header-left h1{font-size:1rem; margin:0; color:var(--primary-dark)}
-.admin-header-right{display:flex; align-items:center; gap:.4rem; font-size:.82rem; flex-wrap:wrap}
-.admin-email{color:var(--muted); font-size:.75rem; display:none}
+.admin-header-left img{height:34px; width:auto}
+.admin-header-left h1{font-size:.98rem; margin:0; color:var(--primary-dark)}
+.admin-header-right{display:flex; align-items:center; gap:.4rem; flex-wrap:wrap}
+.admin-email{color:var(--muted); font-size:.72rem; display:none}
 @media (min-width:900px){.admin-email{display:inline}}
 
-.admin-content{max-width:1300px; margin:0 auto; padding:1.2rem}
+/* Tabs */
+.tabs-bar{background:#fff; border-bottom:2px solid var(--border);
+  display:flex; gap:.3rem; padding:.5rem 1.2rem; overflow-x:auto;
+  position:sticky; top:64px; z-index:40}
+.tab-btn{padding:.55rem 1rem; border-radius:10px; border:2px solid transparent;
+  background:transparent; color:var(--muted); font-weight:700; font-size:.82rem;
+  display:flex; align-items:center; gap:.4rem; white-space:nowrap; transition:var(--transition)}
+.tab-btn:hover{background:#EEF6F8; color:var(--primary-dark)}
+.tab-btn.active{background:linear-gradient(135deg,#E6F6F9,#FFF2E6);
+  color:var(--primary-dark); border-color:var(--primary)}
+.tab-btn i{font-size:.9rem}
 
-.stats-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:.8rem; margin-bottom:1rem}
+.admin-content{max-width:1300px; margin:0 auto; padding:1.2rem}
+.tab-content.hidden{display:none}
+
+.stats-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:.6rem; margin-bottom:1rem}
 @media (max-width:900px){.stats-grid{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:520px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
-.stat-card{background:#fff; border-radius:16px; padding:1rem; border:2px solid var(--border)}
-.stat-value{font-size:1.5rem; font-weight:800; color:var(--primary-dark);
+.stat-card{background:#fff; border-radius:14px; padding:.85rem; border:2px solid var(--border)}
+.stat-value{font-size:1.4rem; font-weight:800; color:var(--primary-dark);
   font-family:'Baloo 2',sans-serif; line-height:1}
-.stat-label{font-size:.72rem; color:var(--muted); margin-top:.2rem; font-weight:600}
+.stat-label{font-size:.7rem; color:var(--muted); margin-top:.2rem; font-weight:600}
 
-.filters{background:#fff; border-radius:16px; padding:1rem; margin-bottom:1rem; border:2px solid var(--border);
-  display:grid; grid-template-columns:1fr 1fr 1fr 1fr auto; gap:.5rem; align-items:center}
+.filters{background:#fff; border-radius:14px; padding:.85rem; margin-bottom:.9rem;
+  border:2px solid var(--border); display:grid;
+  grid-template-columns:1fr 1fr 1fr 1fr auto; gap:.5rem; align-items:center}
 @media (max-width:900px){.filters{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.filters{grid-template-columns:1fr}}
 
-.table-wrap{background:#fff; border-radius:16px; overflow:hidden; border:2px solid var(--border);
-  box-shadow:0 4px 16px rgba(0,122,142,.06)}
+.table-wrap{background:#fff; border-radius:14px; overflow:hidden;
+  border:2px solid var(--border); box-shadow:0 4px 16px rgba(0,122,142,.06)}
 .table-scroll{overflow-x:auto}
-table{width:100%; border-collapse:collapse; font-size:.82rem}
+table{width:100%; border-collapse:collapse; font-size:.8rem}
 thead{background:#F0F8FA}
-th{padding:.7rem .7rem; text-align:left; font-weight:700; color:var(--primary-dark);
-  font-size:.72rem; text-transform:uppercase; letter-spacing:.4px; white-space:nowrap}
-td{padding:.65rem .7rem; border-top:1px solid var(--border); vertical-align:middle}
+th{padding:.65rem .6rem; text-align:left; font-weight:700; color:var(--primary-dark);
+  font-size:.7rem; text-transform:uppercase; letter-spacing:.3px; white-space:nowrap}
+td{padding:.6rem .6rem; border-top:1px solid var(--border); vertical-align:middle}
 tr:hover{background:#F9FDFE}
-.badge{display:inline-block; padding:.18rem .5rem; border-radius:8px; font-size:.68rem; font-weight:700}
+.badge{display:inline-block; padding:.15rem .5rem; border-radius:8px;
+  font-size:.66rem; font-weight:700}
 .badge-pending{background:#FFF4E0; color:#8A6D3B}
 .badge-verified{background:#E6FBF3; color:#007A5E}
 .badge-rejected{background:#FFEAEA; color:#C0392B}
@@ -105,115 +118,131 @@ tr:hover{background:#F9FDFE}
 .badge-not-qual{background:#FFEAEA; color:#C0392B}
 .badge-yes{background:#E6FBF3; color:#007A5E}
 .badge-no{background:#F0F4F6; color:var(--muted)}
-.avatar{width:34px; height:34px; border-radius:50%; background:#EEF6F8;
-  display:flex; align-items:center; justify-content:center; color:var(--primary); font-weight:800; font-size:.85rem}
+.avatar{width:32px; height:32px; border-radius:50%; background:#EEF6F8;
+  display:flex; align-items:center; justify-content:center; color:var(--primary);
+  font-weight:800; font-size:.82rem}
 .row-actions{display:flex; gap:.3rem}
-.icon-btn{width:32px; height:32px; border-radius:8px; border:none; background:#EEF6F8;
+.icon-btn{width:30px; height:30px; border-radius:8px; border:none; background:#EEF6F8;
   color:var(--primary-dark); display:flex; align-items:center; justify-content:center;
-  font-size:.8rem; transition:var(--transition)}
+  font-size:.76rem; transition:var(--transition)}
 .icon-btn:hover{background:var(--primary); color:#fff}
-.icon-btn.score{background:#FFF4E0; color:var(--accent)}
-.icon-btn.score:hover{background:var(--accent); color:#fff}
 .icon-btn.wa{background:#FFF4E0; color:#25D366}
 .icon-btn.wa:hover{background:#25D366; color:#fff}
 
-.empty{padding:2.5rem 1rem; text-align:center; color:var(--muted); font-size:.9rem}
-.empty i{font-size:2.5rem; margin-bottom:.6rem; opacity:.4; display:block}
+.empty{padding:2.5rem 1rem; text-align:center; color:var(--muted); font-size:.88rem}
+.empty i{font-size:2.2rem; margin-bottom:.5rem; opacity:.4; display:block}
 
 .modal-backdrop{position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:100;
   display:none; align-items:center; justify-content:center; padding:1rem}
 .modal-backdrop.show{display:flex}
-.modal{background:#fff; border-radius:20px; max-width:680px; width:100%;
+.modal{background:#fff; border-radius:18px; max-width:680px; width:100%;
   max-height:92vh; overflow-y:auto; box-shadow:0 24px 60px rgba(0,0,0,.3)}
-.modal-head{padding:1rem 1.3rem; border-bottom:2px solid var(--border);
+.modal-head{padding:.9rem 1.2rem; border-bottom:2px solid var(--border);
   display:flex; justify-content:space-between; align-items:center;
   position:sticky; top:0; background:#fff; z-index:2}
-.modal-title{font-size:1.15rem; font-weight:800; color:var(--primary-dark); margin:0}
-.modal-close{background:none; border:none; font-size:1.3rem; color:var(--muted)}
-.modal-body{padding:1.1rem 1.3rem}
-.modal-foot{padding:.9rem 1.3rem; border-top:2px solid var(--border);
+.modal-title{font-size:1.1rem; font-weight:800; color:var(--primary-dark); margin:0}
+.modal-close{background:none; border:none; font-size:1.25rem; color:var(--muted)}
+.modal-body{padding:1rem 1.2rem}
+.modal-foot{padding:.85rem 1.2rem; border-top:2px solid var(--border);
   display:flex; gap:.5rem; justify-content:flex-end; position:sticky; bottom:0; background:#fff; z-index:2}
 
-.section-divider{margin:1.2rem 0 .8rem; padding-top:.8rem; border-top:2px dashed var(--border);
-  font-size:.78rem; font-weight:800; color:var(--primary-dark); letter-spacing:.5px; text-transform:uppercase}
+.section-divider{margin:1rem 0 .7rem; padding-top:.7rem; border-top:2px dashed var(--border);
+  font-size:.74rem; font-weight:800; color:var(--primary-dark);
+  letter-spacing:.4px; text-transform:uppercase}
 .section-divider:first-child{margin-top:0; padding-top:0; border-top:none}
 
-.field-row{display:grid; grid-template-columns:1fr 1fr; gap:.7rem; margin-bottom:.7rem}
+.field-row{display:grid; grid-template-columns:1fr 1fr; gap:.6rem; margin-bottom:.6rem}
 .field-row.three{grid-template-columns:1fr 1fr 1fr}
 .field-row.one{grid-template-columns:1fr}
-.field label{display:block; font-size:.74rem; font-weight:700; color:var(--primary-dark); margin-bottom:.32rem}
-.field .input{font-size:.88rem; padding:.6rem .8rem}
-.readonly{background:#F4F6F7; padding:.55rem .8rem; border-radius:10px; font-size:.85rem;
+.field label{display:block; font-size:.72rem; font-weight:700; color:var(--primary-dark); margin-bottom:.3rem}
+.field .input{font-size:.85rem; padding:.55rem .75rem}
+.readonly{background:#F4F6F7; padding:.5rem .75rem; border-radius:8px; font-size:.82rem;
   color:var(--muted); border:1.5px solid var(--border)}
-.photo-thumb{width:85px; height:105px; border-radius:10px; object-fit:cover;
+.photo-thumb{width:82px; height:102px; border-radius:10px; object-fit:cover;
   border:2px solid var(--border); background:#F9FDFE}
 
-.score-grid{display:grid; grid-template-columns:1fr 1fr; gap:.6rem}
-.score-field{background:#F9FDFE; border:1.5px solid var(--border); border-radius:12px; padding:.55rem .7rem;
-  display:flex; align-items:center; gap:.6rem}
-.score-field label{font-size:.72rem; font-weight:700; color:var(--primary-dark); flex:1; margin:0}
-.score-field input{width:70px; padding:.35rem .5rem; font-size:.85rem; font-weight:700;
-  border:1.5px solid var(--border); border-radius:8px; background:#fff; text-align:center;
-  font-family:'Poppins',sans-serif; outline:none; -moz-appearance:textfield}
-.score-field input::-webkit-outer-spin-button, .score-field input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
-.score-field input:focus{border-color:var(--primary); box-shadow:0 0 0 3px rgba(0,122,142,.12)}
-.score-total{background:linear-gradient(135deg,#FFF4E0,#FFF9EE); border:2px solid var(--accent);
-  border-radius:12px; padding:.7rem 1rem; margin-top:.6rem;
-  display:flex; align-items:center; justify-content:space-between; font-weight:800}
-.score-total-label{font-size:.8rem; color:var(--primary-dark)}
-.score-total-value{font-size:1.4rem; color:var(--accent); font-family:'Baloo 2',sans-serif}
-@media (max-width:520px){.score-grid{grid-template-columns:1fr}}
-
 .toggle-row{display:flex; justify-content:space-between; align-items:center;
-  gap:1rem; padding:.85rem 1rem; border-radius:12px;
-  background:#F9FDFE; border:1.5px solid var(--border);
-  margin-bottom:.55rem; transition:var(--transition)}
+  gap:1rem; padding:.8rem 1rem; border-radius:12px; background:#F9FDFE;
+  border:1.5px solid var(--border); margin-bottom:.5rem; transition:var(--transition)}
 .toggle-row:hover{background:#F2FBFD; border-color:var(--primary-light)}
 .toggle-info{flex:1; min-width:0}
-.toggle-label{font-weight:800; font-size:.9rem; color:var(--primary-dark); display:flex; align-items:center; gap:.45rem}
+.toggle-label{font-weight:800; font-size:.86rem; color:var(--primary-dark);
+  display:flex; align-items:center; gap:.4rem}
 .toggle-label i{color:var(--accent)}
-.toggle-desc{font-size:.75rem; color:var(--muted); margin-top:2px}
-.toggle-switch{position:relative; width:52px; height:28px; flex-shrink:0}
+.toggle-desc{font-size:.72rem; color:var(--muted); margin-top:2px}
+.toggle-switch{position:relative; width:50px; height:26px; flex-shrink:0}
 .toggle-switch input{opacity:0; width:0; height:0; position:absolute}
-.toggle-slider{position:absolute; inset:0; background:#CBD5E0; border-radius:999px; cursor:pointer; transition:.3s}
-.toggle-slider::before{content:''; position:absolute; left:3px; top:3px; width:22px; height:22px;
-  background:#fff; border-radius:50%; transition:.3s; box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.toggle-slider{position:absolute; inset:0; background:#CBD5E0; border-radius:999px;
+  cursor:pointer; transition:.3s}
+.toggle-slider::before{content:''; position:absolute; left:3px; top:3px;
+  width:20px; height:20px; background:#fff; border-radius:50%;
+  transition:.3s; box-shadow:0 2px 4px rgba(0,0,0,.2)}
 .toggle-switch input:checked + .toggle-slider{background:var(--primary)}
 .toggle-switch input:checked + .toggle-slider::before{transform:translateX(24px)}
-.toggle-switch input:focus + .toggle-slider{box-shadow:0 0 0 4px rgba(0,122,142,.15)}
 
-.ann-type-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:.4rem; margin-top:.5rem}
-.ann-type-btn{padding:.55rem .5rem; border-radius:10px; border:2px solid var(--border);
-  background:#F9FDFE; font-size:.75rem; font-weight:700; cursor:pointer;
+.ann-type-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:.4rem; margin-top:.4rem}
+.ann-type-btn{padding:.5rem .4rem; border-radius:10px; border:2px solid var(--border);
+  background:#F9FDFE; font-size:.72rem; font-weight:700; cursor:pointer;
   transition:var(--transition); font-family:inherit; color:var(--muted);
   display:flex; flex-direction:column; align-items:center; gap:.2rem}
-.ann-type-btn i{font-size:1rem}
+.ann-type-btn i{font-size:.95rem}
 .ann-type-btn.active-info{border-color:#7DD3E0; background:#E6F6F9; color:#005A69}
 .ann-type-btn.active-warning{border-color:#FFD79A; background:#FFF4E0; color:#8A6D3B}
 .ann-type-btn.active-success{border-color:#B8F0DC; background:#E6FBF3; color:#007A5E}
 .ann-type-btn.active-urgent{border-color:#FF9B9B; background:#FFEAEA; color:#C0392B}
-@media (max-width:480px){.ann-type-grid{grid-template-columns:1fr 1fr}}
+
+/* Result Entry Table */
+.result-toolbar{display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:.9rem;
+  background:#fff; padding:.85rem; border-radius:14px; border:2px solid var(--border);
+  align-items:center}
+.result-toolbar .btn{padding:.55rem .9rem; font-size:.78rem}
+.score-input{width:58px; padding:.4rem .3rem; font-size:.85rem; font-weight:700;
+  border:1.5px solid var(--border); border-radius:8px; background:#fff;
+  text-align:center; font-family:'Poppins',sans-serif; outline:none}
+.score-input:focus{border-color:var(--primary); box-shadow:0 0 0 3px rgba(0,122,142,.12)}
+.total-cell{font-weight:800; color:var(--accent); font-size:.95rem;
+  font-family:'Baloo 2',sans-serif; text-align:center}
+.result-select{padding:.35rem .5rem; font-size:.76rem; border-radius:8px;
+  border:1.5px solid var(--border); background:#fff; font-family:inherit}
+.result-select:focus{outline:none; border-color:var(--primary)}
+
+.subj-row{display:grid; grid-template-columns:60px 1fr 1fr 100px 80px 80px 40px;
+  gap:.5rem; align-items:center; padding:.6rem; background:#F9FDFE;
+  border-radius:10px; border:1.5px solid var(--border); margin-bottom:.5rem}
+.subj-row input{padding:.5rem .7rem; font-size:.85rem; border:1.5px solid var(--border);
+  border-radius:8px; background:#fff; outline:none; font-family:inherit}
+.subj-row input:focus{border-color:var(--primary); box-shadow:0 0 0 3px rgba(0,122,142,.12)}
+@media (max-width:640px){
+  .subj-row{grid-template-columns:1fr 1fr; gap:.4rem}
+  .subj-row input:first-child{grid-column:1/-1}
+}
+
+.config-grid{display:grid; grid-template-columns:1fr 1fr; gap:.7rem}
+@media (max-width:640px){.config-grid{grid-template-columns:1fr}}
+.config-field{display:flex; flex-direction:column}
+.config-field label{font-size:.76rem; font-weight:700; color:var(--primary-dark); margin-bottom:.3rem}
+.config-field label small{color:var(--muted); font-weight:500; font-size:.68rem; margin-left:.3rem}
 
 .toast{position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(100px);
-  background:var(--primary-dark); color:#fff; padding:.75rem 1.3rem; border-radius:12px;
-  font-size:.88rem; font-weight:600; opacity:0; transition:all .3s ease; z-index:200;
+  background:var(--primary-dark); color:#fff; padding:.7rem 1.2rem; border-radius:12px;
+  font-size:.85rem; font-weight:600; opacity:0; transition:all .3s ease; z-index:200;
   box-shadow:0 10px 30px rgba(0,0,0,.25); max-width:90vw; text-align:center}
 .toast.show{transform:translateX(-50%) translateY(0); opacity:1}
 .toast.error{background:#C0392B}
 .toast.success{background:#007A5E}
 
 @media (max-width:768px){
-  .input{font-size:16px !important}
+  .input, .score-input, .result-select{font-size:16px !important}
   .field-row, .field-row.three{grid-template-columns:1fr}
+  .tabs-bar{top:58px}
 }
 </style>
 </head>
 <body>
 
-<!-- Error overlay -->
 <div id="errorOverlay">
   <button class="err-close" onclick="this.parentElement.classList.remove('show')">✕</button>
-  <div class="err-title">⚠ Script Error</div>
+  <div style="font-weight:800; margin-bottom:.4rem">⚠ Script Error</div>
   <div id="errorText"></div>
 </div>
 
@@ -240,7 +269,7 @@ tr:hover{background:#F9FDFE}
   </div>
 </div>
 
-<!-- Admin shell -->
+<!-- Admin -->
 <div class="admin-shell" id="adminShell">
   <div class="admin-header">
     <div class="admin-header-left">
@@ -249,17 +278,8 @@ tr:hover{background:#F9FDFE}
     </div>
     <div class="admin-header-right">
       <span class="admin-email" id="adminEmail"></span>
-      <button class="btn btn-ghost" onclick="loadApplications()" title="Refresh">
+      <button class="btn btn-ghost" onclick="loadCurrentTab()" title="Refresh">
         <i class="fas fa-sync-alt"></i>
-      </button>
-      <button class="btn btn-ghost" onclick="openSettings()" title="Portal Settings">
-        <i class="fas fa-cog"></i>
-      </button>
-      <button class="btn btn-success" onclick="recalculateRanks()" title="Auto-calculate ranks">
-        <i class="fas fa-trophy"></i>
-      </button>
-      <button class="btn btn-success" onclick="sendAllResults()" title="Send WhatsApp to pending results">
-        <i class="fab fa-whatsapp"></i>
       </button>
       <button class="btn btn-accent" onclick="exportCSV()" title="Export CSV">
         <i class="fas fa-download"></i>
@@ -270,71 +290,306 @@ tr:hover{background:#F9FDFE}
     </div>
   </div>
 
+  <!-- Tabs -->
+  <div class="tabs-bar">
+    <button class="tab-btn active" data-tab="applications" onclick="switchTab('applications')">
+      <i class="fas fa-users"></i> Applications
+    </button>
+    <button class="tab-btn" data-tab="subjects" onclick="switchTab('subjects')">
+      <i class="fas fa-book"></i> <span class="ml">വിഷയങ്ങൾ</span>
+    </button>
+    <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">
+      <i class="fas fa-cog"></i> <span class="ml">പരീക്ഷ Config</span>
+    </button>
+    <button class="tab-btn" data-tab="results" onclick="switchTab('results')">
+      <i class="fas fa-clipboard-check"></i> <span class="ml">Result Entry</span>
+    </button>
+  </div>
+
   <div class="admin-content">
-    <div class="stats-grid">
-      <div class="stat-card"><div class="stat-value" id="statTotal">—</div>
-        <div class="stat-label ml">ആകെ അപേക്ഷകൾ</div></div>
-      <div class="stat-card"><div class="stat-value" id="statAttended">—</div>
-        <div class="stat-label ml">പരീക്ഷ എഴുതിയവർ</div></div>
-      <div class="stat-card"><div class="stat-value" id="statScored">—</div>
-        <div class="stat-label ml">സ്കോർ നൽകിയവർ</div></div>
-      <div class="stat-card"><div class="stat-value" id="statPublished">—</div>
-        <div class="stat-label ml">റിസൾട്ട് പ്രഖ്യാപിച്ചവർ</div></div>
-      <div class="stat-card"><div class="stat-value" id="statNotified">—</div>
-        <div class="stat-label ml">WhatsApp അയച്ചവർ</div></div>
+
+    <!-- TAB: Applications -->
+    <div class="tab-content" id="tab-applications">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value" id="statTotal">—</div>
+          <div class="stat-label ml">ആകെ അപേക്ഷകൾ</div></div>
+        <div class="stat-card"><div class="stat-value" id="statVerified">—</div>
+          <div class="stat-label ml">Verified</div></div>
+        <div class="stat-card"><div class="stat-value" id="statAttended">—</div>
+          <div class="stat-label ml">പരീക്ഷ എഴുതിയവർ</div></div>
+        <div class="stat-card"><div class="stat-value" id="statPublished">—</div>
+          <div class="stat-label ml">റിസൾട്ട് പ്രഖ്യാപിച്ചവർ</div></div>
+        <div class="stat-card"><div class="stat-value" id="statNotified">—</div>
+          <div class="stat-label ml">WhatsApp അയച്ചവർ</div></div>
+      </div>
+
+      <div class="filters">
+        <input class="input" type="text" id="searchInput" placeholder="🔍 പേര് / ID / മൊബൈൽ...">
+        <select class="input" id="statusFilter">
+          <option value="">Status: All</option>
+          <option value="pending">Pending</option>
+          <option value="verified">Verified</option>
+          <option value="rejected">Rejected</option>
+        </select>
+        <select class="input" id="feeFilter">
+          <option value="">Fee: All</option>
+          <option value="true">Paid</option>
+          <option value="false">Not Paid</option>
+        </select>
+        <select class="input" id="resultFilter">
+          <option value="">Result: All</option>
+          <option value="QUALIFIED">Qualified</option>
+          <option value="WAITING LIST">Waiting List</option>
+          <option value="NOT QUALIFIED">Not Qualified</option>
+          <option value="null">Not Set</option>
+        </select>
+        <button class="btn btn-accent" onclick="loadApplications()">
+          <i class="fas fa-search"></i>
+        </button>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th><th>Student</th><th>Mobile</th><th>Status</th>
+                <th>Fee</th><th>Score</th><th>Rank</th><th>Result</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr><td colspan="9" class="empty"><i class="fas fa-inbox"></i>Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
 
-    <div class="filters">
-      <input class="input" type="text" id="searchInput" placeholder="🔍 പേര് / ID / മൊബൈൽ...">
-      <select class="input" id="statusFilter">
-        <option value="">Status: All</option>
-        <option value="pending">Pending</option>
-        <option value="verified">Verified</option>
-        <option value="rejected">Rejected</option>
-      </select>
-      <select class="input" id="feeFilter">
-        <option value="">Fee: All</option>
-        <option value="true">Paid</option>
-        <option value="false">Not Paid</option>
-      </select>
-      <select class="input" id="resultFilter">
-        <option value="">Result: All</option>
-        <option value="QUALIFIED">Qualified</option>
-        <option value="WAITING LIST">Waiting List</option>
-        <option value="NOT QUALIFIED">Not Qualified</option>
-        <option value="null">Not Set</option>
-      </select>
-      <button class="btn btn-accent" onclick="loadApplications()">
-        <i class="fas fa-search"></i>
+    <!-- TAB: Subjects -->
+    <div class="tab-content hidden" id="tab-subjects">
+      <div style="background:#fff; border-radius:14px; padding:1.2rem;
+                  border:2px solid var(--border); margin-bottom:1rem">
+        <div style="display:flex; justify-content:space-between; align-items:center;
+                    margin-bottom:1rem; flex-wrap:wrap; gap:.5rem">
+          <div>
+            <h3 style="margin:0; font-size:1.1rem; color:var(--primary-dark)" class="ml">
+              പരീക്ഷാ വിഷയങ്ങൾ
+            </h3>
+            <p style="margin:.3rem 0 0; font-size:.78rem; color:var(--muted)" class="ml">
+              ഓരോ വിഷയത്തിന്റെ പേരും max marks-ഉം മാറ്റാം. പുതിയത് ചേർക്കാം, ഉള്ളത് നീക്കാം.
+            </p>
+          </div>
+          <button class="btn btn-primary" onclick="addNewSubject()">
+            <i class="fas fa-plus"></i> <span class="ml">പുതിയ വിഷയം</span>
+          </button>
+        </div>
+
+        <div id="subjectsList"></div>
+        <div id="subjectsEmpty" class="empty" style="display:none">
+          <i class="fas fa-book"></i>
+          <div class="ml">വിഷയങ്ങൾ ഇല്ല. "പുതിയ വിഷയം" ബട്ടൺ ഉപയോഗിക്കുക.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Settings / Exam Config -->
+    <div class="tab-content hidden" id="tab-settings">
+      <div style="background:#fff; border-radius:14px; padding:1.2rem;
+                  border:2px solid var(--border); margin-bottom:1rem">
+        <h3 style="margin:0 0 .8rem; font-size:1.05rem; color:var(--primary-dark)" class="ml">
+          <i class="fas fa-graduation-cap" style="color:var(--accent)"></i>
+          പരീക്ഷാ വിവരങ്ങൾ
+        </h3>
+        <div class="config-grid">
+          <div class="config-field">
+            <label>Exam Name (English)</label>
+            <input class="input" type="text" id="cfg_exam_name">
+          </div>
+          <div class="config-field">
+            <label class="ml">പരീക്ഷയുടെ പേര് (മലയാളം)</label>
+            <input class="input" type="text" id="cfg_exam_name_ml">
+          </div>
+          <div class="config-field">
+            <label>Exam Date</label>
+            <input class="input" type="date" id="cfg_exam_date">
+          </div>
+          <div class="config-field">
+            <label class="ml">ദിവസം (Malayalam)</label>
+            <input class="input" type="text" id="cfg_exam_day_ml" placeholder="വെള്ളി, ശനി...">
+          </div>
+          <div class="config-field">
+            <label>Exam Time</label>
+            <input class="input" type="text" id="cfg_exam_time" placeholder="10:00 AM">
+          </div>
+          <div class="config-field">
+            <label>Reporting Time</label>
+            <input class="input" type="text" id="cfg_reporting_time" placeholder="09:30 AM">
+          </div>
+          <div class="config-field" style="grid-column:1/-1">
+            <label class="ml">പരീക്ഷാ കേന്ദ്രം</label>
+            <input class="input" type="text" id="cfg_exam_center">
+          </div>
+          <div class="config-field">
+            <label>Application Deadline</label>
+            <input class="input" type="date" id="cfg_application_deadline">
+          </div>
+          <div class="config-field">
+            <label class="ml">Pass Mark (Total)</label>
+            <input class="input" type="number" id="cfg_pass_mark" min="0">
+          </div>
+          <div class="config-field">
+            <label class="ml">Min Age</label>
+            <input class="input" type="number" id="cfg_min_age" min="1" max="15">
+          </div>
+          <div class="config-field">
+            <label class="ml">Max Age</label>
+            <input class="input" type="number" id="cfg_max_age" min="1" max="15">
+          </div>
+          <div class="config-field">
+            <label>Contact Phone</label>
+            <input class="input" type="tel" id="cfg_contact_phone">
+          </div>
+          <div class="config-field">
+            <label>Contact Email</label>
+            <input class="input" type="email" id="cfg_contact_email">
+          </div>
+          <div class="config-field">
+            <label>Portal Brand</label>
+            <input class="input" type="text" id="cfg_portal_brand">
+          </div>
+          <div class="config-field">
+            <label>Portal Tagline</label>
+            <input class="input" type="text" id="cfg_portal_tagline">
+          </div>
+          <div class="config-field">
+            <label>Presented By</label>
+            <input class="input" type="text" id="cfg_presented_by">
+          </div>
+        </div>
+      </div>
+
+      <div style="background:#fff; border-radius:14px; padding:1.2rem;
+                  border:2px solid var(--border); margin-bottom:1rem">
+        <h3 style="margin:0 0 .8rem; font-size:1.05rem; color:var(--primary-dark)" class="ml">
+          <i class="fas fa-toggle-on" style="color:var(--accent)"></i>
+          Portal Buttons
+        </h3>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-label ml"><i class="fas fa-pen-to-square"></i> പുതിയ അപേക്ഷ</div>
+            <div class="toggle-desc ml">New Application button</div>
+          </div>
+          <label class="toggle-switch"><input type="checkbox" id="setApply"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-label ml"><i class="fas fa-search"></i> ID കണ്ടെത്തുക</div>
+            <div class="toggle-desc ml">Recover Application ID</div>
+          </div>
+          <label class="toggle-switch"><input type="checkbox" id="setRecover"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-label ml"><i class="fas fa-ticket"></i> ഹാൾ ടിക്കറ്റ്</div>
+            <div class="toggle-desc ml">Hall Ticket download</div>
+          </div>
+          <label class="toggle-switch"><input type="checkbox" id="setTicket"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-label ml"><i class="fas fa-chart-line"></i> റിസൾട്ട്</div>
+            <div class="toggle-desc ml">Result check</div>
+          </div>
+          <label class="toggle-switch"><input type="checkbox" id="setResult"><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+
+      <div style="background:#fff; border-radius:14px; padding:1.2rem;
+                  border:2px solid var(--border); margin-bottom:1rem">
+        <h3 style="margin:0 0 .8rem; font-size:1.05rem; color:var(--primary-dark)" class="ml">
+          <i class="fas fa-bullhorn" style="color:var(--accent)"></i>
+          Announcement Banner
+        </h3>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-label ml"><i class="fas fa-bullhorn"></i> Announcement ഓൺ ചെയ്യുക</div>
+            <div class="toggle-desc ml">Frontend-ൽ മുകളിൽ banner കാണിക്കും</div>
+          </div>
+          <label class="toggle-switch"><input type="checkbox" id="setAnnEnabled" onchange="toggleAnnFields()"><span class="toggle-slider"></span></label>
+        </div>
+
+        <div id="annFields" style="display:none; margin-top:.7rem">
+          <div class="field" style="margin-bottom:.7rem">
+            <label class="ml">അറിയിപ്പ് text</label>
+            <textarea class="input" id="setAnnText" rows="3"
+                      placeholder="ഉദാ: പരീക്ഷ 15 ജനുവരി 2027-ന് നടക്കും."></textarea>
+          </div>
+          <div class="field">
+            <label class="ml">Type</label>
+            <div class="ann-type-grid">
+              <button type="button" class="ann-type-btn" data-type="info" onclick="selectAnnType('info')">
+                <i class="fas fa-circle-info"></i><span>Info</span>
+              </button>
+              <button type="button" class="ann-type-btn" data-type="warning" onclick="selectAnnType('warning')">
+                <i class="fas fa-triangle-exclamation"></i><span>Warning</span>
+              </button>
+              <button type="button" class="ann-type-btn" data-type="success" onclick="selectAnnType('success')">
+                <i class="fas fa-circle-check"></i><span>Success</span>
+              </button>
+              <button type="button" class="ann-type-btn" data-type="urgent" onclick="selectAnnType('urgent')">
+                <i class="fas fa-bell"></i><span>Urgent</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%; justify-content:center; padding:1rem"
+              onclick="saveAllSettings()">
+        <i class="fas fa-save"></i> <span class="ml">എല്ലാം Save ചെയ്യുക</span>
       </button>
     </div>
 
-    <div class="table-wrap">
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Student</th>
-              <th>Mobile</th>
-              <th>Status</th>
-              <th>Fee</th>
-              <th>Score</th>
-              <th>Rank</th>
-              <th>Result</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="tableBody">
-            <tr><td colspan="9" class="empty"><i class="fas fa-inbox"></i>Loading...</td></tr>
-          </tbody>
-        </table>
+    <!-- TAB: Result Entry -->
+    <div class="tab-content hidden" id="tab-results">
+      <div class="result-toolbar">
+        <button class="btn btn-success" onclick="autoAssignResults()" title="Auto-assign based on pass mark">
+          <i class="fas fa-wand-magic-sparkles"></i> <span class="ml">Auto Assign Result</span>
+        </button>
+        <button class="btn btn-primary" onclick="saveAllResultRows()">
+          <i class="fas fa-save"></i> <span class="ml">Save All</span>
+        </button>
+        <button class="btn btn-accent" onclick="downloadResultsTemplate()">
+          <i class="fas fa-download"></i> <span class="ml">CSV Template</span>
+        </button>
+        <label class="btn btn-ghost" style="cursor:pointer; margin:0">
+          <i class="fas fa-upload"></i> <span class="ml">Upload CSV</span>
+          <input type="file" id="csvUpload" accept=".csv" style="display:none" onchange="uploadResultsCSV(event)">
+        </label>
+        <button class="btn btn-ghost" onclick="recalculateRanks()">
+          <i class="fas fa-trophy"></i> <span class="ml">Ranks Recalculate</span>
+        </button>
+        <span style="margin-left:auto; font-size:.75rem; color:var(--muted)" id="resultCount"></span>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead id="resultEntryHead">
+              <tr><th colspan="99" class="empty">Loading subjects...</th></tr>
+            </thead>
+            <tbody id="resultEntryBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
+
   </div>
 </div>
 
-<!-- Edit modal -->
+<!-- Edit Modal -->
 <div class="modal-backdrop" id="editModal">
   <div class="modal">
     <div class="modal-head">
@@ -351,224 +606,351 @@ tr:hover{background:#F9FDFE}
   </div>
 </div>
 
-<!-- Settings modal -->
-<div class="modal-backdrop" id="settingsModal">
-  <div class="modal">
-    <div class="modal-head">
-      <h2 class="modal-title ml">Portal Settings</h2>
-      <button class="modal-close" onclick="closeSettings()">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="section-divider">Portal Buttons</div>
-
-      <div class="toggle-row">
-        <div class="toggle-info">
-          <div class="toggle-label ml"><i class="fas fa-pen-to-square"></i> പുതിയ അപേക്ഷ</div>
-          <div class="toggle-desc ml">New Application button</div>
-        </div>
-        <label class="toggle-switch"><input type="checkbox" id="setApply"><span class="toggle-slider"></span></label>
-      </div>
-      <div class="toggle-row">
-        <div class="toggle-info">
-          <div class="toggle-label ml"><i class="fas fa-search"></i> ID കണ്ടെത്തുക</div>
-          <div class="toggle-desc ml">Recover Application ID</div>
-        </div>
-        <label class="toggle-switch"><input type="checkbox" id="setRecover"><span class="toggle-slider"></span></label>
-      </div>
-      <div class="toggle-row">
-        <div class="toggle-info">
-          <div class="toggle-label ml"><i class="fas fa-ticket"></i> ഹാൾ ടിക്കറ്റ്</div>
-          <div class="toggle-desc ml">Hall Ticket download</div>
-        </div>
-        <label class="toggle-switch"><input type="checkbox" id="setTicket"><span class="toggle-slider"></span></label>
-      </div>
-      <div class="toggle-row">
-        <div class="toggle-info">
-          <div class="toggle-label ml"><i class="fas fa-chart-line"></i> റിസൾട്ട്</div>
-          <div class="toggle-desc ml">Result check</div>
-        </div>
-        <label class="toggle-switch"><input type="checkbox" id="setResult"><span class="toggle-slider"></span></label>
-      </div>
-
-      <div class="section-divider">Announcement Banner</div>
-
-      <div class="toggle-row">
-        <div class="toggle-info">
-          <div class="toggle-label ml"><i class="fas fa-bullhorn"></i> Announcement ഓൺ ചെയ്യുക</div>
-          <div class="toggle-desc ml">Frontend-ൽ മുകളിൽ banner കാണിക്കും</div>
-        </div>
-        <label class="toggle-switch"><input type="checkbox" id="setAnnEnabled" onchange="toggleAnnouncementFields()"><span class="toggle-slider"></span></label>
-      </div>
-
-      <div id="annFields" style="display:none; margin-top:.8rem">
-        <div class="field" style="margin-bottom:.8rem">
-          <label class="ml">അറിയിപ്പ് text</label>
-          <textarea class="input" id="setAnnText" rows="3" placeholder="ഉദാ: പരീക്ഷ 15 ജനുവരി 2027-ന് നടക്കും." style="font-size:.88rem; resize:vertical"></textarea>
-          <div style="font-size:.72rem; color:var(--muted); margin-top:.25rem" class="ml">Line break-ന് Enter അമർത്തുക</div>
-        </div>
-
-        <div class="field">
-          <label class="ml">Type (നിറം / animation)</label>
-          <div class="ann-type-grid" id="annTypeGrid">
-            <button type="button" class="ann-type-btn" data-type="info" onclick="selectAnnType('info')">
-              <i class="fas fa-circle-info"></i><span>Info</span>
-            </button>
-            <button type="button" class="ann-type-btn" data-type="warning" onclick="selectAnnType('warning')">
-              <i class="fas fa-triangle-exclamation"></i><span>Warning</span>
-            </button>
-            <button type="button" class="ann-type-btn" data-type="success" onclick="selectAnnType('success')">
-              <i class="fas fa-circle-check"></i><span>Success</span>
-            </button>
-            <button type="button" class="ann-type-btn" data-type="urgent" onclick="selectAnnType('urgent')">
-              <i class="fas fa-bell"></i><span>Urgent</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn btn-ghost" onclick="closeSettings()">Cancel</button>
-      <button class="btn btn-primary" onclick="saveSettings()">
-        <i class="fas fa-save"></i> <span class="ml">Save Settings</span>
-      </button>
-    </div>
-  </div>
-</div>
-
 <div class="toast" id="toast"></div>
 
 <script>
-/* ============================================================
+/* ═══════════════════════════════════════════════════════════
    ERROR HANDLER
-   ============================================================ */
+   ═══════════════════════════════════════════════════════════ */
 function showError(msg){
-  const overlay = document.getElementById('errorOverlay');
-  const text = document.getElementById('errorText');
-  if(overlay && text){
-    text.textContent = (text.textContent ? text.textContent + '\n' : '') + msg;
-    overlay.classList.add('show');
+  const o = document.getElementById('errorOverlay');
+  const t = document.getElementById('errorText');
+  if(o && t){
+    t.textContent = (t.textContent ? t.textContent + '\n' : '') + msg;
+    o.classList.add('show');
   }
-  console.error('[ADMIN ERROR]', msg);
+  console.error('[ADMIN]', msg);
 }
-window.addEventListener('error', (e) => {
+window.addEventListener('error', e => {
   showError(e.message + ' @ ' + (e.filename||'').split('/').pop() + ':' + e.lineno);
 });
 
-/* ============================================================
-   CONFIG
-   ============================================================ */
+/* ═══════════════════════════════════════════════════════════
+   CONFIG + CLIENT
+   ═══════════════════════════════════════════════════════════ */
 const CONFIG = {
   SUPABASE_URL: 'https://nxtjmwboqsthnktfrolt.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_gnv155eL0C2s_VCtTZ0MvQ_jpuP2n6z',
   BUCKET: 'applications-photo',
-  MAX_PER_SUBJECT: 20,
-  TOTAL_MAX: 100,
   EXAM_DATE: '2027-01-15'
 };
 
-/* ============================================================
-   SUPABASE CLIENT — variable "sb" (NOT "supabase")
-   because @supabase/supabase-js declares window.supabase
-   ============================================================ */
-let sb = null;
-let initError = null;
+let sb = null, initError = null;
 try {
-  if (typeof window.supabase === 'undefined' || !window.supabase.createClient) {
-    initError = 'Supabase SDK not loaded. Check internet.';
-  } else if (!CONFIG.SUPABASE_URL || CONFIG.SUPABASE_URL.includes('YOUR-PROJECT')) {
-    initError = 'CONFIG.SUPABASE_URL missing.';
-  } else if (!CONFIG.SUPABASE_ANON_KEY) {
-    initError = 'CONFIG.SUPABASE_ANON_KEY missing.';
+  if(typeof window.supabase === 'undefined' || !window.supabase.createClient){
+    initError = 'Supabase SDK not loaded';
+  } else if(!CONFIG.SUPABASE_URL.includes('supabase.co')){
+    initError = 'Invalid URL';
   } else {
     sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
-    console.log('✅ Admin: Supabase client initialized');
+    console.log('✅ Admin: Supabase ready');
   }
-} catch(e){
-  initError = 'Init failed: ' + e.message;
-}
-if (initError) { showError('⚠ ' + initError); }
+} catch(e){ initError = e.message; }
+if(initError) showError('⚠ ' + initError);
 
 let allApplications = [];
+let SUBJECTS = [];
+let SETTINGS = {};
 let currentEdit = null;
+let currentTab = 'applications';
+let selectedAnnType = 'info';
+let RESULT_STUDENTS = [];
 
-/* ============================================================
+/* ═══════════════════════════════════════════════════════════
    AUTH
-   ============================================================ */
-const loginForm = document.getElementById('loginForm');
-if (loginForm) {
-  loginForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!sb) { alert('Supabase not configured'); return; }
-    const email = document.getElementById('loginEmail').value.trim();
-    const password = document.getElementById('loginPassword').value;
-    const errEl = document.getElementById('loginErr');
-    errEl.classList.remove('show');
-
-    try{
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if(error) throw error;
-      enterAdmin(data.user);
-    }catch(err){
-      errEl.textContent = err.message || 'Login failed';
-      errEl.classList.add('show');
-      console.error('Login error:', err);
-    }
-  });
-}
+   ═══════════════════════════════════════════════════════════ */
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if(!sb){ alert('Supabase not configured'); return; }
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const errEl = document.getElementById('loginErr');
+  errEl.classList.remove('show');
+  try{
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if(error) throw error;
+    enterAdmin(data.user);
+  }catch(err){
+    errEl.textContent = err.message || 'Login failed';
+    errEl.classList.add('show');
+  }
+});
 
 async function checkSession(){
-  if (!sb) return;
-  try {
+  if(!sb) return;
+  try{
     const { data: { session } } = await sb.auth.getSession();
-    if (session && session.user) {
-      console.log('✅ Existing session found:', session.user.email);
-      enterAdmin(session.user);
-    }
-  } catch(e){
-    console.warn('Session check failed:', e.message);
-  }
+    if(session?.user) enterAdmin(session.user);
+  }catch(e){}
 }
 
-function enterAdmin(user){
+async function enterAdmin(user){
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('adminShell').classList.add('show');
   document.getElementById('adminEmail').textContent = user.email || '';
+  await Promise.all([loadSettings(), loadSubjects()]);
   loadApplications();
 }
 
 async function logout(){
-  if (!sb) { location.reload(); return; }
-  await sb.auth.signOut();
+  if(sb) await sb.auth.signOut();
   location.reload();
 }
 
-/* ============================================================
-   LOAD + RENDER
-   ============================================================ */
+/* ═══════════════════════════════════════════════════════════
+   TAB SWITCH
+   ═══════════════════════════════════════════════════════════ */
+function switchTab(tab){
+  currentTab = tab;
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+  document.getElementById('tab-' + tab).classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.tab === tab));
+  loadCurrentTab();
+}
+
+function loadCurrentTab(){
+  if(currentTab === 'applications') loadApplications();
+  else if(currentTab === 'subjects') renderSubjects();
+  else if(currentTab === 'settings') loadSettings();
+  else if(currentTab === 'results') loadResultEntry();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SETTINGS LOAD/SAVE
+   ═══════════════════════════════════════════════════════════ */
+async function loadSettings(){
+  if(!sb) return;
+  try{
+    const { data } = await sb.from('portal_settings').select('key, value');
+    SETTINGS = {};
+    (data || []).forEach(r => { SETTINGS[r.key] = r.value; });
+    applySettingsToForm();
+  }catch(e){ console.warn('Settings load:', e); }
+}
+
+function applySettingsToForm(){
+  const map = {
+    cfg_exam_name: 'exam_name', cfg_exam_name_ml: 'exam_name_ml',
+    cfg_exam_date: 'exam_date', cfg_exam_day_ml: 'exam_day_ml',
+    cfg_exam_time: 'exam_time', cfg_reporting_time: 'reporting_time',
+    cfg_exam_center: 'exam_center', cfg_application_deadline: 'application_deadline',
+    cfg_min_age: 'min_age', cfg_max_age: 'max_age', cfg_pass_mark: 'pass_mark',
+    cfg_contact_phone: 'contact_phone', cfg_contact_email: 'contact_email',
+    cfg_portal_brand: 'portal_brand', cfg_portal_tagline: 'portal_tagline',
+    cfg_presented_by: 'presented_by'
+  };
+  Object.entries(map).forEach(([id, key]) => {
+    const el = document.getElementById(id);
+    if(el) el.value = SETTINGS[key] || '';
+  });
+
+  // toggles
+  document.getElementById('setApply').checked = SETTINGS.new_application_enabled !== 'false';
+  document.getElementById('setRecover').checked = SETTINGS.recover_id_enabled !== 'false';
+  document.getElementById('setTicket').checked = SETTINGS.hall_ticket_enabled !== 'false';
+  document.getElementById('setResult').checked = SETTINGS.result_enabled !== 'false';
+  document.getElementById('setAnnEnabled').checked = SETTINGS.announcement_enabled === 'true';
+  document.getElementById('setAnnText').value = SETTINGS.announcement_text || '';
+
+  selectedAnnType = SETTINGS.announcement_type || 'info';
+  updateAnnTypeUI();
+  toggleAnnFields();
+}
+
+function toggleAnnFields(){
+  const on = document.getElementById('setAnnEnabled').checked;
+  document.getElementById('annFields').style.display = on ? 'block' : 'none';
+}
+function selectAnnType(t){
+  selectedAnnType = t;
+  updateAnnTypeUI();
+}
+function updateAnnTypeUI(){
+  document.querySelectorAll('.ann-type-btn').forEach(btn => {
+    btn.classList.remove('active-info','active-warning','active-success','active-urgent');
+    if(btn.dataset.type === selectedAnnType) btn.classList.add('active-' + selectedAnnType);
+  });
+}
+
+async function saveAllSettings(){
+  if(!sb){ toast('Not configured', 'error'); return; }
+
+  const updates = [
+    ['exam_name', document.getElementById('cfg_exam_name').value.trim()],
+    ['exam_name_ml', document.getElementById('cfg_exam_name_ml').value.trim()],
+    ['exam_date', document.getElementById('cfg_exam_date').value],
+    ['exam_day_ml', document.getElementById('cfg_exam_day_ml').value.trim()],
+    ['exam_time', document.getElementById('cfg_exam_time').value.trim()],
+    ['reporting_time', document.getElementById('cfg_reporting_time').value.trim()],
+    ['exam_center', document.getElementById('cfg_exam_center').value.trim()],
+    ['application_deadline', document.getElementById('cfg_application_deadline').value],
+    ['min_age', document.getElementById('cfg_min_age').value],
+    ['max_age', document.getElementById('cfg_max_age').value],
+    ['pass_mark', document.getElementById('cfg_pass_mark').value],
+    ['contact_phone', document.getElementById('cfg_contact_phone').value.trim()],
+    ['contact_email', document.getElementById('cfg_contact_email').value.trim()],
+    ['portal_brand', document.getElementById('cfg_portal_brand').value.trim()],
+    ['portal_tagline', document.getElementById('cfg_portal_tagline').value.trim()],
+    ['presented_by', document.getElementById('cfg_presented_by').value.trim()],
+    ['new_application_enabled', document.getElementById('setApply').checked ? 'true' : 'false'],
+    ['recover_id_enabled', document.getElementById('setRecover').checked ? 'true' : 'false'],
+    ['hall_ticket_enabled', document.getElementById('setTicket').checked ? 'true' : 'false'],
+    ['result_enabled', document.getElementById('setResult').checked ? 'true' : 'false'],
+    ['announcement_enabled', document.getElementById('setAnnEnabled').checked ? 'true' : 'false'],
+    ['announcement_text', document.getElementById('setAnnText').value.trim()],
+    ['announcement_type', selectedAnnType]
+  ];
+
+  // Validate announcement
+  if(updates.find(u => u[0] === 'announcement_enabled')[1] === 'true'
+     && !updates.find(u => u[0] === 'announcement_text')[1]){
+    toast('⚠ Announcement text ശൂന്യമാക്കരുത്', 'error'); return;
+  }
+
+  const now = new Date().toISOString();
+  let success = 0;
+  for(const [key, value] of updates){
+    const { error } = await sb.from('portal_settings').upsert(
+      { key, value, updated_at: now }, { onConflict: 'key' });
+    if(!error) success++;
+  }
+
+  if(success === updates.length){ toast('✅ Saved', 'success'); loadSettings(); }
+  else { toast(`⚠ ${success}/${updates.length} saved`, 'error'); }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SUBJECTS CRUD
+   ═══════════════════════════════════════════════════════════ */
+async function loadSubjects(){
+  if(!sb) return;
+  const { data } = await sb.from('subjects').select('*').order('display_order');
+  SUBJECTS = data || [];
+}
+
+function renderSubjects(){
+  const list = document.getElementById('subjectsList');
+  const empty = document.getElementById('subjectsEmpty');
+  if(!SUBJECTS.length){
+    list.innerHTML = ''; empty.style.display = 'block'; return;
+  }
+  empty.style.display = 'none';
+  list.innerHTML = SUBJECTS.map(s => `
+    <div class="subj-row" data-id="${s.id}">
+      <input type="number" value="${s.display_order}" min="0" max="99"
+             data-id="${s.id}" data-field="display_order"
+             onchange="updateSubject(${s.id}, 'display_order', parseInt(this.value))"
+             title="Order" style="text-align:center">
+      <input type="text" value="${escapeHtml(s.name)}" placeholder="Name (EN)"
+             data-id="${s.id}" data-field="name"
+             onchange="updateSubject(${s.id}, 'name', this.value)">
+      <input type="text" value="${escapeHtml(s.name_ml || '')}" placeholder="പേര് (ML)"
+             data-id="${s.id}" data-field="name_ml" class="ml"
+             onchange="updateSubject(${s.id}, 'name_ml', this.value)">
+      <input type="number" value="${s.max_marks}" min="1" max="1000"
+             data-id="${s.id}" data-field="max_marks"
+             onchange="updateSubject(${s.id}, 'max_marks', parseFloat(this.value))"
+             title="Max marks" style="text-align:center">
+      <button class="btn ${s.is_active ? 'btn-success' : 'btn-ghost'}"
+              style="padding:.4rem .5rem; font-size:.7rem; min-height:32px"
+              onclick="toggleSubjectActive(${s.id}, ${!s.is_active})">
+        ${s.is_active ? 'Active' : 'Inactive'}
+      </button>
+      <button class="btn btn-ghost" style="padding:.4rem .5rem; min-height:32px"
+              onclick="moveSubject(${s.id}, -1)" title="Move up">
+        <i class="fas fa-arrow-up"></i>
+      </button>
+      <button class="btn btn-danger" style="padding:.4rem .5rem; min-height:32px"
+              onclick="deleteSubject(${s.id})" title="Delete">
+        <i class="fas fa-trash"></i>
+      </button>
+    </div>
+  `).join('');
+}
+
+async function updateSubject(id, field, value){
+  const { error } = await sb.from('subjects').update({ [field]: value }).eq('id', id);
+  if(error){ toast('Update failed: ' + error.message, 'error'); loadSubjects().then(renderSubjects); return; }
+  toast('✅ Updated', 'success');
+  await loadSubjects();
+  renderSubjects();
+}
+
+async function toggleSubjectActive(id, active){
+  const { error } = await sb.from('subjects').update({ is_active: active }).eq('id', id);
+  if(error){ toast(error.message, 'error'); return; }
+  toast(active ? '✅ Activated' : '⏸ Deactivated', 'success');
+  await loadSubjects();
+  renderSubjects();
+}
+
+async function deleteSubject(id){
+  const subj = SUBJECTS.find(s => s.id === id);
+  if(!subj) return;
+  if(!confirm(`"${subj.name}" നീക്കം ചെയ്യുക?\n\nഈ വിഷയത്തിന്റെ scores ഉള്ള applications-ന് ബാധിക്കും.`)) return;
+  const { error } = await sb.from('subjects').delete().eq('id', id);
+  if(error){ toast('Delete failed: ' + error.message, 'error'); return; }
+  toast('🗑 Removed', 'success');
+  await loadSubjects();
+  renderSubjects();
+}
+
+async function moveSubject(id, direction){
+  const idx = SUBJECTS.findIndex(s => s.id === id);
+  if(idx === -1) return;
+  const swapIdx = idx + direction;
+  if(swapIdx < 0 || swapIdx >= SUBJECTS.length) return;
+  const cur = SUBJECTS[idx], swap = SUBJECTS[swapIdx];
+  await sb.from('subjects').update({ display_order: swap.display_order }).eq('id', cur.id);
+  await sb.from('subjects').update({ display_order: cur.display_order }).eq('id', swap.id);
+  await loadSubjects();
+  renderSubjects();
+}
+
+async function addNewSubject(){
+  const name = prompt('വിഷയത്തിന്റെ പേര് (English):');
+  if(!name || !name.trim()) return;
+  const name_ml = prompt('മലയാളം പേര് (optional):') || '';
+  const max_marks = parseFloat(prompt('Max marks (ഉദാ: 20):', '20') || '20');
+  if(isNaN(max_marks) || max_marks < 1){ alert('Invalid marks'); return; }
+
+  const nextOrder = SUBJECTS.length ? Math.max(...SUBJECTS.map(s => s.display_order)) + 1 : 1;
+  const { error } = await sb.from('subjects').insert({
+    name: name.trim(), name_ml: name_ml.trim() || null,
+    max_marks, display_order: nextOrder, is_active: true
+  });
+  if(error){ toast('Add failed: ' + error.message, 'error'); return; }
+  toast('✅ Added', 'success');
+  await loadSubjects();
+  renderSubjects();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   APPLICATIONS
+   ═══════════════════════════════════════════════════════════ */
 async function loadApplications(){
-  if (!sb) { toast('Supabase not configured', 'error'); return; }
+  if(!sb) return;
   const tbody = document.getElementById('tableBody');
   tbody.innerHTML = '<tr><td colspan="9" class="empty"><i class="fas fa-circle-notch fa-spin"></i>Loading...</td></tr>';
 
   const { data, error } = await sb.from('applications').select('*').order('id', { ascending: false });
   if(error){
-    console.error('Load error:', error);
     toast('Load failed: ' + error.message, 'error');
-    tbody.innerHTML = `<tr><td colspan="9" class="empty"><i class="fas fa-triangle-exclamation"></i>Error: ${escapeHtml(error.message)}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" class="empty">Error: ${escapeHtml(error.message)}</td></tr>`;
     return;
   }
   allApplications = data || [];
-  console.log('✅ Loaded', allApplications.length, 'applications');
   updateStats();
   renderTable();
 }
 
 function updateStats(){
   document.getElementById('statTotal').textContent = allApplications.length;
+  document.getElementById('statVerified').textContent =
+    allApplications.filter(a => a.status === 'verified').length;
   document.getElementById('statAttended').textContent =
     allApplications.filter(a => a.exam_attended).length;
-  document.getElementById('statScored').textContent =
-    allApplications.filter(a => a.total_marks !== null && a.total_marks !== undefined).length;
   document.getElementById('statPublished').textContent =
     allApplications.filter(a => a.result_published).length;
   document.getElementById('statNotified').textContent =
@@ -599,38 +981,34 @@ function renderTable(){
   const list = applyFilters(allApplications);
   const tbody = document.getElementById('tableBody');
   if(!list.length){
-    tbody.innerHTML = `<tr><td colspan="9" class="empty"><i class="fas fa-inbox"></i>No applications found</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" class="empty"><i class="fas fa-inbox"></i>No applications</td></tr>`;
     return;
   }
   tbody.innerHTML = list.map(a => `
     <tr>
-      <td style="font-weight:700; color:var(--primary-dark); font-size:.76rem">${escapeHtml(a.application_id)}</td>
+      <td style="font-weight:700; color:var(--primary-dark); font-size:.72rem">${escapeHtml(a.application_id)}</td>
       <td>
-        <div style="display:flex; align-items:center; gap:.5rem">
+        <div style="display:flex; align-items:center; gap:.45rem">
           <div class="avatar">${escapeHtml((a.child_name||'?').charAt(0).toUpperCase())}</div>
           <div>
             <div style="font-weight:700">${escapeHtml(a.child_name)}</div>
-            <div style="font-size:.7rem; color:var(--muted)">${a.gender === 'male' ? '♂' : '♀'} ${formatDate(a.date_of_birth)}</div>
+            <div style="font-size:.68rem; color:var(--muted)">${a.gender==='male'?'♂':'♀'} ${formatDate(a.date_of_birth)}</div>
           </div>
         </div>
       </td>
       <td>${escapeHtml(a.mobile)}</td>
       <td>${statusBadge(a.status)}</td>
       <td>${a.fee_paid ? '<span class="badge badge-yes">Paid</span>' : '<span class="badge badge-no">—</span>'}</td>
-      <td>${a.total_marks !== null && a.total_marks !== undefined
-          ? `<b style="color:var(--accent)">${a.total_marks}</b><span style="font-size:.7rem;color:var(--muted)">/${CONFIG.TOTAL_MAX}</span>`
-          : a.exam_attended ? '<span style="font-size:.7rem;color:var(--muted)">Pending</span>' : '<span class="badge badge-no">—</span>'}</td>
+      <td>${a.total_marks != null
+          ? `<b style="color:var(--accent)">${a.total_marks}</b>`
+          : a.exam_attended ? '<span style="font-size:.68rem;color:var(--muted)">Pending</span>' : '—'}</td>
       <td>${a.rank ? `<b style="color:var(--primary-dark)">#${a.rank}</b>` : '—'}</td>
       <td>${resultBadge(a.result)}</td>
       <td>
         <div class="row-actions">
           ${a.result_published && !a.result_notified_at
-            ? `<button class="icon-btn wa" onclick="sendResult('${escapeHtml(a.application_id)}')" title="Send WhatsApp Result"><i class="fab fa-whatsapp"></i></button>`
-            : a.result_notified_at
-              ? `<span class="icon-btn" title="Sent ${formatDateTime(a.result_notified_at)}" style="background:#E6FBF3;color:#007A5E;cursor:default"><i class="fas fa-check-double"></i></span>`
-              : ''}
-          <button class="icon-btn score" onclick="openEdit('${escapeHtml(a.application_id)}', true)" title="Enter Scores"><i class="fas fa-pen"></i></button>
-          <button class="icon-btn" onclick="openEdit('${escapeHtml(a.application_id)}')" title="Edit"><i class="fas fa-edit"></i></button>
+            ? `<button class="icon-btn wa" onclick="sendResult('${escapeHtml(a.application_id)}')"><i class="fab fa-whatsapp"></i></button>` : ''}
+          <button class="icon-btn" onclick="openEdit('${escapeHtml(a.application_id)}')"><i class="fas fa-edit"></i></button>
         </div>
       </td>
     </tr>
@@ -638,139 +1016,101 @@ function renderTable(){
 }
 
 function statusBadge(s){
-  const map = { pending:'pending', verified:'verified', rejected:'rejected' };
-  return `<span class="badge badge-${map[s] || 'pending'}">${escapeHtml(s || 'pending')}</span>`;
+  const m = { pending:'pending', verified:'verified', rejected:'rejected' };
+  return `<span class="badge badge-${m[s] || 'pending'}">${escapeHtml(s || 'pending')}</span>`;
 }
 function resultBadge(r){
   if(!r) return '<span class="badge badge-no">—</span>';
-  const map = { 'QUALIFIED':'qualified', 'WAITING LIST':'waiting', 'NOT QUALIFIED':'not-qual' };
-  return `<span class="badge badge-${map[r] || 'no'}">${escapeHtml(r)}</span>`;
+  const m = { 'QUALIFIED':'qualified', 'WAITING LIST':'waiting', 'NOT QUALIFIED':'not-qual' };
+  return `<span class="badge badge-${m[r] || 'no'}">${escapeHtml(r)}</span>`;
 }
 
-/* ============================================================
+/* ═══════════════════════════════════════════════════════════
    EDIT MODAL
-   ============================================================ */
-async function openEdit(appId, focusScores){
+   ═══════════════════════════════════════════════════════════ */
+async function openEdit(appId){
   const app = allApplications.find(a => a.application_id === appId);
   if(!app){ toast('Not found', 'error'); return; }
   currentEdit = app;
 
   let photoUrl = null;
   if(app.photo_path && sb){
-    try {
-      const { data } = await sb.storage.from(CONFIG.BUCKET)
-        .createSignedUrl(app.photo_path, 600);
+    try{
+      const { data } = await sb.storage.from(CONFIG.BUCKET).createSignedUrl(app.photo_path, 600);
       photoUrl = data?.signedUrl;
-    } catch(e){ console.warn('photo url:', e); }
+    }catch(e){}
   }
-  const age = calcAge(app.date_of_birth);
-  const ageStr = age ? `${age.years}y ${age.months}m` : '—';
 
   document.getElementById('editModalTitle').textContent = app.application_id;
   document.getElementById('editModalBody').innerHTML = `
     <div style="display:flex; gap:1rem; margin-bottom:1rem; align-items:flex-start">
-      ${photoUrl
-        ? `<img src="${escapeHtml(photoUrl)}" class="photo-thumb" alt="Photo">`
-        : '<div class="photo-thumb" style="display:flex;align-items:center;justify-content:center"><i class="fas fa-user" style="color:#ccc;font-size:1.5rem"></i></div>'}
+      ${photoUrl ? `<img src="${escapeHtml(photoUrl)}" class="photo-thumb">` :
+        '<div class="photo-thumb" style="display:flex;align-items:center;justify-content:center"><i class="fas fa-user" style="color:#ccc;font-size:1.4rem"></i></div>'}
       <div style="flex:1">
-        <div class="readonly" style="margin-bottom:.35rem"><b>${escapeHtml(app.child_name)}</b></div>
-        <div class="readonly" style="margin-bottom:.35rem; font-size:.78rem">
-          ${app.gender === 'male' ? 'ആൺ' : 'പെൺ'} • ${formatDate(app.date_of_birth)} • ${ageStr}
+        <div class="readonly" style="margin-bottom:.3rem"><b>${escapeHtml(app.child_name)}</b></div>
+        <div class="readonly" style="margin-bottom:.3rem; font-size:.76rem">
+          ${app.gender==='male'?'ആൺ':'പെൺ'} • ${formatDate(app.date_of_birth)}
         </div>
-        <div class="readonly" style="font-size:.78rem">
-          📱 ${escapeHtml(app.mobile)}${app.whatsapp && app.whatsapp !== app.mobile ? ' • WA: ' + escapeHtml(app.whatsapp) : ''}
+        <div class="readonly" style="font-size:.76rem">
+          📱 ${escapeHtml(app.mobile)}${app.whatsapp && app.whatsapp!==app.mobile ? ' • WA: '+escapeHtml(app.whatsapp) : ''}
         </div>
       </div>
     </div>
 
     <div class="section-divider">Application Status</div>
     <div class="field-row three">
-      <div class="field">
-        <label>Status</label>
+      <div class="field"><label>Status</label>
         <select class="input" id="editStatus">
-          <option value="pending" ${app.status === 'pending' ? 'selected' : ''}>Pending</option>
-          <option value="verified" ${app.status === 'verified' ? 'selected' : ''}>Verified</option>
-          <option value="rejected" ${app.status === 'rejected' ? 'selected' : ''}>Rejected</option>
+          <option value="pending" ${app.status==='pending'?'selected':''}>Pending</option>
+          <option value="verified" ${app.status==='verified'?'selected':''}>Verified</option>
+          <option value="rejected" ${app.status==='rejected'?'selected':''}>Rejected</option>
         </select>
       </div>
-      <div class="field">
-        <label>Fee Paid</label>
+      <div class="field"><label>Fee Paid</label>
         <select class="input" id="editFeePaid">
-          <option value="false" ${!app.fee_paid ? 'selected' : ''}>Not Paid</option>
-          <option value="true" ${app.fee_paid ? 'selected' : ''}>Paid</option>
+          <option value="false" ${!app.fee_paid?'selected':''}>Not Paid</option>
+          <option value="true" ${app.fee_paid?'selected':''}>Paid</option>
         </select>
       </div>
-      <div class="field">
-        <label>Exam Attended</label>
+      <div class="field"><label>Exam Attended</label>
         <select class="input" id="editAttended">
-          <option value="false" ${!app.exam_attended ? 'selected' : ''}>No</option>
-          <option value="true" ${app.exam_attended ? 'selected' : ''}>Yes</option>
+          <option value="false" ${!app.exam_attended?'selected':''}>No</option>
+          <option value="true" ${app.exam_attended?'selected':''}>Yes</option>
         </select>
       </div>
-    </div>
-
-    <div class="section-divider" id="scoreSection">Exam Scores <span style="font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0">(max ${CONFIG.MAX_PER_SUBJECT} per subject)</span></div>
-    <div class="score-grid">
-      <div class="score-field"><label>Qira'ath</label><input type="number" id="editQiraath" step="0.5" min="0" max="${CONFIG.MAX_PER_SUBJECT}" value="${app.qiraath_marks ?? ''}" placeholder="—" oninput="calcTotal()"><span style="font-size:.7rem; color:var(--muted)">/ ${CONFIG.MAX_PER_SUBJECT}</span></div>
-      <div class="score-field"><label>Hifz</label><input type="number" id="editHifz" step="0.5" min="0" max="${CONFIG.MAX_PER_SUBJECT}" value="${app.hifz_marks ?? ''}" placeholder="—" oninput="calcTotal()"><span style="font-size:.7rem; color:var(--muted)">/ ${CONFIG.MAX_PER_SUBJECT}</span></div>
-      <div class="score-field"><label>Spot</label><input type="number" id="editSpot" step="0.5" min="0" max="${CONFIG.MAX_PER_SUBJECT}" value="${app.spot_marks ?? ''}" placeholder="—" oninput="calcTotal()"><span style="font-size:.7rem; color:var(--muted)">/ ${CONFIG.MAX_PER_SUBJECT}</span></div>
-      <div class="score-field"><label>GK</label><input type="number" id="editGK" step="0.5" min="0" max="${CONFIG.MAX_PER_SUBJECT}" value="${app.gk_marks ?? ''}" placeholder="—" oninput="calcTotal()"><span style="font-size:.7rem; color:var(--muted)">/ ${CONFIG.MAX_PER_SUBJECT}</span></div>
-      <div class="score-field"><label>Memory Test</label><input type="number" id="editMemory" step="0.5" min="0" max="${CONFIG.MAX_PER_SUBJECT}" value="${app.memory_marks ?? ''}" placeholder="—" oninput="calcTotal()"><span style="font-size:.7rem; color:var(--muted)">/ ${CONFIG.MAX_PER_SUBJECT}</span></div>
-    </div>
-    <div class="score-total">
-      <span class="score-total-label">TOTAL SCORE</span>
-      <span class="score-total-value"><span id="editTotal">${app.total_marks ?? 0}</span> / ${CONFIG.TOTAL_MAX}</span>
     </div>
 
     <div class="section-divider">Result</div>
     <div class="field-row three">
-      <div class="field">
-        <label>Result</label>
+      <div class="field"><label>Result</label>
         <select class="input" id="editResult">
-          <option value="" ${!app.result ? 'selected' : ''}>— Not Set —</option>
-          <option value="QUALIFIED" ${app.result === 'QUALIFIED' ? 'selected' : ''}>QUALIFIED</option>
-          <option value="WAITING LIST" ${app.result === 'WAITING LIST' ? 'selected' : ''}>WAITING LIST</option>
-          <option value="NOT QUALIFIED" ${app.result === 'NOT QUALIFIED' ? 'selected' : ''}>NOT QUALIFIED</option>
+          <option value="" ${!app.result?'selected':''}>—</option>
+          <option value="QUALIFIED" ${app.result==='QUALIFIED'?'selected':''}>QUALIFIED</option>
+          <option value="WAITING LIST" ${app.result==='WAITING LIST'?'selected':''}>WAITING LIST</option>
+          <option value="NOT QUALIFIED" ${app.result==='NOT QUALIFIED'?'selected':''}>NOT QUALIFIED</option>
         </select>
       </div>
-      <div class="field">
-        <label>Rank (auto-filled)</label>
-        <input class="input" type="number" id="editRank" min="1" value="${app.rank || ''}" placeholder="—">
+      <div class="field"><label>Rank</label>
+        <input class="input" type="number" id="editRank" min="1" value="${app.rank || ''}">
       </div>
-      <div class="field">
-        <label>Result Published</label>
+      <div class="field"><label>Result Published</label>
         <select class="input" id="editPublished">
-          <option value="false" ${!app.result_published ? 'selected' : ''}>No</option>
-          <option value="true" ${app.result_published ? 'selected' : ''}>Yes</option>
+          <option value="false" ${!app.result_published?'selected':''}>No</option>
+          <option value="true" ${app.result_published?'selected':''}>Yes</option>
         </select>
       </div>
     </div>
-
     <div class="field-row one">
-      <div class="field">
-        <label>Verified By</label>
-        <input class="input" type="text" id="editVerifiedBy" value="${escapeHtml(app.verified_by || '')}" placeholder="Name">
+      <div class="field"><label>Verified By</label>
+        <input class="input" type="text" id="editVerifiedBy" value="${escapeHtml(app.verified_by || '')}">
       </div>
+    </div>
+    <div style="margin-top:1rem; padding:.75rem; background:#FFF4E0; border-radius:10px;
+                font-size:.78rem; color:#8A6D3B" class="ml">
+      <b>📌 കുറിപ്പ്:</b> Scores "Result Entry" tab-ൽ നൽകുക.
     </div>
   `;
   document.getElementById('editModal').classList.add('show');
-
-  if(focusScores){
-    setTimeout(() => {
-      document.getElementById('scoreSection')?.scrollIntoView({ behavior:'smooth', block:'start' });
-      document.getElementById('editQiraath')?.focus();
-    }, 100);
-  }
-}
-
-function calcTotal(){
-  const ids = ['editQiraath','editHifz','editSpot','editGK','editMemory'];
-  let total = 0;
-  ids.forEach(id => {
-    const v = parseFloat(document.getElementById(id).value);
-    if(!isNaN(v)) total += v;
-  });
-  document.getElementById('editTotal').textContent = Math.round(total * 10) / 10;
 }
 
 function closeModal(){
@@ -780,26 +1120,12 @@ function closeModal(){
 
 async function saveApplication(){
   if(!currentEdit) return;
-  if(!sb){ toast('Supabase not configured', 'error'); return; }
-
-  const qiraath = parseFloat(document.getElementById('editQiraath').value);
-  const hifz = parseFloat(document.getElementById('editHifz').value);
-  const spot = parseFloat(document.getElementById('editSpot').value);
-  const gk = parseFloat(document.getElementById('editGK').value);
-  const memory = parseFloat(document.getElementById('editMemory').value);
-  const scores = [qiraath, hifz, spot, gk, memory].filter(v => !isNaN(v));
-  const total = scores.length ? scores.reduce((a,b) => a+b, 0) : null;
+  if(!sb){ toast('Not configured', 'error'); return; }
 
   const updates = {
     status: document.getElementById('editStatus').value,
     fee_paid: document.getElementById('editFeePaid').value === 'true',
     exam_attended: document.getElementById('editAttended').value === 'true',
-    qiraath_marks: isNaN(qiraath) ? null : qiraath,
-    hifz_marks: isNaN(hifz) ? null : hifz,
-    spot_marks: isNaN(spot) ? null : spot,
-    gk_marks: isNaN(gk) ? null : gk,
-    memory_marks: isNaN(memory) ? null : memory,
-    total_marks: total,
     result: document.getElementById('editResult').value || null,
     rank: parseInt(document.getElementById('editRank').value) || null,
     result_published: document.getElementById('editPublished').value === 'true',
@@ -815,230 +1141,341 @@ async function saveApplication(){
   loadApplications();
 }
 
-/* ============================================================
-   RANK RECALCULATION
-   ============================================================ */
+/* ═══════════════════════════════════════════════════════════
+   RESULT ENTRY (BULK)
+   ═══════════════════════════════════════════════════════════ */
+async function loadResultEntry(){
+  if(!sb) return;
+  const { data, error } = await sb.from('applications').select('*')
+    .eq('exam_attended', true).order('id', { ascending: false });
+  if(error){ toast(error.message, 'error'); return; }
+  RESULT_STUDENTS = data || [];
+  renderResultEntry();
+}
+
+function renderResultEntry(){
+  const head = document.getElementById('resultEntryHead');
+  const body = document.getElementById('resultEntryBody');
+  const countEl = document.getElementById('resultCount');
+  countEl.textContent = `${RESULT_STUDENTS.length} students`;
+
+  if(!SUBJECTS.length){
+    head.innerHTML = '<tr><th class="empty">വിഷയങ്ങൾ ഇല്ല</th></tr>';
+    body.innerHTML = '<tr><td class="empty"><i class="fas fa-book"></i>Subjects tab-ൽ ആദ്യം വിഷയങ്ങൾ add ചെയ്യുക</td></tr>';
+    return;
+  }
+
+  const activeSubjects = SUBJECTS.filter(s => s.is_active);
+
+  head.innerHTML = `<tr>
+    <th>ID</th><th>Student</th>
+    ${activeSubjects.map(s => `<th style="text-align:center">${escapeHtml(s.name)}<br><small style="font-weight:500;opacity:.7">/${s.max_marks}</small></th>`).join('')}
+    <th style="text-align:center">Total</th>
+    <th>Result</th>
+    <th>Rank</th>
+    <th></th>
+  </tr>`;
+
+  if(!RESULT_STUDENTS.length){
+    body.innerHTML = `<tr><td colspan="${4 + activeSubjects.length}" class="empty">
+      <i class="fas fa-inbox"></i>പരീക്ഷ എഴുതിയവർ ഇല്ല. Applications tab-ൽ "Exam Attended" = Yes ആക്കുക.
+    </td></tr>`;
+    return;
+  }
+
+  body.innerHTML = RESULT_STUDENTS.map(a => {
+    const sc = a.scores || {};
+    const subjInputs = activeSubjects.map(s => `
+      <td style="text-align:center">
+        <input class="score-input" type="number" step="0.5" min="0" max="${s.max_marks}"
+               data-app="${a.application_id}" data-subj="${s.id}"
+               value="${sc[s.id] ?? ''}" placeholder="—"
+               oninput="onScoreChange('${a.application_id}', ${JSON.stringify(activeSubjects.map(x=>x.id))})">
+      </td>
+    `).join('');
+
+    return `<tr data-app="${a.application_id}">
+      <td style="font-weight:700;font-size:.7rem;color:var(--primary-dark)">${a.application_id}</td>
+      <td style="font-weight:600">${escapeHtml(a.child_name)}</td>
+      ${subjInputs}
+      <td class="total-cell" id="total-${a.application_id}">${a.total_marks ?? '—'}</td>
+      <td>
+        <select class="result-select" id="result-${a.application_id}">
+          <option value="">—</option>
+          <option value="QUALIFIED" ${a.result==='QUALIFIED'?'selected':''}>Qualified</option>
+          <option value="WAITING LIST" ${a.result==='WAITING LIST'?'selected':''}>Waiting</option>
+          <option value="NOT QUALIFIED" ${a.result==='NOT QUALIFIED'?'selected':''}>Not Qualified</option>
+        </select>
+      </td>
+      <td style="font-weight:700;color:var(--primary-dark)">${a.rank ? '#'+a.rank : '—'}</td>
+      <td>
+        <button class="btn btn-primary" style="padding:.4rem .6rem;min-height:34px;font-size:.7rem"
+                onclick="saveResultRow('${a.application_id}')">
+          <i class="fas fa-save"></i>
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function onScoreChange(appId, subjectIds){
+  const inputs = document.querySelectorAll(`.score-input[data-app="${appId}"]`);
+  let total = 0;
+  inputs.forEach(inp => {
+    const v = parseFloat(inp.value);
+    if(!isNaN(v)) total += v;
+  });
+  document.getElementById(`total-${appId}`).textContent = total || '—';
+}
+
+async function saveResultRow(appId){
+  const inputs = document.querySelectorAll(`.score-input[data-app="${appId}"]`);
+  const scores = {};
+  let total = 0;
+  inputs.forEach(inp => {
+    const sid = inp.dataset.subj;
+    const v = parseFloat(inp.value);
+    if(!isNaN(v)){ scores[sid] = v; total += v; }
+  });
+  const result = document.getElementById(`result-${appId}`).value || null;
+
+  const { error } = await sb.from('applications').update({
+    scores, total_marks: total || null, result
+  }).eq('application_id', appId);
+
+  if(error){ toast('Save failed: ' + error.message, 'error'); return; }
+  toast('✅ ' + appId, 'success');
+  document.getElementById(`total-${appId}`).textContent = total || '—';
+}
+
+async function saveAllResultRows(){
+  if(!RESULT_STUDENTS.length){ toast('No students', 'error'); return; }
+  if(!confirm(`Save ${RESULT_STUDENTS.length} students-ന്റെ scores?`)) return;
+
+  let success = 0, failed = 0;
+  for(const a of RESULT_STUDENTS){
+    const inputs = document.querySelectorAll(`.score-input[data-app="${a.application_id}"]`);
+    const scores = {};
+    let total = 0;
+    inputs.forEach(inp => {
+      const sid = inp.dataset.subj;
+      const v = parseFloat(inp.value);
+      if(!isNaN(v)){ scores[sid] = v; total += v; }
+    });
+    const result = document.getElementById(`result-${a.application_id}`).value || null;
+
+    const { error } = await sb.from('applications').update({
+      scores, total_marks: total || null, result
+    }).eq('application_id', a.application_id);
+
+    if(!error) success++; else failed++;
+    document.getElementById(`total-${a.application_id}`).textContent = total || '—';
+  }
+  toast(`✅ ${success} saved${failed ? ' • ❌ '+failed : ''}`, success ? 'success' : 'error');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   AUTO ASSIGN RESULTS (based on pass_mark)
+   ═══════════════════════════════════════════════════════════ */
+async function autoAssignResults(){
+  if(!RESULT_STUDENTS.length){ toast('No students', 'error'); return; }
+  const passMark = parseFloat(SETTINGS.pass_mark) || 50;
+
+  if(!confirm(`Pass mark: ${passMark}.\n\nTotal >= ${passMark} → QUALIFIED\nTotal < ${passMark} → NOT QUALIFIED\n\n(Manual results override ചെയ്യും)`)) return;
+
+  let qualified = 0, notQual = 0, skipped = 0;
+  for(const a of RESULT_STUDENTS){
+    const inputs = document.querySelectorAll(`.score-input[data-app="${a.application_id}"]`);
+    let total = 0, hasScore = false;
+    inputs.forEach(inp => {
+      const v = parseFloat(inp.value);
+      if(!isNaN(v)){ total += v; hasScore = true; }
+    });
+    if(!hasScore){ skipped++; continue; }
+
+    const result = total >= passMark ? 'QUALIFIED' : 'NOT QUALIFIED';
+    const scores = {};
+    inputs.forEach(inp => {
+      const v = parseFloat(inp.value);
+      if(!isNaN(v)) scores[inp.dataset.subj] = v;
+    });
+
+    await sb.from('applications').update({
+      scores, total_marks: total, result
+    }).eq('application_id', a.application_id);
+
+    document.getElementById(`total-${a.application_id}`).textContent = total;
+    document.getElementById(`result-${a.application_id}`).value = result;
+
+    if(result === 'QUALIFIED') qualified++; else notQual++;
+  }
+  toast(`✅ ${qualified} qualified • ${notQual} not qualified${skipped?' • '+skipped+' skipped':''}`, 'success');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RANKS
+   ═══════════════════════════════════════════════════════════ */
 async function recalculateRanks(){
-  if(!sb){ toast('Supabase not configured', 'error'); return; }
-  if(!confirm('എല്ലാ score-ഉള്ള വിദ്യാർത്ഥികളുടെയും rank വീണ്ടും കണക്കാക്കട്ടെ?')) return;
+  if(!sb){ toast('Not configured', 'error'); return; }
+  if(!confirm('Ranks വീണ്ടും കണക്കാക്കുക?')) return;
 
   const { data, error } = await sb.from('applications')
-    .select('application_id, total_marks, result')
+    .select('application_id, total_marks')
     .not('total_marks', 'is', null)
     .order('total_marks', { ascending: false });
   if(error){ toast(error.message, 'error'); return; }
-  if(!data || !data.length){ toast('No scores to rank', 'error'); return; }
+  if(!data?.length){ toast('No scores', 'error'); return; }
 
-  let prevMarks = null, currentRank = 0, success = 0;
+  let prev = null, rank = 0, success = 0;
   for(let i = 0; i < data.length; i++){
-    const app = data[i];
-    if(app.total_marks !== prevMarks){ currentRank = i + 1; prevMarks = app.total_marks; }
+    if(data[i].total_marks !== prev){ rank = i + 1; prev = data[i].total_marks; }
     const { error: ue } = await sb.from('applications')
-      .update({ rank: currentRank }).eq('application_id', app.application_id);
+      .update({ rank }).eq('application_id', data[i].application_id);
     if(!ue) success++;
   }
-  toast(`🏆 ${success} rank${success !== 1 ? 's' : ''} calculated!`, 'success');
-  loadApplications();
+  toast(`🏆 ${success} ranks set`, 'success');
+  if(currentTab === 'results') loadResultEntry();
+  if(currentTab === 'applications') loadApplications();
 }
 
-/* ============================================================
-   WHATSAPP RESULT NOTIFICATION
-   ============================================================ */
-async function sendResult(appId){
-  const app = allApplications.find(a => a.application_id === appId);
-  if(!app){ toast('Not found', 'error'); return; }
-  if(!app.result_published || !app.result){ toast('ആദ്യം റിസൾട്ട് publish ചെയ്യുക', 'error'); return; }
-  if(app.result_notified_at){ toast('ഇതിനകം അയച്ചിട്ടുണ്ട്', 'error'); return; }
-  if(!sb){ toast('Supabase not configured', 'error'); return; }
+/* ═══════════════════════════════════════════════════════════
+   CSV TEMPLATE + UPLOAD
+   ═══════════════════════════════════════════════════════════ */
+function downloadResultsTemplate(){
+  if(!RESULT_STUDENTS.length){ toast('No students', 'error'); return; }
+  const activeSubjects = SUBJECTS.filter(s => s.is_active);
+  const headers = ['application_id', 'child_name', ...activeSubjects.map(s => s.name), 'result'];
+  const lines = [headers.map(h => '"'+h.replace(/"/g,'""')+'"').join(',')];
 
-  const resultText = app.result + (app.rank ? ` — Rank ${app.rank}` : '');
-  if(!confirm(`WhatsApp അയക്കുക?\n\n${app.child_name}\n${resultText}\n\n→ ${app.whatsapp || app.mobile}`)) return;
-
-  toast('📤 അയക്കുന്നു...');
-  try{
-    const { data, error } = await sb.functions.invoke('send-result',
-      { body:{ applicationId: appId } });
-    if(error) throw error;
-    if(data.ok){ toast('✅ WhatsApp അയച്ചു', 'success'); loadApplications(); }
-    else { toast('Error: ' + (data.reason || 'Unknown'), 'error'); }
-  }catch(err){
-    console.error(err);
-    toast('Error: ' + (err.message || 'Failed'), 'error');
-  }
-}
-
-async function sendAllResults(){
-  if(!sb){ toast('Supabase not configured', 'error'); return; }
-  const pending = allApplications.filter(a =>
-    a.result_published && a.result && !a.result_notified_at
-  );
-  if(!pending.length){ toast('അയക്കാൻ pending results ഇല്ല', 'error'); return; }
-  if(!confirm(`📢 ${pending.length} വിദ്യാർത്ഥികൾക്ക് WhatsApp അയക്കുക?`)) return;
-
-  let success = 0, failed = 0;
-  toast(`📤 അയക്കുന്നു... 0/${pending.length}`);
-  for(let i = 0; i < pending.length; i++){
-    try{
-      const { data, error } = await sb.functions.invoke('send-result',
-        { body:{ applicationId: pending[i].application_id } });
-      if(!error && data?.ok) success++; else failed++;
-    }catch(e){ failed++; }
-    toast(`📤 ${i+1}/${pending.length} (✅${success} ❌${failed})`);
-    await new Promise(r => setTimeout(r, 300));
-  }
-  toast(`✅ Done: ${success} sent, ${failed} failed`, success ? 'success' : 'error');
-  loadApplications();
-}
-
-/* ============================================================
-   SETTINGS
-   ============================================================ */
-let selectedAnnType = 'info';
-
-async function openSettings(){
-  if(!sb){ toast('Supabase not configured', 'error'); return; }
-  try{
-    const { data, error } = await sb.from('portal_settings').select('key, value');
-    if(error) throw error;
-    const s = {};
-    (data || []).forEach(r => { s[r.key] = r.value; });
-
-    document.getElementById('setApply').checked   = s.new_application_enabled !== 'false';
-    document.getElementById('setRecover').checked = s.recover_id_enabled !== 'false';
-    document.getElementById('setTicket').checked  = s.hall_ticket_enabled !== 'false';
-    document.getElementById('setResult').checked  = s.result_enabled !== 'false';
-    document.getElementById('setAnnEnabled').checked = s.announcement_enabled === 'true';
-    document.getElementById('setAnnText').value = s.announcement_text || '';
-
-    selectedAnnType = s.announcement_type || 'info';
-    updateAnnTypeUI();
-    toggleAnnouncementFields();
-
-    document.getElementById('settingsModal').classList.add('show');
-  }catch(err){
-    toast('Settings load failed: ' + err.message, 'error');
-  }
-}
-
-function closeSettings(){
-  document.getElementById('settingsModal').classList.remove('show');
-}
-
-function toggleAnnouncementFields(){
-  const on = document.getElementById('setAnnEnabled').checked;
-  document.getElementById('annFields').style.display = on ? 'block' : 'none';
-}
-
-function selectAnnType(type){
-  selectedAnnType = type;
-  updateAnnTypeUI();
-}
-
-function updateAnnTypeUI(){
-  document.querySelectorAll('.ann-type-btn').forEach(btn => {
-    btn.classList.remove('active-info','active-warning','active-success','active-urgent');
-    if(btn.dataset.type === selectedAnnType){
-      btn.classList.add('active-' + selectedAnnType);
-    }
-  });
-}
-
-async function saveSettings(){
-  if(!sb){ toast('Supabase not configured', 'error'); return; }
-
-  const updates = [
-    { key:'new_application_enabled', value: document.getElementById('setApply').checked ? 'true' : 'false' },
-    { key:'recover_id_enabled',      value: document.getElementById('setRecover').checked ? 'true' : 'false' },
-    { key:'hall_ticket_enabled',     value: document.getElementById('setTicket').checked ? 'true' : 'false' },
-    { key:'result_enabled',          value: document.getElementById('setResult').checked ? 'true' : 'false' },
-    { key:'announcement_enabled',    value: document.getElementById('setAnnEnabled').checked ? 'true' : 'false' },
-    { key:'announcement_text',       value: document.getElementById('setAnnText').value.trim() },
-    { key:'announcement_type',       value: selectedAnnType }
-  ];
-
-  if(updates.find(u => u.key === 'announcement_enabled').value === 'true'){
-    const txt = updates.find(u => u.key === 'announcement_text').value;
-    if(!txt){ toast('⚠ Announcement text ശൂന്യമാക്കരുത്', 'error'); return; }
-  }
-
-  let userEmail = null;
-  try {
-    const { data } = await sb.auth.getUser();
-    userEmail = data?.user?.email || null;
-  } catch(e){}
-
-  const now = new Date().toISOString();
-  let success = 0;
-  for(const u of updates){
-    const { error } = await sb.from('portal_settings').upsert({
-      key: u.key, value: u.value, updated_at: now, updated_by: userEmail
-    }, { onConflict: 'key' });
-    if(!error) success++;
-  }
-
-  if(success === updates.length){
-    toast('✅ Settings saved', 'success');
-    closeSettings();
-  } else {
-    toast(`⚠ ${success}/${updates.length} saved — retry`, 'error');
-  }
-}
-
-/* ============================================================
-   CSV EXPORT
-   ============================================================ */
-function exportCSV(){
-  const rows = applyFilters(allApplications);
-  if(!rows.length){ toast('No data to export', 'error'); return; }
-
-  const headers = ['application_id','child_name','dob','gender','mobile','whatsapp',
-    'father_name','mother_name','address','panchayat','institution',
-    'status','fee_paid','exam_attended',
-    'qiraath_marks','hifz_marks','spot_marks','gk_marks','memory_marks','total_marks',
-    'rank','result','result_published','result_notified_at','verified_by','application_date'];
-  const lines = [headers.join(',')];
-
-  rows.forEach(a => {
-    const vals = headers.map(h => {
-      let v = a[h] ?? '';
-      if(h === 'fee_paid' || h === 'exam_attended' || h === 'result_published') v = v ? 'true' : 'false';
-      return '"' + String(v).replace(/"/g, '""') + '"';
-    });
-    lines.push(vals.join(','));
+  RESULT_STUDENTS.forEach(a => {
+    const sc = a.scores || {};
+    const row = [a.application_id, a.child_name,
+      ...activeSubjects.map(s => sc[s.id] ?? ''), a.result || ''];
+    lines.push(row.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(','));
   });
 
   const csv = '\ufeff' + lines.join('\n');
   const blob = new Blob([csv], { type:'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `Results-Template-${new Date().toISOString().slice(0,10)}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+  toast('📥 Template downloaded', 'success');
+}
+
+async function uploadResultsCSV(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  event.target.value = '';
+
+  try{
+    const text = await file.text();
+    const lines = text.trim().split(/\r?\n/);
+    if(lines.length < 2){ toast('CSV-ൽ data ഇല്ല', 'error'); return; }
+
+    const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g,''));
+    const activeSubjects = SUBJECTS.filter(s => s.is_active);
+
+    // Map: subject.name → subject.id
+    const subjMap = {};
+    activeSubjects.forEach(s => {
+      if(headers.includes(s.name)) subjMap[headers.indexOf(s.name)] = s.id;
+    });
+
+    const idIdx = headers.indexOf('application_id');
+    const resultIdx = headers.indexOf('result');
+    if(idIdx === -1){ toast('application_id column കാണുന്നില്ല', 'error'); return; }
+
+    let success = 0, failed = 0;
+    for(let i = 1; i < lines.length; i++){
+      const vals = lines[i].split(',').map(v => v.trim().replace(/^"|"$/g,''));
+      const appId = vals[idIdx];
+      if(!appId) continue;
+
+      const scores = {};
+      let total = 0;
+      Object.entries(subjMap).forEach(([idx, sid]) => {
+        const v = parseFloat(vals[idx]);
+        if(!isNaN(v)){ scores[sid] = v; total += v; }
+      });
+      const result = resultIdx !== -1 ? (vals[resultIdx] || null) : null;
+
+      const updates = { scores, total_marks: total || null };
+      if(result && ['QUALIFIED','WAITING LIST','NOT QUALIFIED'].includes(result)){
+        updates.result = result;
+      }
+
+      const { error } = await sb.from('applications').update(updates).eq('application_id', appId);
+      if(!error) success++; else failed++;
+    }
+    toast(`✅ ${success} updated${failed ? ' • ❌ '+failed : ''}`, success ? 'success' : 'error');
+    loadResultEntry();
+  }catch(err){
+    console.error(err);
+    toast('CSV parse failed: ' + err.message, 'error');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   WHATSAPP RESULT
+   ═══════════════════════════════════════════════════════════ */
+async function sendResult(appId){
+  const app = allApplications.find(a => a.application_id === appId);
+  if(!app){ toast('Not found', 'error'); return; }
+  if(!app.result_published || !app.result){ toast('Publish ചെയ്യുക ആദ്യം', 'error'); return; }
+  if(app.result_notified_at){ toast('അയച്ചിട്ടുണ്ട്', 'error'); return; }
+  if(!confirm(`WhatsApp → ${app.whatsapp || app.mobile}?\n${app.child_name} — ${app.result}`)) return;
+
+  try{
+    const { data, error } = await sb.functions.invoke('send-result',
+      { body:{ applicationId: appId } });
+    if(error) throw error;
+    if(data.ok){ toast('✅ Sent', 'success'); loadApplications(); }
+    else { toast('Error: ' + (data.reason || '?'), 'error'); }
+  }catch(err){
+    toast('Error: ' + err.message, 'error');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CSV EXPORT (Applications)
+   ═══════════════════════════════════════════════════════════ */
+function exportCSV(){
+  const rows = applyFilters(allApplications);
+  if(!rows.length){ toast('No data', 'error'); return; }
+  const headers = ['application_id','child_name','dob','gender','mobile','whatsapp',
+    'father_name','mother_name','address','panchayat','institution',
+    'status','fee_paid','exam_attended','total_marks','rank','result',
+    'result_published','result_notified_at','verified_by','application_date'];
+  const lines = [headers.join(',')];
+  rows.forEach(a => {
+    const vals = headers.map(h => {
+      let v = a[h] ?? '';
+      if(['fee_paid','exam_attended','result_published'].includes(h)) v = v ? 'true' : 'false';
+      return '"' + String(v).replace(/"/g,'""') + '"';
+    });
+    lines.push(vals.join(','));
+  });
+  const csv = '\ufeff' + lines.join('\n');
+  const blob = new Blob([csv], { type:'text/csv;charset=utf-8' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = `LittleScholars-Applications-${new Date().toISOString().slice(0,10)}.csv`;
+  link.download = `LS-Apps-${new Date().toISOString().slice(0,10)}.csv`;
   link.click();
-  URL.revokeObjectURL(link.href);
   toast('📥 CSV Downloaded', 'success');
 }
 
-/* ============================================================
+/* ═══════════════════════════════════════════════════════════
    UTILITIES
-   ============================================================ */
-function calcAge(dobStr){
-  if(!dobStr) return null;
-  const dob = new Date(dobStr), ref = new Date(CONFIG.EXAM_DATE);
-  if(isNaN(dob)) return null;
-  let y = ref.getFullYear() - dob.getFullYear();
-  let m = ref.getMonth() - dob.getMonth();
-  let d = ref.getDate() - dob.getDate();
-  if(d < 0){ m--; d += new Date(ref.getFullYear(), ref.getMonth(), 0).getDate(); }
-  if(m < 0){ y--; m += 12; }
-  return { years:y, months:m, days:d };
-}
-
+   ═══════════════════════════════════════════════════════════ */
 function escapeHtml(t){
-  if(t === null || t === undefined) return '';
+  if(t == null) return '';
   return String(t).replace(/[&<>"']/g, m => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'
   })[m]);
 }
-
 function formatDate(s){
   if(!s) return '—';
   if(/^\d{4}-\d{2}-\d{2}/.test(s)){
@@ -1047,15 +1484,6 @@ function formatDate(s){
   }
   return s;
 }
-
-function formatDateTime(iso){
-  if(!iso) return '';
-  const d = new Date(iso);
-  return d.toLocaleString('en-IN', {
-    day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'
-  });
-}
-
 let toastTimer;
 function toast(msg, type){
   const el = document.getElementById('toast');
@@ -1065,22 +1493,16 @@ function toast(msg, type){
   toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
 }
 
-/* ============================================================
-   EVENT LISTENERS + BOOT
-   ============================================================ */
+/* Listeners */
 ['searchInput','statusFilter','feeFilter','resultFilter'].forEach(id => {
   const el = document.getElementById(id);
-  if(el){
-    el.addEventListener('input', renderTable);
-    el.addEventListener('change', renderTable);
-  }
+  if(el){ el.addEventListener('input', renderTable); el.addEventListener('change', renderTable); }
 });
 
 /* Boot */
 document.addEventListener('DOMContentLoaded', () => {
   console.log('🚀 Admin booting...');
   console.log('   Supabase:', sb ? '✅' : '❌ ' + initError);
-  console.log('   URL:', CONFIG.SUPABASE_URL);
   checkSession();
 });
 </script>
