@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Scholars 2027 | Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Poppins:wght@400;500;600;700&family=Anek+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+  --primary:#007A8E; --primary-dark:#005A69; --primary-light:#38B6C9;
+  --accent:#FF6600; --accent-2:#FFB347;
+  --mint:#00B894; --mint-light:#55EFC4; --coral:#FF6B6B;
+  --bg:#F4FAFC; --card:#FFFFFF; --text:#22313F; --muted:#607D8B;
+  --border:#DCEEF2; --transition:all .3s ease;
+}
+*{box-sizing:border-box}
+body{margin:0; font-family:'Poppins','Anek Malayalam',sans-serif; background:var(--bg); color:var(--text); min-height:100vh}
+.ml{font-family:'Anek Malayalam',sans-serif}
+h1,h2,h3{font-family:'Baloo 2',sans-serif}
+button{font-family:inherit; cursor:pointer}
+.input{width:100%; padding:.7rem .9rem; font-size:.9rem; font-family:inherit; border:2px solid var(--border);
+  border-radius:12px; background:#F9FDFE; outline:none; transition:var(--transition)}
+.input:focus{border-color:var(--primary); background:#fff; box-shadow:0 0 0 4px rgba(0,122,142,.12)}
+.btn{padding:.7rem 1.2rem; border-radius:12px; border:none; font-weight:700; font-size:.85rem;
+  display:inline-flex; align-items:center; gap:.5rem; transition:var(--transition); min-height:42px}
+.btn-primary{background:linear-gradient(135deg,var(--primary),#009FB7); color:#fff; box-shadow:0 6px 16px rgba(0,122,142,.3)}
+.btn-primary:hover{transform:translateY(-2px)}
+.btn-accent{background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff; box-shadow:0 6px 16px rgba(255,102,0,.3)}
+.btn-accent:hover{transform:translateY(-2px)}
+.btn-ghost{background:#EEF6F8; color:var(--primary-dark)}
+.btn-ghost:hover{background:#DCEEF2}
+.btn-danger{background:#FFEAEA; color:#C0392B}
+.btn-danger:hover{background:#FFD6D6}
+.btn-success{background:linear-gradient(135deg,var(--mint),var(--mint-light)); color:#fff; box-shadow:0 6px 16px rgba(0,184,148,.3)}
+.btn-success:hover{transform:translateY(-2px)}
+
+.login-screen{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:1.2rem;
+  background:linear-gradient(135deg,#007A8E 0%,#009FB7 50%,#FF6600 100%)}
+.login-card{background:#fff; border-radius:24px; padding:2rem 1.6rem; max-width:420px; width:100%;
+  box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.login-logo{height:52px; margin:0 auto 1rem; display:block}
+.login-title{font-size:1.5rem; font-weight:800; color:var(--primary-dark); text-align:center; margin:0 0 .3rem}
+.login-sub{text-align:center; color:var(--muted); font-size:.85rem; margin-bottom:1.4rem}
+.login-err{background:#FFEAEA; color:#C0392B; padding:.7rem 1rem; border-radius:10px;
+  font-size:.85rem; margin-bottom:1rem; display:none}
+.login-err.show{display:block}
+
+.admin-shell{display:none}
+.admin-shell.show{display:block}
+.admin-header{background:#fff; border-bottom:2px solid var(--border); padding:.85rem 1.2rem;
+  display:flex; align-items:center; justify-content:space-between; gap:1rem;
+  position:sticky; top:0; z-index:50; box-shadow:0 4px 16px rgba(0,122,142,.06); flex-wrap:wrap}
+.admin-header-left{display:flex; align-items:center; gap:.7rem}
+.admin-header-left img{height:36px; width:auto}
+.admin-header-left h1{font-size:1rem; margin:0; color:var(--primary-dark)}
+.admin-header-right{display:flex; align-items:center; gap:.4rem; font-size:.82rem; flex-wrap:wrap}
+.admin-email{color:var(--muted); font-size:.75rem; display:none}
+@media (min-width:900px){.admin-email{display:inline}}
+
+.admin-content{max-width:1300px; margin:0 auto; padding:1.2rem}
+
+.stats-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:.8rem; margin-bottom:1rem}
+@media (max-width:900px){.stats-grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:520px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+.stat-card{background:#fff; border-radius:16px; padding:1rem; border:2px solid var(--border)}
+.stat-value{font-size:1.5rem; font-weight:800; color:var(--primary-dark);
+  font-family:'Baloo 2',sans-serif; line-height:1}
+.stat-label{font-size:.72rem; color:var(--muted); margin-top:.2rem; font-weight:600}
+
+.filters{background:#fff; border-radius:16px; padding:1rem; margin-bottom:1rem; border:2px solid var(--border);
+  display:grid; grid-template-columns:1fr 1fr 1fr 1fr auto; gap:.5rem; align-items:center}
+@media (max-width:900px){.filters{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.filters{grid-template-columns:1fr}}
+
+.table-wrap{background:#fff; border-radius:16px; overflow:hidden; border:2px solid var(--border);
+  box-shadow:0 4px 16px rgba(0,122,142,.06)}
+.table-scroll{overflow-x:auto}
+table{width:100%; border-collapse:collapse; font-size:.82rem}
+thead{background:#F0F8FA}
+th{padding:.7rem .7rem; text-align:left; font-weight:700; color:var(--primary-dark);
+  font-size:.72rem; text-transform:uppercase; letter-spacing:.4px; white-space:nowrap}
+td{padding:.65rem .7rem; border-top:1px solid var(--border); vertical-align:middle}
+tr:hover{background:#F9FDFE}
+.badge{display:inline-block; padding:.18rem .5rem; border-radius:8px; font-size:.68rem; font-weight:700}
+.badge-pending{background:#FFF4E0; color:#8A6D3B}
+.badge-verified{background:#E6FBF3; color:#007A5E}
+.badge-rejected{background:#FFEAEA; color:#C0392B}
+.badge-qualified{background:#E6FBF3; color:#007A5E}
+.badge-waiting{background:#FFF4E0; color:#8A6D3B}
+.badge-not-qual{background:#FFEAEA; color:#C0392B}
+.badge-yes{background:#E6FBF3; color:#007A5E}
+.badge-no{background:#F0F4F6; color:var(--muted)}
+.avatar{width:34px; height:34px; border-radius:50%; background:#EEF6F8;
+  display:flex; align-items:center; justify-content:center; color:var(--primary); font-weight:800; font-size:.85rem}
+.row-actions{display:flex; gap:.3rem}
+.icon-btn{width:32px; height:32px; border-radius:8px; border:none; background:#EEF6F8;
+  color:var(--primary-dark); display:flex; align-items:center; justify-content:center;
+  font-size:.8rem; transition:var(--transition)}
+.icon-btn:hover{background:var(--primary); color:#fff}
+.icon-btn.score{background:#FFF4E0; color:var(--accent)}
+.icon-btn.score:hover{background:var(--accent); color:#fff}
+.icon-btn.wa{background:#FFF4E0; color:#25D366}
+.icon-btn.wa:hover{background:#25D366; color:#fff}
+
+.empty{padding:2.5rem 1rem; text-align:center; color:var(--muted); font-size:.9rem}
+.empty i{font-size:2.5rem; margin-bottom:.6rem; opacity:.4; display:block}
+
+.modal-backdrop{position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:100;
+  display:none; align-items:center; justify-content:center; padding:1rem}
+.modal-backdrop.show{display:flex}
+.modal{background:#fff; border-radius:20px; max-width:680px; width:100%;
+  max-height:92vh; overflow-y:auto; box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.modal-head{padding:1rem 1.3rem; border-bottom:2px solid var(--border);
+  display:flex; justify-content:space-between; align-items:center;
+  position:sticky; top:0; background:#fff; z-index:2}
+.modal-title{font-size:1.15rem; font-weight:800; color:var(--primary-dark); margin:0}
+.modal-close{background:none; border:none; font-size:1.3rem; color:var(--muted)}
+.modal-body{padding:1.1rem 1.3rem}
+.modal-foot{padding:.9rem 1.3rem; border-top:2px solid var(--border);
+  display:flex; gap:.5rem; justify-content:flex-end; position:sticky; bottom:0; background:#fff; z-index:2}
+
+.section-divider{margin:1.2rem 0 .8rem; padding-top:.8rem; border-top:2px dashed var(--border);
+  font-size:.78rem; font-weight:800; color:var(--primary-dark); letter-spacing:.5px; text-transform:uppercase}
+.section-divider:first-child{margin-top:0; padding-top:0; border-top:none}
+
+.field-row{display:grid; grid-template-columns:1fr 1fr; gap:.7rem; margin-bottom:.7rem}
+.field-row.three{grid-template-columns:1fr 1fr 1fr}
+.field-row.one{grid-template-columns:1fr}
+.field label{display:block; font-size:.74rem; font-weight:700; color:var(--primary-dark); margin-bottom:.32rem}
+.field .input{font-size:.88rem; padding:.6rem .8rem}
+.readonly{background:#F4F6F7; padding:.55rem .8rem; border-radius:10px; font-size:.85rem;
+  color:var(--muted); border:1.5px solid var(--border)}
+.photo-thumb{width:85px; height:105px; border-radius:10px; object-fit:cover;
+  border:2px solid var(--border); background:#F9FDFE}
+
+.score-grid{display:grid; grid-template-columns:1fr 1fr; gap:.6rem}
+.score-field{background:#F9FDFE; border:1.5px solid var(--border); border-radius:12px; padding:.55rem .7rem;
+  display:flex; align-items:center; gap:.6rem}
+.score-field label{font-size:.72rem; font-weight:700; color:var(--primary-dark); flex:1; margin:0}
+.score-field input{width:70px; padding:.35rem .5rem; font-size:.85rem; font-weight:700;
+  border:1.5px solid var(--border); border-radius:8px; background:#fff; text-align:center;
+  font-family:'Poppins',sans-serif; outline:none; -moz-appearance:textfield}
+.score-field input::-webkit-outer-spin-button, .score-field input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+.score-field input:focus{border-color:var(--primary); box-shadow:0 0 0 3px rgba(0,122,142,.12)}
+.score-total{background:linear-gradient(135deg,#FFF4E0,#FFF9EE); border:2px solid var(--accent);
+  border-radius:12px; padding:.7rem 1rem; margin-top:.6rem;
+  display:flex; align-items:center; justify-content:space-between; font-weight:800}
+.score-total-label{font-size:.8rem; color:var(--primary-dark)}
+.score-total-value{font-size:1.4rem; color:var(--accent); font-family:'Baloo 2',sans-serif}
+@media (max-width:520px){.score-grid{grid-template-columns:1fr}}
+
+/* Settings panel */
+.toggle-row{display:flex; justify-content:space-between; align-items:center;
+  gap:1rem; padding:.85rem 1rem; border-radius:12px;
+  background:#F9FDFE; border:1.5px solid var(--border);
+  margin-bottom:.55rem; transition:var(--transition)}
+.toggle-row:hover{background:#F2FBFD; border-color:var(--primary-light)}
+.toggle-info{flex:1; min-width:0}
+.toggle-label{font-weight:800; font-size:.9rem; color:var(--primary-dark); display:flex; align-items:center; gap:.45rem}
+.toggle-label i{color:var(--accent)}
+.toggle-desc{font-size:.75rem; color:var(--muted); margin-top:2px}
+.toggle-switch{position:relative; width:52px; height:28px; flex-shrink:0}
+.toggle-switch input{opacity:0; width:0; height:0; position:absolute}
+.toggle-slider{position:absolute; inset:0; background:#CBD5E0; border-radius:999px; cursor:pointer; transition:.3s}
+.toggle-slider::before{content:''; position:absolute; left:3px; top:3px; width:22px; height:22px;
+  background:#fff; border-radius:50%; transition:.3s; box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.toggle-switch input:checked + .toggle-slider{background:var(--primary)}
+.toggle-switch input:checked + .toggle-slider::before{transform:translateX(24px)}
+.toggle-switch input:focus + .toggle-slider{box-shadow:0 0 0 4px rgba(0,122,142,.15)}
+
+.ann-type-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:.4rem; margin-top:.5rem}
+.ann-type-btn{padding:.55rem .5rem; border-radius:10px; border:2px solid var(--border);
+  background:#F9FDFE; font-size:.75rem; font-weight:700; cursor:pointer;
+  transition:var(--transition); font-family:inherit; color:var(--muted);
+  display:flex; flex-direction:column; align-items:center; gap:.2rem}
+.ann-type-btn i{font-size:1rem}
+.ann-type-btn.active-info{border-color:#7DD3E0; background:#E6F6F9; color:#005A69}
+.ann-type-btn.active-warning{border-color:#FFD79A; background:#FFF4E0; color:#8A6D3B}
+.ann-type-btn.active-success{border-color:#B8F0DC; background:#E6FBF3; color:#007A5E}
+.ann-type-btn.active-urgent{border-color:#FF9B9B; background:#FFEAEA; color:#C0392B}
+@media (max-width:480px){.ann-type-grid{grid-template-columns:1fr 1fr}}
+
+.toast{position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(100px);
+  background:var(--primary-dark); color:#fff; padding:.75rem 1.3rem; border-radius:12px;
+  font-size:.88rem; font-weight:600; opacity:0; transition:all .3s ease; z-index:200;
+  box-shadow:0 10px 30px rgba(0,0,0,.25); max-width:90vw; text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0); opacity:1}
+.toast.error{background:#C0392B}
+.toast.success{background:#007A5E}
+
+@media (max-width:768px){
+  .input{font-size:16px !important}
+  .field-row, .field-row.three{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <img src="bsmart-logo.png" alt="b.smart" class="login-logo" onerror="this.style.display='none'">
+    <h1 class="login-title">Admin Login</h1>
+    <p class="login-sub ml">Little Scholars Scholarship Test 2027</p>
+    <div class="login-err" id="loginErr"></div>
+    <form id="loginForm">
+      <div class="field" style="margin-bottom:.9rem">
+        <label class="ml">Email</label>
+        <input class="input" type="email" id="loginEmail" autocomplete="email" required>
+      </div>
+      <div class="field" style="margin-bottom:1.2rem">
+        <label class="ml">Password</label>
+        <input class="input" type="password" id="loginPassword" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center">
+        <i class="fas fa-sign-in-alt"></i> <span class="ml">Login</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="admin-shell" id="adminShell">
+  <div class="admin-header">
+    <div class="admin-header-left">
+      <img src="bsmart-logo.png" alt="b.smart" onerror="this.style.display='none'">
+      <h1>Admin Panel</h1>
+    </div>
+    <div class="admin-header-right">
+      <span class="admin-email" id="adminEmail"></span>
+      <button class="btn btn-ghost" onclick="loadApplications()" title="Refresh">
+        <i class="fas fa-sync-alt"></i>
+      </button>
+      <button class="btn btn-ghost" onclick="openSettings()" title="Portal Settings">
+        <i class="fas fa-cog"></i>
+      </button>
+      <button class="btn btn-success" onclick="recalculateRanks()" title="Auto-calculate ranks">
+        <i class="fas fa-trophy"></i>
+      </button>
+      <button class="btn btn-success" onclick="sendAllResults()" title="Send WhatsApp to pending results">
+        <i class="fab fa-whatsapp"></i>
+      </button>
+      <button class="btn btn-accent" onclick="exportCSV()" title="Export CSV">
+        <i class="fas fa-download"></i>
+      </button>
+      <button class="btn btn-danger" onclick="logout()" title="Logout">
+        <i class="fas fa-sign-out-alt"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="admin-content">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-value" id="statTotal">—</div>
+        <div class="stat-label ml">ആകെ അപേക്ഷകൾ</div></div>
+      <div class="stat-card"><div class="stat-value" id="statAttended">—</div>
+        <div class="stat-label ml">പരീക്ഷ എഴുതിയവർ</div></div>
+      <div class="stat-card"><div class="stat-value" id="statScored">—</div>
+        <div class="stat-label ml">സ്കോർ നൽകിയവർ</div></div>
+      <div class="stat-card"><div class="stat-value" id="statPublished">—</div>
+        <div class="stat-label ml">റിസൾട്ട് പ്രഖ്യാപിച്ചവർ</div></div>
+      <div class="stat-card"><div class="stat-value" id="statNotified">—</div>
+        <div class="stat-label ml">WhatsApp അയച്ചവർ</div></div>
+    </div>
+
+    <div class="filters">
+      <input class="input" type="text" id="searchInput" placeholder="🔍 പേര് / ID / മൊബൈൽ...">
+      <select class="input" id="statusFilter">
+        <option value="">Status: All</option>
+        <option value="pending">Pending</option>
+        <option value="verified">Verified</option>
+        <option value="rejected">Rejected</option>
+      </select>
+      <select class="input" id="feeFilter">
+        <option value="">Fee: All</option>
+        <option value="true">Paid</option>
+        <option value="false">Not Paid</option>
+      </select>
+      <select class="input" id="resultFilter">
+        <option value="">Result: All</option>
+        <option value="QUALIFIED">Qualified</option>
+        <option value="WAITING LIST">Waiting List</option>
+        <option value="NOT QUALIFIED">Not Qualified</option>
+        <option value="null">Not Set</option>
+      </select>
+      <button class="btn btn-accent" onclick="loadApplications()">
+        <i class="fas fa-search"></i>
+      </button>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Student</th>
+              <th>Mobile</th>
+              <th>Status</th>
+              <th>Fee</th>
+              <th>Score</th>
+              <th>Rank</th>
+              <th>Result</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="9" class="empty"><i class="fas fa-inbox"></i>Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit modal -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 class="modal-title ml" id="editModalTitle">Edit Application</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="editModalBody"></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveApplication()">
+        <i class="fas fa-save"></i> <span class="ml">Save</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 class="modal-title ml">Portal Settings</h2>
+      <button class="modal-close" onclick="closeSettings()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="section-divider">Portal Buttons</div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-label ml"><i class="fas fa-pen-to-square"></i> പുതിയ അപേക്ഷ</div>
+          <div class="toggle-desc ml">New Application button</div>
+        </div>
+        <label class="toggle-switch"><input type="checkbox" id="setApply"><span class="toggle-slider"></span></label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-label ml"><i class="fas fa-search"></i> ID കണ്ടെത്തുക</div>
+          <div class="toggle-desc ml">Recover Application ID</div>
+        </div>
+        <label class="toggle-switch"><input type="checkbox" id="setRecover"><span class="toggle-slider"></span></label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-label ml"><i class="fas fa-ticket"></i> ഹാൾ ടിക്കറ്റ്</div>
+          <div class="toggle-desc ml">Hall Ticket download</div>
+        </div>
+        <label class="toggle-switch"><input type="checkbox" id="setTicket"><span class="toggle-slider"></span></label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-label ml"><i class="fas fa-chart-line"></i> റിസൾട്ട്</div>
+          <div class="toggle-desc ml">Result check</div>
+        </div>
+        <label class="toggle-switch"><input type="checkbox" id="setResult"><span class="toggle-slider"></span></label>
+      </div>
+
+      <div class="section-divider">Announcement Banner</div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-label ml"><i class="fas fa-bullhorn"></i> Announcement ഓൺ ചെയ്യുക</div>
+          <div class="toggle-desc ml">Frontend-ൽ മുകളിൽ banner കാണിക്കും</div>
+        </div>
+        <label class="toggle-switch"><input type="checkbox" id="setAnnEnabled" onchange="toggleAnnouncementFields()"><span class="toggle-slider"></span></label>
+      </div>
+
+      <div id="annFields" style="display:none; margin-top:.8rem">
+        <div class="field" style="margin-bottom:.8rem">
+          <label class="ml">അറിയിപ്പ് text</label>
+          <textarea class="input" id="setAnnText" rows="3" placeholder="ഉദാ: പരീക്ഷ 15 ജനുവരി 2027-ന് നടക്കും." style="font-size:.88rem; resize:vertical"></textarea>
+          <div style="font-size:.72rem; color:var(--muted); margin-top:.25rem" class="ml">Line break-ന് Enter അമർത്തുക</div>
+        </div>
+
+        <div class="field">
+          <label class="ml">Type (നിറം / animation)</label>
+          <div class="ann-type-grid" id="annTypeGrid">
+            <button type="button" class="ann-type-btn" data-type="info" onclick="selectAnnType('info')">
+              <i class="fas fa-circle-info"></i><span>Info</span>
+            </button>
+            <button type="button" class="ann-type-btn" data-type="warning" onclick="selectAnnType('warning')">
+              <i class="fas fa-triangle-exclamation"></i><span>Warning</span>
+            </button>
+            <button type="button" class="ann-type-btn" data-type="success" onclick="selectAnnType('success')">
+              <i class="fas fa-circle-check"></i><span>Success</span>
+            </button>
+            <button type="button" class="ann-type-btn" data-type="urgent" onclick="selectAnnType('urgent')">
+              <i class="fas fa-bell"></i><span>Urgent</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeSettings()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSettings()">
+        <i class="fas fa-save"></i> <span class="ml">Save Settings</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CONFIG = {
+  SUPABASE_URL: 'https://YOUR-PROJECT.supabase.co',
+  SUPABASE_ANON_KEY: 'YOUR-SUPABASE-ANON-KEY',
+  BUCKET: 'applications-photo',
+  MAX_PER_SUBJECT: 20,
+  TOTAL_MAX: 100
+};
+const supabase = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+let allApplications = [];
+let currentEdit = null;
+
+/* AUTH */
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const errEl = document.getElementById('loginErr');
+  errEl.classList.remove('show');
+  try{
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if(error) throw error;
+    enterAdmin(data.user);
+  }catch(err){
+    errEl.textContent = err.message || 'Login failed';
+    errEl.classList.add('show');
+  }
+});
+async function checkSession(){
+  const { data: { session } } = await supabase.auth.getSession();
+  if(session && session.user) enterAdmin(session.user);
+}
+function enterAdmin(user){
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('adminShell').classList.add('show');
+  document.getElementById('adminEmail').textContent = user.email || '';
+  loadApplications();
+}
+async function logout(){
+  await supabase.auth.signOut();
+  location.reload();
+}
+
+/* LOAD + RENDER */
+async function loadApplications(){
+  const { data, error } = await supabase.from('applications').select('*').order('id', { ascending: false });
+  if(error){ toast(error.message, 'error'); return; }
+  allApplications = data || [];
+  updateStats();
+  renderTable();
+}
+function updateStats(){
+  document.getElementById('statTotal').textContent = allApplications.length;
+  document.getElementById('statAttended').textContent = allApplications.filter(a => a.exam_attended).length;
+  document.getElementById('statScored').textContent = allApplications.filter(a => a.total_marks !== null && a.total_marks !== undefined).length;
+  document.getElementById('statPublished').textContent = allApplications.filter(a => a.result_published).length;
+  document.getElementById('statNotified').textContent = allApplications.filter(a => a.result_notified_at).length;
+}
+function applyFilters(list){
+  const search = document.getElementById('searchInput').value.trim().toLowerCase();
+  const status = document.getElementById('statusFilter').value;
+  const fee = document.getElementById('feeFilter').value;
+  const result = document.getElementById('resultFilter').value;
+  return list.filter(a => {
+    if(search){
+      const hay = [a.application_id, a.child_name, a.mobile, a.father_name, a.mother_name].join(' ').toLowerCase();
+      if(!hay.includes(search)) return false;
+    }
+    if(status && a.status !== status) return false;
+    if(fee === 'true' && !a.fee_paid) return false;
+    if(fee === 'false' && a.fee_paid) return false;
+    if(result === 'null' && a.result) return false;
+    if(result && result !== 'null' && a.result !== result) return false;
+    return true;
+  });
+}
+function renderTable(){
+  const list = applyFilters(allApplications);
+  const tbody = document.getElementById('tableBody');
+  if(!list.length){
+    tbody.innerHTML = `<tr><td colspan="9" class="empty"><i class="fas fa-inbox"></i>No applications found</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(a => `
+    <tr>
+      <td style="font-weight:700; color:var(--primary-dark); font-size:.76rem">${escapeHtml(a.application_id)}</td>
+      <td>
+        <div style="display:flex; align-items:center; gap:.5rem">
+          <div class="avatar">${escapeHtml((a.child_name||'?').charAt(0).toUpperCase())}</div>
+          <div>
+            <div style="font-weight:700">${escapeHtml(a.child_name)}</div>
+            <div style="font-size:.7rem; color:var(--muted)">${a.gender === 'male' ? '♂' : '♀'} ${formatDate(a.date_of_birth)}</div>
+          </div>
+        </div>
+      </td>
+      <td>${escapeHtml(a.mobile)}</td>
+      <td>${statusBadge(a.status)}</td>
+      <td>${a.fee_paid ? '<span class="badge badge-yes">Paid</span>' : '<span class="badge badge-no">—</span>'}</td>
+      <td>${a.total_marks !== null && a.total_marks !== undefined
+          ? `<b style="color:var(--accent)">${a.total_marks}</b><span style="font-size:.7rem;color:var(--muted)">/${CONFIG.TOTAL_MAX}</span>`
+          : a.exam_attended ? '<span style="font-size:.7rem;color:var(--muted)">Pending</span>' : '<span class="badge badge-no">—</span>'}</td>
+      <td>${a.rank ? `<b style="color:var(--primary-dark)">#${a.rank}</b>` : '—'}</td>
+      <td>${resultBadge(a.result)}</td>
+      <td>
+        <div class="row-actions">
+          ${a.result_published && !a.result_notified_at
+            ? `<button class="icon-btn wa" onclick="sendResult('${escapeHtml(a.application_id)}')" title="Send WhatsApp Result"><i class="fab fa-whatsapp"></i></button>`
+            : a.result_notified_at
+              ? `<span class="icon-btn" title="Sent ${formatDateTime(a.result_notified_at)}" style="background:#E6FBF3;color:#007A5E;cursor:default"><i class="fas fa-check-double"></i></span>`
+              : ''}
+          <button class="icon-btn score" onclick="openEdit('${escapeHtml(a.application_id)}', true)" title="Enter Scores"><i class="fas fa-pen"></i></button>
+          <button class="icon-btn" onclick="openEdit('${escapeHtml(a.application_id)}')" title="Edit"><i class="fas fa-edit"></i></button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+function statusBadge(s){
+  const map = { pending:'pending', verified:'verified', rejected:'rejected' };
+  return `<span class="badge badge-${map[s] || 'pending'}">${escapeHtml(s || 'pending')}</span>`;
+}
+function resultBadge(r){
+  if(!r) return '<span class="badge badge-no">—</span>';
+  const map = { 'QUALIFIED':'qualified', 'WAITING LIST':'waiting', 'NOT QUALIFIED':'not-qual' };
+  return `<span class="badge badge-${map[r] || 'no'}">${escapeHtml(r)}</span>`;
+}
+
+/* EDIT MODAL */
+async function openEdit(appId, focusScores){
+  const app = allApplications.find(a => a.application_id === appId);
+  if(!app){ toast('Not found', 'error'); return; }
+  currentEdit = app;
+
+  let photoUrl = null;
+  if(app.photo_path){
+    const { data } = await supabase.storage.from(CONFIG.BUCKET).createSignedUrl(app.photo_path, 600);
+    photoUrl = data?.signedUrl;
+  }
+  const age = calcAge(app.date_of_birth);
+  const ageStr = age ? `${age.years}y ${age.months}m` : '—';
+
+  document.getElementById('editModalTitle').textContent = app.application_id;
+  document.getElementById('editModalBody').innerHTML = `
+    <div style="display:flex; gap:1rem; margin-bottom:1rem; align-items:flex-start">
+      ${photoUrl ? `<img src="${escapeHtml(photoUrl)}" class="photo-thumb" alt="Photo">`
+        : '<div class="photo-thumb" style="display:flex;align-items:center;justify-content:center"><i class="fas fa-user" style="color:#ccc;font-size:1.5rem"></i></div>'}
+      <div style="flex:1">
+        <div class="readonly" style="margin-bottom:.35rem"><b>${escapeHtml(app.child_name)}</b></div>
+        <div class="readonly" style="margin-bottom:.35rem; font-size:.78rem">
+          ${app.gender === 'male' ? 'ആൺ' : 'പെൺ'} • ${formatDate(app.date_of_birth)} • ${ageStr}
+        </div>
+        <div class="readonly" style="font-size:.78rem">
+          📱 ${escapeHtml(app.mobile)}${app.whatsapp && app.whatsapp !== app.mobile ? ' • WA: ' + escapeHtml(app.whatsapp) : ''}
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider">Application Status</div>
+    <div class="field-row three">
+      <div class="field">
+        <label>Status</label>
+        <select class="input" id="editStatus">
+          <option value="pending" ${app.status === 'pending' ? 'selected' : ''}>Pending</option>
+          <option value="verified" ${app.status === 'verified' ? 'selected' : ''}>Verified</option>
+          <option value="rejected" ${app.status === 'rejected' ? 'selected' : ''}>Rejected</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Fee Paid</label>
+        <select class="input" id="editFeePaid">
+          <option value="false" ${!app.fee_paid ? 'selected' : ''}>Not Paid</option>
+          <option value="true" ${app.fee_paid ? 'selected' : ''}>Paid</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Exam Attended</label>
+        <select class="input" id="editAttended">
+          <option value="false" ${!app.exam_attended ? 'selected' : ''}>No</option>
+          <option value="true" ${app.exam_attended ? 'selected' : ''}>Yes</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-divider" id="scoreSection">Exam Scores <span style="font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0">(max ${CONFIG.MAX_PER_SUBJECT} per subject)</span></div>
+    <div class="score-grid">
+      <div class="score-field"><label>Qira'ath</label><input type="number" id="editQiraath" step="0.5" min="0" max="${CONFIG.MAX_PER_SUBJECT}" value="${app.qiraath_marks ?? ''}" placeholder="—" oninput="calcTotal()"><span style="font-size:.7rem; color:var(--muted)">/ ${CONFIG.MAX_PER_SUBJECT}</span></div>
+      <div class="score-field"><label>Hifz</label><input type="number" id="editHifz" step="0.5" min="0" max="${CONFIG.MAX_PER_SUBJECT}" value="${app.hifz_marks ?? ''}" placeholder="—" oninput="calcTotal()"><span style="font-size:.7rem; color:var(--muted)">/ ${CONFIG.MAX_PER_SUBJECT}</span></div>
+      <div class="score-field"><label>Spot</label><input type="number" id="editSpot" step="0.5" min="0" max="${CONFIG.MAX_PER_SUBJECT}" value="${app.spot_marks ?? ''}" placeholder="—" oninput="calcTotal()"><span style="font-size:.7rem; color:var(--muted)">/ ${CONFIG.MAX_PER_SUBJECT}</span></div>
+      <div class="score-field"><label>GK</label><input type="number" id="editGK" step="0.5" min="0" max="${CONFIG.MAX_PER_SUBJECT}" value="${app.gk_marks ?? ''}" placeholder="—" oninput="calcTotal()"><span style="font-size:.7rem; color:var(--muted)">/ ${CONFIG.MAX_PER_SUBJECT}</span></div>
+      <div class="score-field"><label>Memory Test</label><input type="number" id="editMemory" step="0.5" min="0" max="${CONFIG.MAX_PER_SUBJECT}" value="${app.memory_marks ?? ''}" placeholder="—" oninput="calcTotal()"><span style="font-size:.7rem; color:var(--muted)">/ ${CONFIG.MAX_PER_SUBJECT}</span></div>
+    </div>
+    <div class="score-total">
+      <span class="score-total-label">TOTAL SCORE</span>
+      <span class="score-total-value"><span id="editTotal">${app.total_marks ?? 0}</span> / ${CONFIG.TOTAL_MAX}</span>
+    </div>
+
+    <div class="section-divider">Result</div>
+    <div class="field-row three">
+      <div class="field">
+        <label>Result</label>
+        <select class="input" id="editResult">
+          <option value="" ${!app.result ? 'selected' : ''}>— Not Set —</option>
+          <option value="QUALIFIED" ${app.result === 'QUALIFIED' ? 'selected' : ''}>QUALIFIED</option>
+          <option value="WAITING LIST" ${app.result === 'WAITING LIST' ? 'selected' : ''}>WAITING LIST</option>
+          <option value="NOT QUALIFIED" ${app.result === 'NOT QUALIFIED' ? 'selected' : ''}>NOT QUALIFIED</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Rank (auto-filled)</label>
+        <input class="input" type="number" id="editRank" min="1" value="${app.rank || ''}" placeholder="—">
+      </div>
+      <div class="field">
+        <label>Result Published</label>
+        <select class="input" id="editPublished">
+          <option value="false" ${!app.result_published ? 'selected' : ''}>No</option>
+          <option value="true" ${app.result_published ? 'selected' : ''}>Yes</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-row one">
+      <div class="field">
+        <label>Verified By</label>
+        <input class="input" type="text" id="editVerifiedBy" value="${escapeHtml(app.verified_by || '')}" placeholder="Name">
+      </div>
+    </div>
+  `;
+  document.getElementById('editModal').classList.add('show');
+
+  if(focusScores){
+    setTimeout(() => {
+      document.getElementById('scoreSection')?.scrollIntoView({ behavior:'smooth', block:'start' });
+      document.getElementById('editQiraath')?.focus();
+    }, 100);
+  }
+}
+function calcTotal(){
+  const ids = ['editQiraath','editHifz','editSpot','editGK','editMemory'];
+  let total = 0;
+  ids.forEach(id => {
+    const v = parseFloat(document.getElementById(id).value);
+    if(!isNaN(v)) total += v;
+  });
+  document.getElementById('editTotal').textContent = Math.round(total * 10) / 10;
+}
+function closeModal(){
+  document.getElementById('editModal').classList.remove('show');
+  currentEdit = null;
+}
+async function saveApplication(){
+  if(!currentEdit) return;
+  const qiraath = parseFloat(document.getElementById('editQiraath').value);
+  const hifz = parseFloat(document.getElementById('editHifz').value);
+  const spot = parseFloat(document.getElementById('editSpot').value);
+  const gk = parseFloat(document.getElementById('editGK').value);
+  const memory = parseFloat(document.getElementById('editMemory').value);
+  const scores = [qiraath, hifz, spot, gk, memory].filter(v => !isNaN(v));
+  const total = scores.length ? scores.reduce((a,b) => a+b, 0) : null;
+
+  const updates = {
+    status: document.getElementById('editStatus').value,
+    fee_paid: document.getElementById('editFeePaid').value === 'true',
+    exam_attended: document.getElementById('editAttended').value === 'true',
+    qiraath_marks: isNaN(qiraath) ? null : qiraath,
+    hifz_marks: isNaN(hifz) ? null : hifz,
+    spot_marks: isNaN(spot) ? null : spot,
+    gk_marks: isNaN(gk) ? null : gk,
+    memory_marks: isNaN(memory) ? null : memory,
+    total_marks: total,
+    result: document.getElementById('editResult').value || null,
+    rank: parseInt(document.getElementById('editRank').value) || null,
+    result_published: document.getElementById('editPublished').value === 'true',
+    verified_by: document.getElementById('editVerifiedBy').value.trim() || null
+  };
+  if(updates.status === 'verified') updates.verified_at = new Date().toISOString();
+
+  const { error } = await supabase.from('applications').update(updates)
+    .eq('application_id', currentEdit.application_id);
+  if(error){ toast('Save failed: ' + error.message, 'error'); return; }
+  toast('✅ Saved', 'success');
+  closeModal();
+  loadApplications();
+}
+
+/* RANKS */
+async function recalculateRanks(){
+  if(!confirm('എല്ലാ score-ഉള്ള വിദ്യാർത്ഥികളുടെയും rank വീണ്ടും കണക്കാക്കട്ടെ?')) return;
+  const { data, error } = await supabase.from('applications')
+    .select('application_id, total_marks, result')
+    .not('total_marks', 'is', null)
+    .order('total_marks', { ascending: false });
+  if(error){ toast(error.message, 'error'); return; }
+  if(!data || !data.length){ toast('No scores to rank', 'error'); return; }
+
+  let prevMarks = null, currentRank = 0, success = 0;
+  for(let i = 0; i < data.length; i++){
+    const app = data[i];
+    if(app.total_marks !== prevMarks){ currentRank = i + 1; prevMarks = app.total_marks; }
+    const { error: ue } = await supabase.from('applications')
+      .update({ rank: currentRank }).eq('application_id', app.application_id);
+    if(!ue) success++;
+  }
+  toast(`🏆 ${success} rank${success !== 1 ? 's' : ''} calculated!`, 'success');
+  loadApplications();
+}
+
+/* WHATSAPP RESULT */
+async function sendResult(appId){
+  const app = allApplications.find(a => a.application_id === appId);
+  if(!app){ toast('Not found', 'error'); return; }
+  if(!app.result_published || !app.result){ toast('ആദ്യം റിസൾട്ട് publish ചെയ്യുക', 'error'); return; }
+  if(app.result_notified_at){ toast('ഇതിനകം അയച്ചിട്ടുണ്ട്', 'error'); return; }
+  const resultText = app.result + (app.rank ? ` — Rank ${app.rank}` : '');
+  if(!confirm(`WhatsApp അയക്കുക?\n\n${app.child_name}\n${resultText}\n\n→ ${app.whatsapp || app.mobile}`)) return;
+  toast('📤 അയക്കുന്നു...');
+  try{
+    const { data, error } = await supabase.functions.invoke('send-result', { body:{ applicationId: appId } });
+    if(error) throw error;
+    if(data.ok){ toast('✅ WhatsApp അയച്ചു', 'success'); loadApplications(); }
+    else { toast('Error: ' + (data.reason || 'Unknown'), 'error'); }
+  }catch(err){ console.error(err); toast('Error: ' + (err.message || 'Failed'), 'error'); }
+}
+async function sendAllResults(){
+  const pending = allApplications.filter(a => a.result_published && a.result && !a.result_notified_at);
+  if(!pending.length){ toast('അയക്കാൻ pending results ഇല്ല', 'error'); return; }
+  if(!confirm(`📢 ${pending.length} വിദ്യാർത്ഥികൾക്ക് WhatsApp അയക്കുക?`)) return;
+  let success = 0, failed = 0;
+  toast(`📤 അയക്കുന്നു... 0/${pending.length}`);
+  for(let i = 0; i < pending.length; i++){
+    try{
+      const { data, error } = await supabase.functions.invoke('send-result',
+        { body:{ applicationId: pending[i].application_id } });
+      if(!error && data?.ok) success++; else failed++;
+    }catch(e){ failed++; }
+    toast(`📤 ${i+1}/${pending.length} (✅${success} ❌${failed})`);
+    await new Promise(r => setTimeout(r, 300));
+  }
+  toast(`✅ Done: ${success} sent, ${failed} failed`, success ? 'success' : 'error');
+  loadApplications();
+}
+
+/* SETTINGS */
+let selectedAnnType = 'info';
+async function openSettings(){
+  try{
+    const { data, error } = await supabase.from('portal_settings').select('key, value');
+    if(error) throw error;
+    const s = {};
+    (data || []).forEach(r => { s[r.key] = r.value; });
+
+    document.getElementById('setApply').checked = s.new_application_enabled !== 'false';
+    document.getElementById('setRecover').checked = s.recover_id_enabled !== 'false';
+    document.getElementById('setTicket').checked = s.hall_ticket_enabled !== 'false';
+    document.getElementById('setResult').checked = s.result_enabled !== 'false';
+    document.getElementById('setAnnEnabled').checked = s.announcement_enabled === 'true';
+    document.getElementById('setAnnText').value = s.announcement_text || '';
+
+    selectedAnnType = s.announcement_type || 'info';
+    updateAnnTypeUI();
+    toggleAnnouncementFields();
+
+    document.getElementById('settingsModal').classList.add('show');
+  }catch(err){
+    toast('Settings load failed: ' + err.message, 'error');
+  }
+}
+function closeSettings(){ document.getElementById('settingsModal').classList.remove('show'); }
+function toggleAnnouncementFields(){
+  const on = document.getElementById('setAnnEnabled').checked;
+  document.getElementById('annFields').style.display = on ? 'block' : 'none';
+}
+function selectAnnType(type){ selectedAnnType = type; updateAnnTypeUI(); }
+function updateAnnTypeUI(){
+  document.querySelectorAll('.ann-type-btn').forEach(btn => {
+    btn.classList.remove('active-info','active-warning','active-success','active-urgent');
+    if(btn.dataset.type === selectedAnnType){
+      btn.classList.add('active-' + selectedAnnType);
+    }
+  });
+}
+async function saveSettings(){
+  const updates = [
+    { key:'new_application_enabled', value: document.getElementById('setApply').checked ? 'true' : 'false' },
+    { key:'recover_id_enabled',      value: document.getElementById('setRecover').checked ? 'true' : 'false' },
+    { key:'hall_ticket_enabled',     value: document.getElementById('setTicket').checked ? 'true' : 'false' },
+    { key:'result_enabled',          value: document.getElementById('setResult').checked ? 'true' : 'false' },
+    { key:'announcement_enabled',    value: document.getElementById('setAnnEnabled').checked ? 'true' : 'false' },
+    { key:'announcement_text',       value: document.getElementById('setAnnText').value.trim() },
+    { key:'announcement_type',       value: selectedAnnType }
+  ];
+
+  if(updates.find(u => u.key === 'announcement_enabled').value === 'true'){
+    const txt = updates.find(u => u.key === 'announcement_text').value;
+    if(!txt){ toast('⚠ Announcement text ശൂന്യമാക്കരുത്', 'error'); return; }
+  }
+
+  const user = (await supabase.auth.getUser()).data?.user;
+  const now = new Date().toISOString();
+  let success = 0;
+  for(const u of updates){
+    const { error } = await supabase.from('portal_settings').upsert({
+      key: u.key, value: u.value, updated_at: now, updated_by: user?.email || null
+    }, { onConflict: 'key' });
+    if(!error) success++;
+  }
+  if(success === updates.length){ toast('✅ Settings saved', 'success'); closeSettings(); }
+  else { toast(`⚠ ${success}/${updates.length} saved`, 'error'); }
+}
+
+/* CSV */
+function exportCSV(){
+  const rows = applyFilters(allApplications);
+  if(!rows.length){ toast('No data to export', 'error'); return; }
+  const headers = ['application_id','child_name','dob','gender','mobile','whatsapp',
+    'father_name','mother_name','address','panchayat','institution',
+    'status','fee_paid','exam_attended',
+    'qiraath_marks','hifz_marks','spot_marks','gk_marks','memory_marks','total_marks',
+    'rank','result','result_published','result_notified_at','verified_by','application_date'];
+  const lines = [headers.join(',')];
+  rows.forEach(a => {
+    const vals = headers.map(h => {
+      let v = a[h] ?? '';
+      if(h === 'fee_paid' || h === 'exam_attended' || h === 'result_published') v = v ? 'true' : 'false';
+      return '"' + String(v).replace(/"/g, '""') + '"';
+    });
+    lines.push(vals.join(','));
+  });
+  const csv = '\ufeff' + lines.join('\n');
+  const blob = new Blob([csv], { type:'text/csv;charset=utf-8' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `LittleScholars-Applications-${new Date().toISOString().slice(0,10)}.csv`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+  toast('📥 CSV Downloaded', 'success');
+}
+
+/* UTILITIES */
+function calcAge(dobStr){
+  if(!dobStr) return null;
+  const dob = new Date(dobStr), ref = new Date('2027-01-15');
+  if(isNaN(dob)) return null;
+  let y = ref.getFullYear() - dob.getFullYear();
+  let m = ref.getMonth() - dob.getMonth();
+  let d = ref.getDate() - dob.getDate();
+  if(d < 0){ m--; d += new Date(ref.getFullYear(), ref.getMonth(), 0).getDate(); }
+  if(m < 0){ y--; m += 12; }
+  return { years:y, months:m, days:d };
+}
+function escapeHtml(t){
+  if(t === null || t === undefined) return '';
+  return String(t).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;' })[m]);
+}
+function formatDate(s){
+  if(!s) return '—';
+  if(/^\d{4}-\d{2}-\d{2}/.test(s)){
+    const [y,m,d] = s.slice(0,10).split('-');
+    return `${d}-${m}-${y}`;
+  }
+  return s;
+}
+function formatDateTime(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+}
+let toastTimer;
+function toast(msg, type){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (type ? ' ' + type : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+['searchInput','statusFilter','feeFilter','resultFilter'].forEach(id => {
+  document.getElementById(id).addEventListener('input', renderTable);
+  document.getElementById(id).addEventListener('change', renderTable);
+});
+
+checkSession();
+</script>
+</body>
+</html>
