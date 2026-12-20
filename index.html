@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#007A8E">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Little Scholars 2027 | b.smart abacus</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
 
@@ -44,13 +45,16 @@ h1,h2,h3{font-family:'Baloo 2','Anek Malayalam','Poppins',sans-serif; letter-spa
 ::-webkit-scrollbar-track{background:var(--border-2)}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--primary),var(--primary-light)); border-radius:10px}
 
+/* ERROR OVERLAY */
 #errorOverlay{position:fixed; top:0; left:0; right:0; z-index:99999;
   background:#C0392B; color:#fff; padding:1rem; font-size:.82rem; font-family:monospace;
   box-shadow:0 4px 16px rgba(0,0,0,.3); display:none; max-height:50vh; overflow-y:auto}
 #errorOverlay.show{display:block}
+#errorOverlay .err-title{font-weight:800; margin-bottom:.5rem; font-size:.92rem}
 #errorOverlay .err-close{float:right; background:none; border:none; color:#fff;
   font-size:1.2rem; cursor:pointer; padding:0 .5rem}
 
+/* Decorations */
 .decor{position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden}
 .decor .emoji{position:absolute; opacity:.45; animation:floaty 10s ease-in-out infinite}
 .decor .e1{top:8%; left:4%; font-size:2.2rem}
@@ -64,6 +68,7 @@ h1,h2,h3{font-family:'Baloo 2','Anek Malayalam','Poppins',sans-serif; letter-spa
 .blob.b3{width:280px; height:280px; background:var(--mint-light); bottom:-100px; left:30%; animation-delay:6s}
 @keyframes blobMove{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-30px) scale(1.08)}66%{transform:translate(-30px,30px) scale(.95)}}
 
+/* Header */
 header{position:sticky; top:0; z-index:60; background:rgba(255,255,255,.88);
   backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
   border-bottom:2px solid var(--border); transition:var(--transition);
@@ -84,12 +89,18 @@ header.scrolled{box-shadow:0 6px 24px rgba(0,122,142,.12)}
   color:var(--primary-dark); font-weight:700; padding:.5rem 1rem; border-radius:999px;
   background:linear-gradient(135deg,#E6F6F9,#FFF2E6); border:1.5px solid var(--border);
   transition:var(--transition); flex-shrink:0; min-height:44px}
-.header-contact i{color:var(--accent)}
+.header-contact i{color:var(--accent); transition:transform .35s cubic-bezier(.4,0,.2,1)}
+.header-contact:hover i{transform:rotate(-15deg) scale(1.15)}
+.header-contact:hover{box-shadow:0 6px 18px rgba(0,122,142,.18); transform:translateY(-2px)}
 
+/* Hero */
 .hero{max-width:1140px; margin:0 auto; padding:2rem 1.2rem .8rem}
 .hero-card{position:relative; overflow:hidden; border-radius:28px; padding:2rem 2rem 1.9rem;
   background:linear-gradient(135deg,#007A8E 0%, #009FB7 45%, #FF6600 100%);
-  color:#fff; box-shadow:0 24px 60px rgba(0,122,142,.35)}
+  background-size:200% 200%;
+  color:#fff; box-shadow:0 24px 60px rgba(0,122,142,.35);
+  animation:heroShift 12s ease-in-out infinite}
+@keyframes heroShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 .hero-card::before{content:''; position:absolute; right:-70px; top:-70px; width:230px; height:230px;
   border-radius:50%; background:radial-gradient(circle, rgba(255,255,255,.28), transparent 70%)}
 .hero-card::after{content:''; position:absolute; left:-50px; bottom:-80px; width:190px; height:190px;
@@ -113,7 +124,8 @@ header.scrolled{box-shadow:0 6px 24px rgba(0,122,142,.12)}
 .hero-meta{display:flex; flex-wrap:wrap; gap:.55rem}
 .meta-chip{display:flex; align-items:center; gap:.5rem; background:rgba(255,255,255,.96);
   color:var(--primary-dark); padding:.55rem .9rem; border-radius:12px; font-size:.8rem; font-weight:700;
-  box-shadow:0 8px 18px rgba(0,0,0,.14)}
+  box-shadow:0 8px 18px rgba(0,0,0,.14); transition:var(--transition)}
+.meta-chip:hover{transform:translateY(-3px); box-shadow:0 12px 24px rgba(0,0,0,.2)}
 .meta-chip i{color:#fff; width:24px; height:24px; border-radius:7px;
   display:flex; align-items:center; justify-content:center; font-size:.78rem; flex-shrink:0}
 .meta-chip:nth-child(1) i{background:linear-gradient(135deg,var(--primary),var(--primary-light))}
@@ -121,6 +133,7 @@ header.scrolled{box-shadow:0 6px 24px rgba(0,122,142,.12)}
 .meta-chip:nth-child(3) i{background:linear-gradient(135deg,var(--mint),var(--mint-light))}
 .meta-chip:nth-child(4) i{background:linear-gradient(135deg,#FF6B6B,#FF9F43)}
 
+/* Announcement */
 .announcement-banner{max-width:1140px; margin:1rem auto 0; padding:0 1.2rem; animation:fadeSlide .5s ease}
 @keyframes fadeSlide{from{opacity:0; transform:translateY(-10px)}to{opacity:1; transform:translateY(0)}}
 .announcement-inner{border-radius:16px; padding:1rem 1.1rem;
@@ -139,6 +152,7 @@ header.scrolled{box-shadow:0 6px 24px rgba(0,122,142,.12)}
   cursor:pointer; padding:.25rem; opacity:.65; flex-shrink:0; transition:var(--transition); line-height:1}
 .announcement-close:hover{opacity:1; transform:scale(1.15)}
 
+/* Portal */
 .portal{max-width:1140px; margin:0 auto; padding:1rem 1.2rem 2rem}
 .portal-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:1rem}
 @media (max-width:900px){.portal-grid{grid-template-columns:repeat(2,1fr)}}
@@ -148,13 +162,18 @@ header.scrolled{box-shadow:0 6px 24px rgba(0,122,142,.12)}
   text-align:center; cursor:pointer; transition:var(--transition); position:relative; overflow:hidden}
 .portal-card::before{content:''; position:absolute; inset:0 0 auto 0; height:4px;
   background:linear-gradient(90deg,var(--primary),var(--accent)); opacity:0; transition:var(--transition)}
-.portal-card:hover{transform:translateY(-5px); box-shadow:var(--shadow-hover); border-color:var(--primary-light)}
+.portal-card:hover{
+  transform:translateY(-6px);
+  box-shadow:var(--shadow-hover), 0 0 0 3px rgba(56,182,201,.12);
+  border-color:var(--primary-light);
+  background:linear-gradient(135deg, #ffffff 0%, #F7FCFD 100%);
+}
 .portal-card:hover::before{opacity:1}
 .portal-card:active{transform:scale(.98)}
 .portal-icon{width:56px; height:56px; border-radius:16px; margin:0 auto .8rem;
   display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.4rem;
   box-shadow:0 8px 20px rgba(0,122,142,.28); transition:var(--transition)}
-.portal-card:hover .portal-icon{transform:rotate(-8deg) scale(1.08)}
+.portal-card:hover .portal-icon{transform:rotate(-8deg) scale(1.1)}
 .pi-apply{background:linear-gradient(135deg,#007A8E,#38B6C9)}
 .pi-recover{background:linear-gradient(135deg,#FF6600,#FFB347)}
 .pi-ticket{background:linear-gradient(135deg,#FF6B6B,#FF9F43)}
@@ -162,13 +181,18 @@ header.scrolled{box-shadow:0 6px 24px rgba(0,122,142,.12)}
 .portal-title{font-size:1rem; font-weight:800; color:var(--primary-dark); margin-bottom:.2rem}
 .portal-sub{font-size:.76rem; color:var(--muted); line-height:1.4}
 
+/* Sections */
 .section{max-width:820px; margin:0 auto; padding:1.2rem 1.2rem 3rem}
 .section.hidden{display:none}
+.section:not(.hidden){animation:fadeUp .45s cubic-bezier(.4,0,.2,1)}
+@keyframes fadeUp{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:translateY(0)}}
 .back-row{margin-bottom:1rem}
 .back-btn{display:inline-flex; align-items:center; gap:.5rem; padding:.55rem 1rem;
   border-radius:12px; background:#E6F6F9; color:var(--primary-dark); font-weight:700;
   font-size:.85rem; border:none; transition:var(--transition); min-height:44px}
 .back-btn:hover{background:#D2EFF4; transform:translateY(-2px)}
+.back-btn i{transition:transform .35s cubic-bezier(.4,0,.2,1)}
+.back-btn:hover i{transform:translateX(-4px)}
 
 .card{position:relative; background:var(--card); border-radius:var(--radius);
   box-shadow:var(--shadow); border:2px solid var(--border); padding:1.7rem 1.5rem;
@@ -176,12 +200,17 @@ header.scrolled{box-shadow:0 6px 24px rgba(0,122,142,.12)}
 .card::before{content:''; position:absolute; top:0; left:0; right:0; height:5px;
   background:linear-gradient(90deg,var(--primary),var(--primary-light),var(--accent));
   opacity:0; transition:var(--transition)}
-.card:hover{box-shadow:var(--shadow-hover); transform:translateY(-3px); border-color:var(--primary-light)}
+.card:hover{
+  box-shadow:var(--shadow-hover), 0 0 0 3px rgba(56,182,201,.1);
+  transform:translateY(-4px);
+  border-color:var(--primary-light);
+}
 .card:hover::before{opacity:1}
 .card-head{display:flex; align-items:center; gap:.85rem; margin-bottom:1.1rem}
 .card-icon{width:48px; height:48px; border-radius:14px; flex-shrink:0; display:flex;
   align-items:center; justify-content:center; font-size:1.2rem; color:#fff;
-  box-shadow:0 8px 20px rgba(0,122,142,.28)}
+  box-shadow:0 8px 20px rgba(0,122,142,.28); transition:var(--transition)}
+.card:hover .card-icon{transform:rotate(-6deg) scale(1.06)}
 .ic-child{background:linear-gradient(135deg,#007A8E,#38B6C9)}
 .ic-parent{background:linear-gradient(135deg,#FF6600,#FFB347)}
 .ic-photo{background:linear-gradient(135deg,#FF6B6B,#FF9F43)}
@@ -198,8 +227,11 @@ header.scrolled{box-shadow:0 6px 24px rgba(0,122,142,.12)}
 .input, select, textarea{width:100%; padding:.75rem .95rem; font-size:.95rem;
   font-family:'Poppins','Anek Malayalam',sans-serif; border:2px solid var(--border);
   border-radius:14px; background:#F9FDFE; color:var(--text); transition:var(--transition); outline:none}
-.input:focus, textarea:focus{border-color:var(--primary); background:#fff;
-  box-shadow:0 0 0 5px rgba(0,122,142,.12)}
+.input:focus, textarea:focus, select:focus{
+  border-color:var(--primary);
+  background:#fff;
+  box-shadow:0 0 0 5px rgba(0,122,142,.14), 0 4px 12px rgba(0,122,142,.08);
+}
 textarea{resize:vertical; min-height:65px}
 .input::placeholder{color:#A5BBC2}
 
@@ -212,6 +244,8 @@ textarea{resize:vertical; min-height:65px}
 .gender-pill input:checked + .pill-body{border-color:var(--primary);
   background:linear-gradient(135deg,#E6F6F9,#F2FBFD); color:var(--primary-dark);
   box-shadow:0 6px 16px rgba(0,122,142,.2); transform:translateY(-2px)}
+.gender-pill input:focus-visible + .pill-body{box-shadow:0 0 0 4px rgba(0,122,142,.25)}
+.gender-pill:hover .pill-body{border-color:var(--primary-light)}
 
 .age-hint{margin-top:.5rem; font-size:.8rem; font-weight:600; padding:.5rem .8rem;
   border-radius:12px; display:none; border:1.5px solid transparent}
@@ -222,7 +256,8 @@ textarea{resize:vertical; min-height:65px}
   text-align:center; cursor:pointer; background:linear-gradient(135deg,#F9FDFE,#EEF8FA);
   transition:var(--transition)}
 .upload-zone:hover, .upload-zone.dragover{background:linear-gradient(135deg,#E6F6F9,#FFF2E6);
-  border-color:var(--accent); transform:translateY(-3px)}
+  border-color:var(--accent); transform:translateY(-3px);
+  box-shadow:0 12px 28px rgba(255,102,0,.15)}
 .upload-zone i.upload-icon{font-size:2.6rem; color:var(--primary); margin-bottom:.5rem;
   animation:uploadBounce 2.4s ease-in-out infinite}
 @keyframes uploadBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
@@ -232,10 +267,11 @@ textarea{resize:vertical; min-height:65px}
 .preview-wrap img{max-width:150px; max-height:190px; border-radius:16px;
   border:3px solid var(--accent); box-shadow:0 10px 26px rgba(0,0,0,.16);
   object-fit:cover; margin:0 auto; animation:pop .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{0%{transform:scale(.7); opacity:0}100%{transform:scale(1); opacity:1}}
 .remove-btn{margin-top:.6rem; background:#FFEAEA; color:#C0392B; border:none;
   padding:.55rem 1rem; border-radius:12px; font-weight:700; font-size:.82rem;
   min-height:44px; transition:var(--transition)}
-.remove-btn:hover{background:#FFD6D6}
+.remove-btn:hover{background:#FFD6D6; transform:translateY(-2px)}
 
 .declare-box{background:linear-gradient(135deg,#F0FFF9,#E6FBF3); border:2px solid #B8F0DC;
   border-radius:18px; padding:1rem 1.1rem; font-size:.88rem; line-height:1.75; color:#1A5C48}
@@ -248,19 +284,71 @@ textarea{resize:vertical; min-height:65px}
 .check-row label{font-size:.86rem; line-height:1.55; cursor:pointer;
   font-family:'Anek Malayalam','Poppins',sans-serif}
 
-.submit-btn{width:100%; padding:1rem; font-size:1.05rem; font-weight:800;
-  font-family:'Baloo 2','Anek Malayalam',sans-serif; color:#fff; border:none; border-radius:18px;
-  background:linear-gradient(135deg,var(--primary),#009FB7 50%,var(--accent));
+/* Enhanced Submit Button — centered with max-width + shimmer */
+.submit-btn{
+  width:100%;
+  max-width:460px;
+  margin:0 auto;
+  padding:1.05rem 1.5rem;
+  font-size:1.05rem;
+  font-weight:800;
+  font-family:'Baloo 2','Anek Malayalam',sans-serif;
+  color:#fff;
+  border:none;
+  border-radius:20px;
+  background:linear-gradient(135deg,var(--primary) 0%, #009FB7 45%, var(--accent) 100%);
+  background-size:200% auto;
   box-shadow:0 9px 0 var(--primary-dark), 0 18px 30px rgba(0,122,142,.35);
-  transition:var(--transition); position:relative; top:0;
-  display:flex; align-items:center; justify-content:center; gap:.55rem; min-height:54px}
-.submit-btn:hover:not(:disabled){top:-3px; box-shadow:0 12px 0 var(--primary-dark), 0 22px 36px rgba(0,122,142,.42)}
-.submit-btn:active:not(:disabled){top:5px; box-shadow:0 4px 0 var(--primary-dark), 0 8px 16px rgba(0,122,142,.28)}
-.submit-btn:disabled{opacity:.55; cursor:not-allowed; filter:grayscale(.35);
-  background:linear-gradient(135deg,#A5BBC2,#C7D6DA); box-shadow:0 6px 0 #8CA4AC, 0 10px 18px rgba(0,0,0,.14)}
+  transition:var(--transition);
+  position:relative;
+  top:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.6rem;
+  min-height:56px;
+  overflow:hidden;
+  letter-spacing:.3px;
+}
+.submit-btn::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:-120%;
+  width:120%;
+  height:100%;
+  background:linear-gradient(90deg, transparent 0%, rgba(255,255,255,.45) 50%, transparent 100%);
+  transition:left .85s cubic-bezier(.4,0,.2,1);
+  pointer-events:none;
+}
+.submit-btn:hover:not(:disabled)::before{left:120%}
+.submit-btn:hover:not(:disabled){
+  top:-3px;
+  background-position:100% center;
+  box-shadow:0 12px 0 var(--primary-dark), 0 22px 36px rgba(0,122,142,.42);
+}
+.submit-btn:active:not(:disabled){
+  top:5px;
+  box-shadow:0 4px 0 var(--primary-dark), 0 8px 16px rgba(0,122,142,.28);
+}
+.submit-btn:disabled{
+  opacity:.55;
+  cursor:not-allowed;
+  filter:grayscale(.35);
+  background:linear-gradient(135deg,#A5BBC2,#C7D6DA);
+  box-shadow:0 6px 0 #8CA4AC, 0 10px 18px rgba(0,0,0,.14);
+}
+.submit-btn i{
+  transition:transform .4s cubic-bezier(.4,0,.2,1);
+}
+.submit-btn:hover:not(:disabled) i{
+  transform:translateX(5px) scale(1.1);
+}
 
 .lookup-card{background:#fff; border-radius:24px; box-shadow:var(--shadow);
-  border:2px solid var(--border); padding:1.7rem 1.5rem; margin-bottom:1.3rem}
+  border:2px solid var(--border); padding:1.7rem 1.5rem; margin-bottom:1.3rem;
+  transition:var(--transition)}
+.lookup-card:hover{box-shadow:var(--shadow-hover)}
 .lookup-title{font-size:1.3rem; font-weight:800; color:var(--primary-dark);
   margin:0 0 .5rem; display:flex; align-items:center; gap:.6rem}
 .lookup-title i{color:var(--accent)}
@@ -311,21 +399,48 @@ textarea{resize:vertical; min-height:65px}
 .doc-note{background:#FFF9EE; border-left:4px solid var(--accent); border-radius:10px;
   padding:.9rem 1rem; margin:1rem 0; font-size:.85rem; line-height:1.7; color:#7A5A00}
 .doc-actions{display:flex; gap:.6rem; justify-content:center; margin-top:1.2rem; flex-wrap:wrap}
-.doc-btn{padding:.8rem 1.4rem; border-radius:14px; font-weight:700; font-size:.9rem;
-  display:inline-flex; align-items:center; gap:.5rem; border:none; min-height:48px;
-  transition:var(--transition)}
+
+/* Enhanced Doc Buttons */
+.doc-btn{
+  padding:.8rem 1.4rem;
+  border-radius:14px;
+  font-weight:700;
+  font-size:.9rem;
+  display:inline-flex;
+  align-items:center;
+  gap:.5rem;
+  border:none;
+  min-height:48px;
+  transition:var(--transition);
+  position:relative;
+  overflow:hidden;
+}
+.doc-btn::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle at 50% 50%, rgba(255,255,255,.4), transparent 70%);
+  opacity:0;
+  transition:opacity .35s;
+  pointer-events:none;
+}
+.doc-btn:hover::before{opacity:1}
+.doc-btn i{
+  transition:transform .35s cubic-bezier(.4,0,.2,1);
+}
+.doc-btn:hover i{transform:scale(1.15)}
 .doc-btn-print{background:linear-gradient(135deg,var(--primary),#009FB7); color:#fff;
   box-shadow:0 6px 16px rgba(0,122,142,.3)}
-.doc-btn-print:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,122,142,.4)}
+.doc-btn-print:hover{transform:translateY(-3px); box-shadow:0 10px 24px rgba(0,122,142,.42)}
 .doc-btn-pdf{background:linear-gradient(135deg,var(--accent),#FFB347); color:#fff;
   box-shadow:0 6px 16px rgba(255,102,0,.3)}
-.doc-btn-pdf:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(255,102,0,.4)}
+.doc-btn-pdf:hover{transform:translateY(-3px); box-shadow:0 10px 24px rgba(255,102,0,.42)}
 .doc-btn-cancel{background:#F0F4F6; color:var(--primary-dark)}
-.doc-btn-cancel:hover{background:#E0E8EB}
+.doc-btn-cancel:hover{background:#E0E8EB; transform:translateY(-3px)}
 
 .info-msg{border-radius:14px; padding:1rem 1.1rem; font-size:.88rem; line-height:1.7;
   margin-top:1rem; display:none}
-.info-msg.show{display:block}
+.info-msg.show{display:block; animation:fadeSlide .4s ease}
 .info-msg.error{background:#FFEAEA; color:#C0392B; border:1.5px solid #FFC9C9}
 .info-msg.warn{background:#FFF4E0; color:#8A6D3B; border:1.5px solid #FFE0A3}
 .info-msg.success{background:#E6FBF3; color:#007A5E; border:1.5px solid #B8F0DC}
@@ -390,213 +505,6 @@ footer .brand-mini{color:var(--primary-dark); font-weight:800;
   font-family:'Baloo 2','Anek Malayalam',sans-serif; font-size:.9rem}
 footer a{color:var(--accent); font-weight:700}
 
-/* ═══════════════════════════════════════════════════════════
-   PROFESSIONAL HALL TICKET
-   ═══════════════════════════════════════════════════════════ */
-.hall-ticket{
-  background:#fff; border-radius:14px; overflow:hidden;
-  box-shadow:0 12px 36px rgba(0,122,142,.15);
-  border:2px solid #007A8E;
-  max-width:820px; margin:0 auto;
-  font-family:'Poppins',sans-serif; color:#1a1a1a;
-}
-.hall-ticket *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
-
-.ht-header{
-  background:linear-gradient(135deg,#007A8E 0%,#005A69 100%);
-  color:#fff; padding:1.1rem 1.4rem;
-  display:flex; align-items:center; gap:1rem;
-  border-bottom:4px solid #FF6600; position:relative;
-}
-.ht-header::after{
-  content:''; position:absolute; inset:0;
-  background:repeating-linear-gradient(45deg,transparent,transparent 10px,
-    rgba(255,255,255,.04) 10px,rgba(255,255,255,.04) 20px);
-  pointer-events:none;
-}
-.ht-logo{
-  background:#fff; padding:.4rem .7rem; border-radius:10px;
-  flex-shrink:0; position:relative; z-index:1;
-  box-shadow:0 4px 12px rgba(0,0,0,.2);
-}
-.ht-logo img{height:44px; width:auto; object-fit:contain; display:block}
-.ht-title-wrap{flex:1; position:relative; z-index:1; min-width:0}
-.ht-org{
-  font-size:.65rem; font-weight:600; letter-spacing:.8px;
-  text-transform:uppercase; opacity:.85; margin-bottom:2px;
-}
-.ht-title{
-  font-family:'Baloo 2',sans-serif; font-size:1.25rem; font-weight:800;
-  line-height:1.15; letter-spacing:.2px;
-}
-.ht-subtitle{
-  font-size:.72rem; font-weight:700; letter-spacing:2.5px;
-  color:#FFD93D; margin-top:3px;
-}
-.ht-serial{
-  background:rgba(255,255,255,.15); border:1.5px solid rgba(255,255,255,.4);
-  padding:.5rem .9rem; border-radius:10px; text-align:center; flex-shrink:0;
-  position:relative; z-index:1;
-}
-.ht-serial-label{
-  font-size:.55rem; font-weight:700; letter-spacing:1px;
-  opacity:.85; text-transform:uppercase; margin-bottom:2px;
-}
-.ht-serial-value{
-  font-family:'Baloo 2',monospace; font-size:.95rem; font-weight:800;
-  letter-spacing:.5px; color:#FFD93D;
-}
-
-.ht-body{padding:1.2rem 1.4rem; background:#fff}
-
-.ht-top-row{
-  display:grid; grid-template-columns:110px 1fr 120px;
-  gap:1rem; align-items:start; margin-bottom:1.2rem;
-}
-.ht-photo-box{
-  width:110px; height:135px; border-radius:10px;
-  border:2.5px solid #007A8E; overflow:hidden;
-  background:#F4FAFC; display:flex; align-items:center; justify-content:center;
-  box-shadow:0 4px 12px rgba(0,122,142,.15);
-}
-.ht-photo-box img{width:100%; height:100%; object-fit:cover; display:block}
-.ht-photo-placeholder{text-align:center; color:#9CA3AF}
-.ht-photo-placeholder i{font-size:2rem; margin-bottom:.3rem; display:block}
-.ht-photo-placeholder div{font-size:.65rem; font-weight:600}
-
-.ht-info-grid{
-  display:grid; grid-template-columns:1fr 1fr; gap:.5rem .9rem;
-  align-content:start; padding-top:2px;
-}
-.ht-info-item{padding:.25rem 0; border-bottom:1px dotted #CBD5E0}
-.ht-info-label{
-  font-size:.62rem; font-weight:700; color:#607D8B;
-  text-transform:uppercase; letter-spacing:.6px; margin-bottom:2px;
-}
-.ht-info-value{
-  font-size:.86rem; font-weight:700; color:#1a1a1a;
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-}
-
-.ht-qr-box{
-  text-align:center; padding:6px;
-  background:#fff; border:2px solid #007A8E; border-radius:10px;
-  box-shadow:0 4px 12px rgba(0,122,142,.15);
-}
-.ht-qr-box img{width:100%; height:auto; display:block; margin-bottom:4px}
-.ht-qr-label{
-  font-size:.55rem; font-weight:800; letter-spacing:1px;
-  color:#007A8E; text-transform:uppercase;
-}
-
-.ht-section-title{
-  font-size:.78rem; font-weight:800; color:#005A69;
-  text-transform:uppercase; letter-spacing:1.2px;
-  margin:1.2rem 0 .6rem; padding-bottom:.35rem;
-  border-bottom:2px solid #007A8E;
-  display:flex; align-items:center; gap:.4rem;
-}
-.ht-section-title::before{
-  content:''; width:4px; height:14px; background:#FF6600; border-radius:2px;
-}
-
-.ht-exam-grid{
-  display:grid; grid-template-columns:repeat(4,1fr); gap:.6rem;
-  margin-bottom:.6rem;
-}
-.ht-exam-item{
-  background:#F4FAFC; border:1.5px solid #DCEEF2;
-  border-left:3px solid #007A8E;
-  border-radius:8px; padding:.55rem .7rem;
-}
-.ht-exam-label{
-  font-size:.58rem; font-weight:700; color:#607D8B;
-  text-transform:uppercase; letter-spacing:.8px; margin-bottom:2px;
-}
-.ht-exam-value{
-  font-size:.86rem; font-weight:800; color:#005A69;
-  font-family:'Baloo 2',sans-serif;
-}
-.ht-center-row{
-  background:linear-gradient(135deg,#F0FFF9,#E6F6F9);
-  border:1.5px solid #7DD3E0; border-radius:10px;
-  padding:.7rem .9rem; text-align:center;
-}
-.ht-center-row .ht-exam-label{color:#007A8E}
-.ht-center-value{
-  font-size:.95rem; font-weight:800; color:#005A69;
-  margin-top:2px; letter-spacing:.3px;
-}
-
-.ht-total-box{
-  display:flex; align-items:center; justify-content:space-between;
-  background:linear-gradient(135deg,#FFF4E0,#FFF9EE);
-  border:2.5px dashed #FF6600; border-radius:12px;
-  padding:.85rem 1.2rem;
-}
-.ht-total-label{
-  font-size:.82rem; font-weight:700; color:#8A6D3B;
-  text-transform:uppercase; letter-spacing:.8px;
-}
-.ht-total-value{
-  font-family:'Baloo 2',sans-serif; font-size:1.8rem; font-weight:800;
-  color:#FF6600; line-height:1;
-}
-.ht-total-value small{font-size:.75rem; color:#8A6D3B; font-weight:600; margin-left:.3rem}
-
-.ht-instructions{
-  margin:0; padding-left:1.3rem; font-size:.82rem; line-height:1.85; color:#1a1a1a;
-}
-.ht-instructions li{margin-bottom:.2rem; font-weight:500}
-.ht-instructions li::marker{color:#FF6600; font-weight:800}
-
-.ht-signatures{
-  display:grid; grid-template-columns:1fr 1fr 1fr; gap:1.2rem;
-  margin-top:1.5rem; padding-top:.8rem;
-}
-.ht-sign-box{text-align:center}
-.ht-sign-line{height:38px; border-bottom:1.5px solid #1a1a1a; margin-bottom:.35rem}
-.ht-sign-label{font-size:.68rem; font-weight:700; color:#4B5563; letter-spacing:.3px}
-
-.ht-footer{
-  background:#F4FAFC; border-top:2px solid #007A8E;
-  padding:.6rem 1.4rem; display:flex; justify-content:space-between;
-  align-items:center; font-size:.7rem; color:#607D8B; font-weight:600;
-  gap:.5rem; flex-wrap:wrap;
-}
-.ht-footer-left, .ht-footer-right{flex-shrink:0}
-.ht-footer-center{color:#007A8E; font-weight:700; flex:1; text-align:center;
-  font-size:.68rem; letter-spacing:.3px}
-
-/* Print-optimized */
-@media print{
-  @page{size:A4; margin:8mm}
-
-  body *{visibility:hidden !important}
-  .hall-ticket, .hall-ticket *{visibility:visible !important}
-  .doc-actions, .no-print, #errorOverlay, .decor, header, footer,
-  .hero, .portal, .announcement-banner, .back-row, .section > form,
-  .section > .lookup-card, .section > .back-row{display:none !important}
-
-  .hall-ticket{
-    position:absolute; top:0; left:0; right:0;
-    width:100% !important; max-width:100% !important;
-    margin:0 !important; box-shadow:none !important;
-    border-radius:0 !important; page-break-inside:avoid;
-  }
-  .ht-header{-webkit-print-color-adjust:exact !important; print-color-adjust:exact !important}
-  .ht-body{padding:1rem 1.2rem}
-  .ht-title{font-size:1.2rem}
-  .ht-photo-box{width:100px; height:125px}
-  .ht-qr-box{padding:4px}
-  .ht-exam-grid{gap:.4rem}
-  .ht-exam-value{font-size:.8rem}
-  .ht-total-value{font-size:1.6rem}
-  .ht-instructions{font-size:.78rem; line-height:1.7}
-  .ht-sign-line{height:32px}
-  body{background:#fff !important; margin:0 !important; padding:0 !important}
-}
-
 @media (max-width:768px){
   .input, select, textarea{font-size:16px !important}
   .remove-btn, .header-contact, .back-btn, .doc-btn{min-height:44px}
@@ -614,44 +522,45 @@ footer a{color:var(--accent); font-weight:700}
   .announcement-inner{padding:.85rem .9rem; gap:.65rem}
   .announcement-icon{font-size:1.2rem}
   .announcement-text{font-size:.85rem}
-}
-@media (max-width:640px){
-  .ht-header{padding:.9rem 1rem; gap:.7rem; flex-wrap:wrap}
-  .ht-logo{padding:.3rem .5rem}
-  .ht-logo img{height:34px}
-  .ht-title{font-size:1rem}
-  .ht-subtitle{font-size:.65rem; letter-spacing:2px}
-  .ht-serial{padding:.35rem .6rem; order:3; width:100%}
-  .ht-serial-value{font-size:.82rem}
-  .ht-body{padding:1rem}
-  .ht-top-row{grid-template-columns:90px 1fr; gap:.8rem}
-  .ht-photo-box{width:90px; height:110px}
-  .ht-qr-box{grid-column:1/-1; max-width:120px; margin:0 auto}
-  .ht-info-grid{grid-template-columns:1fr; gap:.4rem}
-  .ht-exam-grid{grid-template-columns:1fr 1fr}
-  .ht-signatures{grid-template-columns:1fr; gap:.9rem}
-  .ht-footer{flex-direction:column; text-align:center; gap:.3rem}
+  .submit-btn{max-width:100%}
 }
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{animation-duration:.01ms !important; transition-duration:.01ms !important}
   .decor, .blob{display:none}
+  .hero-card{animation:none}
+}
+
+/* PRINT — clean, no blank pages */
+@media print{
+  body > *{display:none !important}
+  body > .section:not(.hidden){display:block !important; padding:0 !important; margin:0 !important; max-width:none !important}
+  .section > *:not(.doc-output){display:none !important}
+  .doc-output{display:block !important; margin:0 !important}
+  .doc-output .doc-actions{display:none !important}
+  .doc-container{box-shadow:none !important; border:none !important; border-radius:0 !important; max-width:none !important}
+  .doc-header{-webkit-print-color-adjust:exact !important; print-color-adjust:exact !important}
+  .no-print{display:none !important}
+  @page{margin:10mm}
 }
 </style>
 </head>
 <body>
 
+<!-- Error overlay -->
 <div id="errorOverlay">
   <button class="err-close" onclick="this.parentElement.classList.remove('show')">✕</button>
-  <div style="font-weight:800; margin-bottom:.4rem">⚠ Script Error</div>
+  <div class="err-title">⚠ Script Error</div>
   <div id="errorText"></div>
 </div>
 
+<!-- Decorations -->
 <div class="decor" aria-hidden="true">
   <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
   <div class="emoji e1">⭐</div><div class="emoji e2">✏️</div>
   <div class="emoji e3">🔢</div><div class="emoji e4">🎨</div>
 </div>
 
+<!-- Loading -->
 <div class="loading" id="loadingOverlay">
   <div class="loading-inner">
     <div class="loading-logo"><img src="bsmart-logo.png" alt="b.smart" onerror="this.style.display='none'"></div>
@@ -661,6 +570,7 @@ footer a{color:var(--accent); font-weight:700}
   </div>
 </div>
 
+<!-- Header -->
 <header id="siteHeader">
   <div class="header-inner">
     <div class="brand">
@@ -674,12 +584,13 @@ footer a{color:var(--accent); font-weight:700}
         <div class="t2" id="brandTagline">Talent Test 2027</div>
       </div>
     </div>
-    <a href="tel:9048020243" class="header-contact" id="headerPhone">
-      <i class="fas fa-phone"></i><span>9048020243</span>
+    <a href="tel:9188940278" class="header-contact" id="headerPhone">
+      <i class="fas fa-phone"></i><span>9188940278</span>
     </a>
   </div>
 </header>
 
+<!-- Hero -->
 <section class="hero">
   <div class="hero-card">
     <div class="hero-content">
@@ -705,6 +616,7 @@ footer a{color:var(--accent); font-weight:700}
   </div>
 </section>
 
+<!-- Announcement -->
 <section class="announcement-banner" id="announcementBanner" style="display:none">
   <div class="announcement-inner">
     <div class="announcement-icon"><i class="fas fa-bullhorn"></i></div>
@@ -715,6 +627,7 @@ footer a{color:var(--accent); font-weight:700}
   </div>
 </section>
 
+<!-- Portal -->
 <section class="portal" id="dashboard">
   <div class="portal-grid">
     <div class="portal-card" id="applyCard" onclick="showSection('applySection')">
@@ -740,11 +653,12 @@ footer a{color:var(--accent); font-weight:700}
   </div>
 </section>
 
+<!-- APPLY -->
 <section class="section hidden" id="applySection">
   <div class="back-row"><button class="back-btn" onclick="showSection(null)">
     <i class="fas fa-arrow-left"></i> <span class="ml">തിരികെ</span></button></div>
 
-  <form id="applicationForm" novalidate autocomplete="on">
+  <form id="applicationForm" autocomplete="on">
     <div class="card">
       <div class="card-head">
         <div class="card-icon ic-child"><i class="fas fa-child"></i></div>
@@ -765,14 +679,18 @@ footer a{color:var(--accent); font-weight:700}
         <div class="field">
           <label>3. ലിംഗം <span class="req">*</span> <span class="en">Gender</span></label>
           <div class="gender-row">
-            <label class="gender-pill"><input type="radio" name="gender" value="male" required>
-              <span class="pill-body ml"><i class="fas fa-boy"></i> ആൺ</span></label>
-            <label class="gender-pill"><input type="radio" name="gender" value="female">
-              <span class="pill-body ml"><i class="fas fa-girl"></i> പെൺ</span></label>
+            <label class="gender-pill">
+              <input type="radio" name="gender" value="male" required>
+              <span class="pill-body ml"><i class="fas fa-mars"></i> ആൺ</span>
+            </label>
+            <label class="gender-pill">
+              <input type="radio" name="gender" value="female">
+              <span class="pill-body ml"><i class="fas fa-venus"></i> പെൺ</span>
+            </label>
           </div>
         </div>
         <div class="field">
-          <label for="institution">4. പരിക്കുന്ന സ്ഥാപനം <span class="en">Institution</span></label>
+          <label for="institution">4. പഠിക്കുന്ന സ്ഥാപനം <span class="en">Institution</span></label>
           <input class="input" type="text" id="institution" name="institution" placeholder="ഇപ്പോൾ പഠിക്കുന്ന സ്ഥാപനം">
         </div>
       </div>
@@ -808,7 +726,7 @@ footer a{color:var(--accent); font-weight:700}
         </div>
       </div>
       <div class="field">
-        <label for="address">9. പുരുണ്ണമായ വിലാസം <span class="en">Full Address</span></label>
+        <label for="address">9. പൂർണ്ണമായ വിലാസം <span class="en">Full Address</span></label>
         <textarea class="input" id="address" name="address" rows="2" autocomplete="street-address"
                   placeholder="വീട്ടു പേര്, സ്ഥലം, പോസ്റ്റ്..."></textarea>
       </div>
@@ -832,7 +750,7 @@ footer a{color:var(--accent); font-weight:700}
         <div class="u-title ml">ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക</div>
         <div class="u-sub ml">Click അല്ലെങ്കിൽ drag &amp; drop • JPG / PNG • പരമാവധി 2MB</div>
         <input type="file" id="photoInput" name="photo" accept="image/jpeg,image/png" hidden
-               onchange="handlePhotoUpload(event)" required>
+               onchange="handlePhotoUpload(event)">
       </div>
       <div class="preview-wrap" id="previewWrap">
         <img id="photoPreview" alt="Preview">
@@ -879,7 +797,7 @@ footer a{color:var(--accent); font-weight:700}
         <i class="fas fa-circle-notch fa-spin"></i> WhatsApp അയയ്ക്കുന്നു...
       </div>
       <div class="info-msg ml" id="successInfo" style="display:none; text-align:left; margin-top:0"></div>
-      <div style="margin-top:1rem">
+      <div style="margin-top:1.2rem; display:flex; justify-content:center; gap:.7rem; flex-wrap:wrap">
         <button class="doc-btn doc-btn-cancel" onclick="resetApply()">
           <i class="fas fa-plus"></i> <span class="ml">പുതിയ അപേക്ഷ</span>
         </button>
@@ -891,12 +809,14 @@ footer a{color:var(--accent); font-weight:700}
   </div>
 </section>
 
+<!-- RECOVER -->
 <section class="section hidden" id="recoverSection">
   <div class="back-row"><button class="back-btn" onclick="showSection(null)">
     <i class="fas fa-arrow-left"></i> <span class="ml">തിരികെ</span></button></div>
   <div class="lookup-card">
     <h2 class="lookup-title ml"><i class="fas fa-search"></i> Application ID കണ്ടെത്തുക</h2>
-    <p class="lookup-desc ml">നിങ്ങളുടെ മൊബൈൽ നമ്പറും കുട്ടിയുടെ ജനന തീയ്യതിയും നൽകുക.</p>
+    <p class="lookup-desc ml">നിങ്ങളുടെ മൊബൈൽ നമ്പറും കുട്ടിയുടെ ജനന തീയ്യതിയും നൽകുക.
+      Application ID ഉടൻ കാണാം.</p>
     <form id="recoverForm" onsubmit="return handleRecover(event)">
       <div class="row">
         <div class="field">
@@ -929,6 +849,7 @@ footer a{color:var(--accent); font-weight:700}
   </div>
 </section>
 
+<!-- TICKET -->
 <section class="section hidden" id="ticketSection">
   <div class="back-row"><button class="back-btn" onclick="showSection(null)">
     <i class="fas fa-arrow-left"></i> <span class="ml">തിരികെ</span></button></div>
@@ -957,6 +878,7 @@ footer a{color:var(--accent); font-weight:700}
   <div class="doc-output" id="ticketOutput"></div>
 </section>
 
+<!-- RESULT -->
 <section class="section hidden" id="resultSection">
   <div class="back-row"><button class="back-btn" onclick="showSection(null)">
     <i class="fas fa-arrow-left"></i> <span class="ml">തിരികെ</span></button></div>
@@ -989,57 +911,103 @@ footer a{color:var(--accent); font-weight:700}
   <div class="brand-mini" id="footerBrand">Little Scholars Scholarship Talent Test 2027</div>
   <div style="margin-top:.4rem">
     Presented by <b id="footerPresentedBy">b.smart™ abacus</b> •
-    <a href="tel:9048020243" id="footerPhone">9048020243</a>
+    <a href="tel:9188940278" id="footerPhone">9188940278</a>
   </div>
 </footer>
 
 <script>
+/* ═══════════════════════════════════════════════════════════
+   ERROR HANDLER
+   ═══════════════════════════════════════════════════════════ */
 function showError(msg){
   const o = document.getElementById('errorOverlay');
   const t = document.getElementById('errorText');
-  if(o && t){ t.textContent = (t.textContent ? t.textContent + '\n' : '') + msg; o.classList.add('show'); }
+  if(o && t){
+    t.textContent = (t.textContent ? t.textContent + '\n' : '') + msg;
+    o.classList.add('show');
+  }
   console.error('[LSS ERROR]', msg);
 }
 window.addEventListener('error', e => {
   showError(e.message + ' @ ' + (e.filename||'').split('/').pop() + ':' + e.lineno);
 });
 
+/* ═══════════════════════════════════════════════════════════
+   CONFIG — fallback values (DB settings override ചെയ്യും)
+   ═══════════════════════════════════════════════════════════ */
 const CONFIG = {
   SUPABASE_URL: 'https://nxtjmwboqsthnktfrolt.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_gnv155eL0C2s_VCtTZ0MvQ_jpuP2n6z',
-  EXAM_DATE: '2027-01-15', EXAM_DATE_DISPLAY: '15-01-2027',
-  EXAM_DAY: 'വെള്ളി', EXAM_TIME: '10:00 AM', REPORTING_TIME: '09:30 AM',
+  EXAM_DATE: '2027-01-15',
+  EXAM_DATE_DISPLAY: '15-01-2027',
+  EXAM_DAY: 'വെള്ളി',
+  EXAM_TIME: '10:00 AM',
+  REPORTING_TIME: '09:30 AM',
   EXAM_CENTER: 'എ.എൽ.പി സ്കൂൾ വലമ്പൂർ വെസ്റ്റ്',
   EXAM_NAME: 'Little Scholars Scholarship Test 2027',
   EXAM_NAME_ML: 'ലിറ്റിൽ സ്കോളേഴ്സ് സ്കോളർഷിപ്പ് ടെസ്റ്റ് 2027',
-  PORTAL_BRAND: 'Little Scholars', PORTAL_TAGLINE: 'Talent Test 2027',
+  PORTAL_BRAND: 'Little Scholars',
+  PORTAL_TAGLINE: 'Talent Test 2027',
   PRESENTED_BY: 'b.smart™ abacus',
-  MIN_AGE: 4, MAX_AGE: 6,
-  BUCKET: 'applications-photo', PHONE: '9048020243'
+  MIN_AGE: 4,
+  MAX_AGE: 6,
+  BUCKET: 'applications-photo',
+  PHONE: '9188940278'
 };
 
+/* Dynamic data */
 let SUBJECTS = [];
 let SETTINGS = {};
 let portalSettings = {};
 
-let sb = null, supabaseError = null;
+/* ═══════════════════════════════════════════════════════════
+   SUPABASE CLIENT — variable "sb" (NOT "supabase")
+   ═══════════════════════════════════════════════════════════ */
+let sb = null;
+let supabaseError = null;
+
 try {
   if (typeof window.supabase === 'undefined' || !window.supabase.createClient) {
     supabaseError = 'Supabase SDK CDN did not load';
-  } else if (!CONFIG.SUPABASE_URL.includes('supabase.co')) {
-    supabaseError = 'Invalid SUPABASE_URL';
+  } else if (!CONFIG.SUPABASE_URL || CONFIG.SUPABASE_URL.includes('YOUR-PROJECT')) {
+    supabaseError = 'CONFIG.SUPABASE_URL not updated';
   } else if (!CONFIG.SUPABASE_ANON_KEY) {
-    supabaseError = 'Missing SUPABASE_ANON_KEY';
+    supabaseError = 'CONFIG.SUPABASE_ANON_KEY missing';
   } else {
     sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
     console.log('✅ Supabase initialized');
   }
-} catch(e){ supabaseError = 'Init: ' + e.message; }
+} catch(e){
+  supabaseError = 'Init failed: ' + e.message;
+}
 if (supabaseError) showError('⚠ ' + supabaseError);
 
-const todayISO = new Date().toISOString().split('T')[0];
+/* Local-date-safe ISO string */
+function todayISO(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
 const ALL_SECTIONS = ['applySection','recoverSection','ticketSection','resultSection'];
 
+/* ═══════════════════════════════════════════════════════════
+   DATE UTILITIES — timezone-safe
+   ═══════════════════════════════════════════════════════════ */
+function parseDate(s){
+  if (!s) return null;
+  const m = String(s).slice(0,10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return null;
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  return isNaN(d) ? null : d;
+}
+function toISODate(d){
+  if (!d) return '';
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   NAVIGATION — always works
+   ═══════════════════════════════════════════════════════════ */
 function showSection(id){
   console.log('[NAV]', id);
   try {
@@ -1049,12 +1017,16 @@ function showSection(id){
       if (el) el.classList.toggle('hidden', s !== id);
     });
     window.scrollTo({ top: 0, behavior:'smooth' });
-  } catch(e){ showError('Nav: ' + e.message); }
+  } catch(e){
+    showError('Nav failed: ' + e.message);
+  }
 }
 
 const header = document.getElementById('siteHeader');
-if (header) window.addEventListener('scroll', () =>
-  header.classList.toggle('scrolled', window.scrollY > 10), { passive:true });
+if (header) {
+  window.addEventListener('scroll', () =>
+    header.classList.toggle('scrolled', window.scrollY > 10), { passive:true });
+}
 
 function showLoading(t, s){
   document.getElementById('loadingTitle').textContent = t || 'Processing...';
@@ -1063,10 +1035,14 @@ function showLoading(t, s){
 }
 function hideLoading(){ document.getElementById('loadingOverlay').classList.remove('show'); }
 
+/* ═══════════════════════════════════════════════════════════
+   AGE CALCULATION
+   ═══════════════════════════════════════════════════════════ */
 function calcAge(dobStr){
   if(!dobStr) return null;
-  const dob = new Date(dobStr), ref = new Date(CONFIG.EXAM_DATE);
-  if(isNaN(dob)) return null;
+  const dob = parseDate(dobStr);
+  const ref = parseDate(CONFIG.EXAM_DATE);
+  if(!dob || !ref) return null;
   let y = ref.getFullYear() - dob.getFullYear();
   let m = ref.getMonth() - dob.getMonth();
   let d = ref.getDate() - dob.getDate();
@@ -1077,12 +1053,35 @@ function calcAge(dobStr){
 
 const dobInput = document.getElementById('dobInput');
 const ageHint = document.getElementById('ageHint');
+
+function updateDobBounds(){
+  if (!dobInput) return;
+  const exam = parseDate(CONFIG.EXAM_DATE);
+  if (!exam) return;
+
+  // max DOB: exam - MIN_AGE years (also cap at today)
+  const maxDate = new Date(exam.getFullYear() - CONFIG.MIN_AGE, exam.getMonth(), exam.getDate());
+  const today = new Date(); today.setHours(0,0,0,0);
+  const maxDob = maxDate > today ? today : maxDate;
+
+  // min DOB: exam - (MAX_AGE + 1) years + 1 day
+  const minDate = new Date(exam.getFullYear() - CONFIG.MAX_AGE - 1, exam.getMonth(), exam.getDate());
+  minDate.setDate(minDate.getDate() + 1);
+
+  dobInput.setAttribute('max', toISODate(maxDob));
+  dobInput.setAttribute('min', toISODate(minDate));
+}
+
 if (dobInput) {
-  dobInput.setAttribute('max', todayISO);
+  updateDobBounds();
   dobInput.addEventListener('change', () => {
     const age = calcAge(dobInput.value);
     ageHint.className = 'age-hint'; ageHint.textContent = '';
-    if(!age){ ageHint.classList.add('err'); ageHint.textContent = '⚠ സാധുവായ ജനന തീയ്യതി നൽകുക'; return; }
+    if(!age){
+      ageHint.classList.add('err');
+      ageHint.textContent = '⚠ സാധുവായ ജനന തീയ്യതി നൽകുക';
+      return;
+    }
     const valid = age.years >= CONFIG.MIN_AGE && age.years <= CONFIG.MAX_AGE;
     if(valid){
       ageHint.classList.add('ok');
@@ -1094,28 +1093,49 @@ if (dobInput) {
   });
 }
 
+/* ═══════════════════════════════════════════════════════════
+   PHOTO UPLOAD
+   ═══════════════════════════════════════════════════════════ */
 let photoDataUrl = null;
+
 function handleDrop(e){
   e.preventDefault();
-  const z = document.getElementById('uploadZone'); if(z) z.classList.remove('dragover');
-  const f = e.dataTransfer.files[0]; if(f) processPhoto(f);
+  const z = document.getElementById('uploadZone');
+  if(z) z.classList.remove('dragover');
+  const f = e.dataTransfer.files[0];
+  if(f) processPhoto(f);
 }
-function handlePhotoUpload(e){ const f = e.target.files[0]; if(f) processPhoto(f); }
+function handlePhotoUpload(e){
+  const f = e.target.files[0];
+  if(f) processPhoto(f);
+}
+
 async function processPhoto(file){
-  if(!file.type.startsWith('image/')){ alert('JPG അല്ലെങ്കിൽ PNG മാത്രം'); return; }
-  if(file.size > 2*1024*1024){ alert('ഫോട്ടോ 2MB-ൽ കവിയരുത്'); return; }
+  if(!file.type.startsWith('image/')){
+    alert('JPG അല്ലെങ്കിൽ PNG ഫോട്ടോ മാത്രം');
+    return;
+  }
+  if(file.size > 2*1024*1024){
+    alert('ഫോട്ടോ 2MB-ൽ കവിയരുത്');
+    return;
+  }
   try{
     photoDataUrl = await compressImage(file, 800);
     document.getElementById('photoPreview').src = photoDataUrl;
     document.getElementById('previewWrap').style.display = 'block';
-  }catch(err){ alert('ഫോട്ടോ പ്രോസസ്സ് ചെയ്യാൻ കഴിഞ്ഞില്ല'); console.error(err); }
+  }catch(err){
+    alert('ഫോട്ടോ പ്രോസസ്സ് ചെയ്യാൻ കഴിഞ്ഞില്ല');
+    console.error(err);
+  }
 }
+
 function removePhoto(){
   photoDataUrl = null;
   document.getElementById('photoInput').value = '';
   document.getElementById('previewWrap').style.display = 'none';
   document.getElementById('photoPreview').src = '';
 }
+
 function compressImage(file, maxKB){
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -1133,17 +1153,26 @@ function compressImage(file, maxKB){
         canvas.getContext('2d').drawImage(img, 0, 0, width, height);
         let q = 0.85, data = canvas.toDataURL('image/jpeg', q);
         while((data.length*0.75/1024) > maxKB && q > 0.3){
-          q -= 0.1; data = canvas.toDataURL('image/jpeg', q);
+          q -= 0.1;
+          data = canvas.toDataURL('image/jpeg', q);
         }
         resolve(data);
       };
-      img.onerror = reject; img.src = ev.target.result;
+      img.onerror = reject;
+      img.src = ev.target.result;
     };
-    reader.onerror = reject; reader.readAsDataURL(file);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
   });
 }
-function toggleSubmit(enabled){ document.getElementById('submitBtn').disabled = !enabled; }
 
+function toggleSubmit(enabled){
+  document.getElementById('submitBtn').disabled = !enabled;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   APPLY SUBMIT
+   ═══════════════════════════════════════════════════════════ */
 const appForm = document.getElementById('applicationForm');
 if (appForm) {
   appForm.addEventListener('submit', async (e) => {
@@ -1154,9 +1183,14 @@ if (appForm) {
     if(!age || age.years < CONFIG.MIN_AGE || age.years > CONFIG.MAX_AGE){
       ageHint.className = 'age-hint err';
       ageHint.textContent = `✗ പ്രായം ${CONFIG.MIN_AGE}–${CONFIG.MAX_AGE} വയസ്സ് ആയിരിക്കണം`;
+      ageHint.scrollIntoView({ behavior:'smooth', block:'center' });
       return;
     }
-    if(!photoDataUrl){ alert('കുട്ടിയുടെ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യണം'); return; }
+    if(!photoDataUrl){
+      alert('കുട്ടിയുടെ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യണം');
+      document.getElementById('uploadZone').scrollIntoView({ behavior:'smooth', block:'center' });
+      return;
+    }
 
     const fd = new FormData(e.target);
     const payload = {
@@ -1176,24 +1210,30 @@ if (appForm) {
     showLoading('Submitting...', 'അപേക്ഷ രജിസ്റ്റർ ചെയ്യുന്നു');
 
     try{
-      const { data: inserted, error } = await sb.from('applications').insert(payload).select('application_id').single();
+      const { data: inserted, error } = await sb
+        .from('applications').insert(payload).select('application_id').single();
       if(error){
-        if(error.code === '23505') throw new Error('ഈ മൊബൈൽ നമ്പർ / വിവരങ്ങൾ ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട് 🔁');
-        if(error.code === '23514') throw new Error(`പ്രായം ${CONFIG.MIN_AGE}–${CONFIG.MAX_AGE} വയസ്സിനുള്ളിൽ ആയിരിക്കണം`);
+        if(error.code === '23505')
+          throw new Error('ഈ മൊബൈൽ നമ്പർ / വിവരങ്ങൾ ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട് 🔁');
+        if(error.code === '23514')
+          throw new Error(`പ്രായം ${CONFIG.MIN_AGE}–${CONFIG.MAX_AGE} വയസ്സിനുള്ളിൽ ആയിരിക്കണം`);
         throw new Error(error.message || 'Submission failed');
       }
       const applicationId = inserted.application_id;
 
+      // Upload photo
       try{
         const blob = await (await fetch(photoDataUrl)).blob();
         const path = `${applicationId}.jpg`;
         const { error: upErr } = await sb.storage.from(CONFIG.BUCKET)
           .upload(path, blob, { contentType:'image/jpeg', upsert:true });
         if(!upErr){
-          await sb.from('applications').update({ photo_path: path }).eq('application_id', applicationId);
+          await sb.from('applications').update({ photo_path: path })
+            .eq('application_id', applicationId);
         }
       }catch(pe){ console.warn('photo:', pe); }
 
+      // WhatsApp
       let waOk = false;
       try{
         const { data: waData } = await sb.functions.invoke('send-whatsapp', {
@@ -1216,6 +1256,7 @@ if (appForm) {
         waEl.innerHTML = '<i class="fas fa-clock"></i> WhatsApp താമസിക്കാം — Application ID സൂക്ഷിക്കുക';
       }
 
+      // Show dynamic exam info
       const infoEl = document.getElementById('successInfo');
       infoEl.style.display = 'block';
       infoEl.innerHTML =
@@ -1227,7 +1268,8 @@ if (appForm) {
 
       window.scrollTo({ top: 0, behavior:'smooth' });
     }catch(err){
-      hideLoading(); console.error(err);
+      hideLoading();
+      console.error(err);
       alert(err.message || 'അപേക്ഷ സമർപ്പിക്കാൻ കഴിഞ്ഞില്ല');
     }
   });
@@ -1237,11 +1279,19 @@ function resetApply(){
   const f = document.getElementById('applicationForm');
   if (f) { f.reset(); f.style.display = 'block'; }
   document.getElementById('successBox').style.display = 'none';
-  removePhoto(); toggleSubmit(false);
+  const si = document.getElementById('successInfo');
+  if (si) { si.style.display = 'none'; si.innerHTML = ''; }
+  const wa = document.getElementById('waStatus');
+  if (wa) { wa.className = 'wa-status'; wa.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> WhatsApp അയയ്ക്കുന്നു...'; }
+  removePhoto();
+  toggleSubmit(false);
   if (ageHint) { ageHint.className = 'age-hint'; ageHint.textContent = ''; }
   window.scrollTo({ top: 0, behavior:'smooth' });
 }
 
+/* ═══════════════════════════════════════════════════════════
+   LOOKUP (shared)
+   ═══════════════════════════════════════════════════════════ */
 async function lookupApplication(mobile, dob){
   if (!sb) throw new Error('Supabase not configured');
   const { data, error } = await sb.functions.invoke('lookup', { body:{ mobile, dob } });
@@ -1249,6 +1299,9 @@ async function lookupApplication(mobile, dob){
   return data;
 }
 
+/* ═══════════════════════════════════════════════════════════
+   RECOVER
+   ═══════════════════════════════════════════════════════════ */
 async function handleRecover(e){
   e.preventDefault();
   if(!sb){ alert('Supabase connection ഇല്ല'); return false; }
@@ -1257,15 +1310,18 @@ async function handleRecover(e){
   const msgEl = document.getElementById('recMsg');
   msgEl.className = 'info-msg'; msgEl.textContent = '';
   document.getElementById('recResult').style.display = 'none';
+
   showLoading('Searching...', 'നിങ്ങളുടെ അപേക്ഷ തിരയുന്നു');
   try{
     const res = await lookupApplication(mobile, dob);
     hideLoading();
+
     if(!res || !res.found){
       msgEl.className = 'info-msg error show';
       msgEl.innerHTML = '<b>❌ കണ്ടെത്തിയില്ല.</b><br>മൊബൈൽ നമ്പറും ജനന തീയ്യതിയും ശരിയാണെന്ന് ഉറപ്പാക്കുക. സംശയങ്ങൾക്ക് <a href="tel:' + CONFIG.PHONE + '" style="color:inherit;text-decoration:underline">' + CONFIG.PHONE + '</a>';
       return false;
     }
+
     const d = res.data;
     document.getElementById('recAppId').textContent = d.application_id;
     document.getElementById('recDetails').innerHTML =
@@ -1277,13 +1333,17 @@ async function handleRecover(e){
       '<b>റിസൾട്ട്:</b> ' + (d.result_published ? (d.result || '—') : 'ഇനി പ്രഖ്യാപിച്ചിട്ടില്ല');
     document.getElementById('recResult').style.display = 'block';
   }catch(err){
-    hideLoading(); console.error(err);
+    hideLoading();
+    console.error(err);
     msgEl.className = 'info-msg error show';
     msgEl.textContent = 'Error: ' + (err.message || 'Please try again');
   }
   return false;
 }
 
+/* ═══════════════════════════════════════════════════════════
+   TICKET
+   ═══════════════════════════════════════════════════════════ */
 async function handleTicket(e){
   e.preventDefault();
   if(!sb){ alert('Supabase connection ഇല്ല'); return false; }
@@ -1291,12 +1351,14 @@ async function handleTicket(e){
   const dob = document.getElementById('tktDob').value;
   const msgEl = document.getElementById('tktMsg');
   msgEl.className = 'info-msg'; msgEl.textContent = '';
-  document.getElementById('ticketOutput').style.display = 'none';
-  document.getElementById('ticketOutput').innerHTML = '';
+  const out = document.getElementById('ticketOutput');
+  out.style.display = 'none'; out.innerHTML = '';
+
   showLoading('Generating...', 'ഹാൾ ടിക്കറ്റ് തയ്യാറാക്കുന്നു');
   try{
     const res = await lookupApplication(mobile, dob);
     hideLoading();
+
     if(!res || !res.found){
       msgEl.className = 'info-msg error show';
       msgEl.innerHTML = '<b>❌ അപേക്ഷ കണ്ടെത്തിയില്ല.</b> മൊബൈൽ നമ്പർ / ജനന തീയ്യതി പരിശോധിക്കുക.';
@@ -1308,187 +1370,122 @@ async function handleTicket(e){
       msgEl.innerHTML = '<b>⚠ ഫീസ് അടച്ചിട്ടില്ല.</b><br>ഹാൾ ടിക്കറ്റ് ലഭിക്കാൻ അപേക്ഷാ ഫീസ് അടക്കണം. സംശയങ്ങൾക്ക് <a href="tel:' + CONFIG.PHONE + '" style="color:inherit;text-decoration:underline">' + CONFIG.PHONE + '</a>';
       return false;
     }
-    document.getElementById('ticketOutput').innerHTML = buildHallTicketHtml(d, d.photoUrl);
-    document.getElementById('ticketOutput').style.display = 'block';
-    window.scrollTo({ top: 200, behavior:'smooth' });
+    out.innerHTML = buildHallTicketHtml(d, d.photoUrl);
+    out.style.display = 'block';
+    setTimeout(() => out.scrollIntoView({ behavior:'smooth', block:'start' }), 100);
   }catch(err){
-    hideLoading(); console.error(err);
+    hideLoading();
+    console.error(err);
     msgEl.className = 'info-msg error show';
     msgEl.textContent = 'Error: ' + (err.message || 'Please try again');
   }
   return false;
 }
 
-/* ═══ PROFESSIONAL HALL TICKET ═══ */
 function buildHallTicketHtml(d, photoUrl){
   const age = calcAge(d.date_of_birth);
   const ageStr = age ? `${age.years}y ${age.months}m` : '—';
+  const genderStr = d.gender === 'male' ? 'ആൺ' : (d.gender === 'female' ? 'പെൺ' : '—');
 
-  const qrPayload = [d.application_id, d.child_name, d.date_of_birth, d.mobile,
-    CONFIG.EXAM_DATE, CONFIG.EXAM_CENTER].join('|');
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=1&data=${encodeURIComponent(qrPayload)}`;
+  const qrPayload = [
+    d.application_id, d.child_name, d.date_of_birth, d.mobile,
+    CONFIG.EXAM_DATE, CONFIG.EXAM_CENTER
+  ].join('|');
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&margin=2&data=${encodeURIComponent(qrPayload)}`;
 
-  const activeSubjects = (typeof SUBJECTS !== 'undefined' && SUBJECTS.length)
-    ? SUBJECTS.filter(s => s.is_active)
-    : [{ max_marks: 20 }, { max_marks: 20 }, { max_marks: 20 }, { max_marks: 20 }, { max_marks: 20 }];
-  const totalMax = activeSubjects.reduce((sum, s) => sum + (parseFloat(s.max_marks) || 0), 0) || 100;
+  // Dynamic subjects (fallback defaults if none loaded)
+  const subs = SUBJECTS.length ? SUBJECTS : [
+    { name:"Qira'ath", max_marks:20 }, { name:'Hifz', max_marks:20 },
+    { name:'Spot', max_marks:20 }, { name:'GK', max_marks:20 },
+    { name:'Memory Test', max_marks:20 }
+  ];
+  const totalMax = subs.reduce((s, x) => s + (parseFloat(x.max_marks) || 0), 0);
+
+  const subjectHeaders = subs.map(s =>
+    `<th style="background:var(--primary); color:#fff; padding:.5rem; text-align:center; font-weight:700; font-size:.72rem">${escapeHtml(s.name)}</th>`
+  ).join('') +
+    `<th style="background:var(--accent); color:#fff; padding:.5rem; text-align:center; font-weight:700; font-size:.72rem">Total</th>`;
+
+  const subjectCells = subs.map(s =>
+    `<td style="border:1px solid var(--border); height:40px; text-align:center; font-size:.75rem">___ / ${s.max_marks}</td>`
+  ).join('') +
+    `<td style="border:1px solid var(--border); height:40px; text-align:center; background:#F9FDFE; font-weight:800; font-size:.75rem">___ / ${totalMax}</td>`;
 
   return `
-  <div class="hall-ticket" id="ticketDoc">
-    <div class="ht-header">
-      <div class="ht-logo">
-        <img src="bsmart-logo.png" alt="b.smart" onerror="this.style.display='none'">
-      </div>
-      <div class="ht-title-wrap">
-        <div class="ht-org">Presented by ${escapeHtml(CONFIG.PRESENTED_BY || 'b.smart™ abacus')}</div>
-        <div class="ht-title">${escapeHtml(CONFIG.EXAM_NAME || 'Little Scholars Scholarship Test 2027')}</div>
-        <div class="ht-subtitle">ADMISSION HALL TICKET</div>
-      </div>
-      <div class="ht-serial">
-        <div class="ht-serial-label">Serial No.</div>
-        <div class="ht-serial-value">${escapeHtml(d.application_id)}</div>
+  <div class="doc-container" id="ticketDoc">
+    <div class="doc-header">
+      <div class="doc-header-logo"><img src="bsmart-logo.png" alt="b.smart" onerror="this.style.display='none'"></div>
+      <div class="doc-header-text">
+        <div class="doc-header-title">${escapeHtml(CONFIG.EXAM_NAME)}</div>
+        <div class="doc-header-sub">Hall Ticket • Presented by ${escapeHtml(CONFIG.PRESENTED_BY)}</div>
       </div>
     </div>
-
-    <div class="ht-body">
-      <div class="ht-top-row">
-        <div class="ht-photo-box">
-          ${photoUrl
-            ? `<img src="${escapeHtml(photoUrl)}" alt="Photo" crossorigin="anonymous" onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=ht-photo-placeholder><i class=fas fa-user></i><div>Photo</div></div>'">`
-            : '<div class="ht-photo-placeholder"><i class="fas fa-user"></i><div>Photo</div></div>'}
+    <div class="doc-body">
+      <div class="doc-photo-row">
+        <div class="doc-info-grid">
+          <div class="doc-info-item"><div class="doc-info-label">Application ID</div><div class="doc-info-value">${escapeHtml(d.application_id)}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Student Name</div><div class="doc-info-value">${escapeHtml(d.child_name)}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Date of Birth</div><div class="doc-info-value">${formatDate(d.date_of_birth)}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Age</div><div class="doc-info-value">${ageStr}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Gender</div><div class="doc-info-value">${genderStr}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Mobile</div><div class="doc-info-value">${escapeHtml(d.mobile)}</div></div>
         </div>
-
-        <div class="ht-info-grid">
-          <div class="ht-info-item">
-            <div class="ht-info-label">Application ID</div>
-            <div class="ht-info-value">${escapeHtml(d.application_id)}</div>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:.5rem; flex-shrink:0">
+          <div class="doc-photo">
+            ${photoUrl ? `<img src="${escapeHtml(photoUrl)}" alt="Photo" crossorigin="anonymous">` : '<i class="fas fa-user" style="font-size:2rem;color:#ccc"></i>'}
           </div>
-          <div class="ht-info-item">
-            <div class="ht-info-label">Student Name</div>
-            <div class="ht-info-value">${escapeHtml(d.child_name)}</div>
+          <div style="border:2px solid var(--border); border-radius:10px; padding:4px; background:#fff">
+            <img src="${qrUrl}" alt="QR" width="100" height="100" crossorigin="anonymous" style="display:block; border-radius:6px">
           </div>
-          <div class="ht-info-item">
-            <div class="ht-info-label">Date of Birth</div>
-            <div class="ht-info-value">${formatDate(d.date_of_birth)}</div>
-          </div>
-          <div class="ht-info-item">
-            <div class="ht-info-label">Gender</div>
-            <div class="ht-info-value">${d.gender === 'male' ? 'Male / ആൺ' : 'Female / പെൺ'}</div>
-          </div>
-          <div class="ht-info-item">
-            <div class="ht-info-label">Age</div>
-            <div class="ht-info-value">${ageStr}</div>
-          </div>
-          <div class="ht-info-item">
-            <div class="ht-info-label">Mobile</div>
-            <div class="ht-info-value">${escapeHtml(d.mobile)}</div>
-          </div>
-        </div>
-
-        <div class="ht-qr-box">
-          <img src="${qrUrl}" alt="QR Code" onerror="this.style.display='none'">
-          <div class="ht-qr-label">Scan to Verify</div>
+          <div style="font-size:.6rem; color:var(--muted); font-weight:700; text-align:center; letter-spacing:.3px">SCAN TO VERIFY</div>
         </div>
       </div>
 
-      <div class="ht-section-title">Examination Details</div>
-      <div class="ht-exam-grid">
-        <div class="ht-exam-item">
-          <div class="ht-exam-label">Date</div>
-          <div class="ht-exam-value">${formatDate(CONFIG.EXAM_DATE)}</div>
-        </div>
-        <div class="ht-exam-item">
-          <div class="ht-exam-label">Day</div>
-          <div class="ht-exam-value">${escapeHtml(CONFIG.EXAM_DAY || '—')}</div>
-        </div>
-        <div class="ht-exam-item">
-          <div class="ht-exam-label">Reporting Time</div>
-          <div class="ht-exam-value">${escapeHtml(CONFIG.REPORTING_TIME || '—')}</div>
-        </div>
-        <div class="ht-exam-item">
-          <div class="ht-exam-label">Exam Time</div>
-          <div class="ht-exam-value">${escapeHtml(CONFIG.EXAM_TIME || '—')}</div>
-        </div>
-      </div>
-      <div class="ht-center-row">
-        <div class="ht-exam-label">Examination Center</div>
-        <div class="ht-center-value">${escapeHtml(CONFIG.EXAM_CENTER || '—')}</div>
+      <div class="doc-section-title">Examination Details</div>
+      <div class="exam-box">
+        <div class="exam-item"><div class="exam-label">Date</div><div class="exam-value">${formatDate(CONFIG.EXAM_DATE)}</div></div>
+        <div class="exam-item"><div class="exam-label">Reporting Time</div><div class="exam-value">${escapeHtml(CONFIG.REPORTING_TIME)}</div></div>
+        <div class="exam-item"><div class="exam-label">Exam Time</div><div class="exam-value">${escapeHtml(CONFIG.EXAM_TIME)}</div></div>
+        <div class="exam-item"><div class="exam-label">Center</div><div class="exam-value" style="font-size:.85rem">${escapeHtml(CONFIG.EXAM_CENTER)}</div></div>
       </div>
 
-      <div class="ht-section-title">Total Marks</div>
-      <div class="ht-total-box">
-        <div class="ht-total-label">Total Maximum Marks</div>
-        <div class="ht-total-value">${totalMax}<small>/ ${totalMax}</small></div>
+      <div class="doc-section-title" style="margin-top:1.2rem">For Examiner Use Only</div>
+      <table style="width:100%; border-collapse:collapse; margin:.4rem 0 1rem; border:2px solid var(--primary); border-radius:10px; overflow:hidden">
+        <thead><tr>${subjectHeaders}</tr></thead>
+        <tbody><tr>${subjectCells}</tr></tbody>
+      </table>
+
+      <div style="display:flex; justify-content:space-between; gap:1rem; margin:1rem 0; font-size:.78rem; color:var(--muted)">
+        <div style="flex:1; border-bottom:1.5px solid var(--border); padding-bottom:1.4rem"><b>Examiner Signature</b></div>
+        <div style="flex:1; border-bottom:1.5px solid var(--border); padding-bottom:1.4rem"><b>Invigilator Signature</b></div>
       </div>
 
-      <div class="ht-section-title">Instructions to Candidates</div>
-      <ol class="ht-instructions">
-        <li>Bring this hall ticket to the examination hall without fail.</li>
-        <li>Carry a valid photo ID (Aadhaar card) for verification.</li>
-        <li>Report to the examination center 30 minutes before the exam time.</li>
-        <li>Electronic devices, smart watches, and mobile phones are strictly prohibited.</li>
-        <li>Use only blue or black ballpoint pen. Pencils are not allowed.</li>
-        <li>QR code will be scanned at the entrance for verification and attendance.</li>
-        <li>Follow all instructions given by the invigilators.</li>
-      </ol>
-
-      <div class="ht-signatures">
-        <div class="ht-sign-box">
-          <div class="ht-sign-line"></div>
-          <div class="ht-sign-label">Candidate's Signature</div>
-        </div>
-        <div class="ht-sign-box">
-          <div class="ht-sign-line"></div>
-          <div class="ht-sign-label">Parent / Guardian's Signature</div>
-        </div>
-        <div class="ht-sign-box">
-          <div class="ht-sign-line"></div>
-          <div class="ht-sign-label">Invigilator's Signature</div>
-        </div>
+      <div class="doc-note ml">
+        <b>📌 നിർദ്ദേശങ്ങൾ:</b><br>
+        • ഹാൾ ടിക്കറ്റ് പരീക്ഷാ ഹാളിലേക്ക് കൊണ്ടുവരിക<br>
+        • ആധാർ കാർഡിന്റെ ഒരു പകർപ്പ് കൊണ്ടുവരിക<br>
+        • പരീക്ഷയ്ക്ക് 30 മിനിറ്റ് മുമ്പ് റിപ്പോർട്ട് ചെയ്യുക<br>
+        • ഇലക്ട്രോണിക് ഉപകരണങ്ങൾ അനുവദനീയമല്ല<br>
+        • ബ്ലൂ/ബ്ലാക്ക് പേന മാത്രം ഉപയോഗിക്കുക<br>
+        • QR കോഡ് സ്കാൻ ചെയ്ത് വിവരങ്ങൾ ഉറപ്പാക്കുക
       </div>
-    </div>
-
-    <div class="ht-footer">
-      <div class="ht-footer-left"><b>Contact:</b> ${escapeHtml(CONFIG.PHONE || '9048020243')}</div>
-      <div class="ht-footer-center">Present this hall ticket at the examination center</div>
-      <div class="ht-footer-right"><b>App ID:</b> ${escapeHtml(d.application_id)}</div>
+      <div style="margin-top:1rem; padding:.6rem .8rem; background:#F9FDFE; border-radius:10px;
+                  border:1px dashed var(--border); font-size:.68rem; color:var(--muted);
+                  font-family:monospace; word-break:break-all">
+        <b style="color:var(--primary-dark)">QR Data:</b> ${escapeHtml(qrPayload)}
+      </div>
     </div>
   </div>
-
   <div class="doc-actions no-print">
-    <button class="doc-btn doc-btn-print" onclick="printHallTicket()">
-      <i class="fas fa-print"></i> Print Hall Ticket
-    </button>
-    <button class="doc-btn doc-btn-pdf" onclick="downloadPdf('ticketDoc', 'HallTicket-${escapeHtml(d.application_id)}.pdf')">
-      <i class="fas fa-file-pdf"></i> Download PDF
-    </button>
-    <button class="doc-btn doc-btn-cancel" onclick="document.getElementById('ticketOutput').style.display='none'">
-      <i class="fas fa-times"></i> Close
-    </button>
+    <button class="doc-btn doc-btn-print" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
+    <button class="doc-btn doc-btn-pdf" onclick="downloadPdf('ticketDoc', 'HallTicket-${escapeHtml(d.application_id)}.pdf')"><i class="fas fa-file-pdf"></i> PDF</button>
+    <button class="doc-btn doc-btn-cancel" onclick="document.getElementById('ticketOutput').style.display='none'"><i class="fas fa-times"></i> Close</button>
   </div>`;
 }
 
-/* Robust print — waits for all images to load first */
-async function printHallTicket(){
-  const ticket = document.getElementById('ticketDoc');
-  if(!ticket){ window.print(); return; }
-
-  const images = Array.from(ticket.querySelectorAll('img'));
-  showLoading('Preparing to Print...', 'ചിത്രങ്ങൾ ലോഡ് ചെയ്യുന്നു');
-
-  await Promise.all(images.map(img => new Promise(resolve => {
-    if(img.complete && img.naturalHeight !== 0){ resolve(); return; }
-    const done = () => resolve();
-    img.addEventListener('load', done, { once: true });
-    img.addEventListener('error', done, { once: true });
-    setTimeout(done, 3000);
-  })));
-
-  hideLoading();
-
-  setTimeout(() => { window.print(); }, 200);
-}
-
+/* ═══════════════════════════════════════════════════════════
+   RESULT
+   ═══════════════════════════════════════════════════════════ */
 async function handleResult(e){
   e.preventDefault();
   if(!sb){ alert('Supabase connection ഇല്ല'); return false; }
@@ -1496,12 +1493,14 @@ async function handleResult(e){
   const dob = document.getElementById('resDob').value;
   const msgEl = document.getElementById('resMsg');
   msgEl.className = 'info-msg'; msgEl.textContent = '';
-  document.getElementById('resultOutput').style.display = 'none';
-  document.getElementById('resultOutput').innerHTML = '';
+  const out = document.getElementById('resultOutput');
+  out.style.display = 'none'; out.innerHTML = '';
+
   showLoading('Checking...', 'റിസൾട്ട് പരിശോധിക്കുന്നു');
   try{
     const res = await lookupApplication(mobile, dob);
     hideLoading();
+
     if(!res || !res.found){
       msgEl.className = 'info-msg error show';
       msgEl.innerHTML = '<b>❌ അപേക്ഷ കണ്ടെത്തിയില്ല.</b>';
@@ -1513,11 +1512,12 @@ async function handleResult(e){
       msgEl.innerHTML = '<b>⏰ റിസൾട്ട് ഇനി പ്രഖ്യാപിച്ചിട്ടില്ല.</b><br>റിസൾട്ട് പ്രഖ്യാപിച്ച ശേഷം വീണ്ടും പരിശോധിക്കുക.';
       return false;
     }
-    document.getElementById('resultOutput').innerHTML = buildResultHtml(d, d.photoUrl);
-    document.getElementById('resultOutput').style.display = 'block';
-    window.scrollTo({ top: 200, behavior:'smooth' });
+    out.innerHTML = buildResultHtml(d, d.photoUrl);
+    out.style.display = 'block';
+    setTimeout(() => out.scrollIntoView({ behavior:'smooth', block:'start' }), 100);
   }catch(err){
-    hideLoading(); console.error(err);
+    hideLoading();
+    console.error(err);
     msgEl.className = 'info-msg error show';
     msgEl.textContent = 'Error: ' + (err.message || 'Please try again');
   }
@@ -1526,11 +1526,35 @@ async function handleResult(e){
 
 function buildResultHtml(d, photoUrl){
   const statusMap = {
-    'QUALIFIED':     { cls:'qualified',     text:'QUALIFIED 🎉',  note:'അഭിനന്ദനങ്ങൾ! താങ്കൾ പ്രവേശന പരീക്ഷയിൽ വിജയിച്ചു.' },
-    'WAITING LIST':  { cls:'waiting',       text:'WAITING LIST',  note:'നിങ്ങൾ വെയിറ്റിംഗ് ലിസ്റ്റിൽ ആണ്.' },
-    'NOT QUALIFIED': { cls:'not-qualified', text:'NOT QUALIFIED', note:'ക്ഷമിക്കണം, ഈ വർഷം യോഗ്യത ലഭിച്ചിട്ടില്ല.' }
+    'QUALIFIED':     { cls:'qualified',     text:'QUALIFIED 🎉',  note:'അഭിനന്ദനങ്ങൾ! താങ്കൾ പ്രവേശന പരീക്ഷയിൽ വിജയിച്ചു. അടുത്ത ഘട്ട നടപടികൾക്ക് ഓഫീസുമായി ബന്ധപ്പെടുക.' },
+    'WAITING LIST':  { cls:'waiting',       text:'WAITING LIST',  note:'നിങ്ങൾ വെയിറ്റിംഗ് ലിസ്റ്റിൽ ആണ്. ഒഴിവ് വരുന്ന മുറയ്ക്ക് അറിയിക്കും.' },
+    'NOT QUALIFIED': { cls:'not-qualified', text:'NOT QUALIFIED', note:'ക്ഷമിക്കണം, ഈ വർഷം യോഗ്യത ലഭിച്ചിട്ടില്ല. അടുത്ത വർഷം വീണ്ടും ശ്രമിക്കാം.' }
   };
   const st = statusMap[d.result] || { cls:'waiting', text:d.result || '—', note:'' };
+
+  // Show subject-wise scores if available
+  let scoresHtml = '';
+  if(d.scores && Object.keys(d.scores).length && SUBJECTS.length){
+    const rows = SUBJECTS.map(s => {
+      const v = d.scores[s.id];
+      if(v === undefined || v === null) return '';
+      return `<tr>
+        <td style="padding:.5rem .8rem; border:1px solid var(--border)">${escapeHtml(s.name)}</td>
+        <td style="padding:.5rem .8rem; border:1px solid var(--border); text-align:center; font-weight:800; color:var(--primary-dark)">${v} / ${s.max_marks}</td>
+      </tr>`;
+    }).join('');
+    if(rows){
+      scoresHtml = `
+        <div class="doc-section-title">Score Details</div>
+        <table style="width:100%; border-collapse:collapse; margin:.4rem 0; font-size:.85rem; border-radius:10px; overflow:hidden">
+          <thead><tr>
+            <th style="background:var(--primary); color:#fff; padding:.55rem; text-align:left; font-weight:700">Subject</th>
+            <th style="background:var(--primary); color:#fff; padding:.55rem; text-align:center; font-weight:700">Marks</th>
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+  }
 
   return `
   <div class="doc-container" id="resultDoc">
@@ -1548,17 +1572,21 @@ function buildResultHtml(d, photoUrl){
           <div class="doc-info-item"><div class="doc-info-label">Student Name</div><div class="doc-info-value">${escapeHtml(d.child_name)}</div></div>
           <div class="doc-info-item"><div class="doc-info-label">Date of Birth</div><div class="doc-info-value">${formatDate(d.date_of_birth)}</div></div>
           <div class="doc-info-item"><div class="doc-info-label">Mobile</div><div class="doc-info-value">${escapeHtml(d.mobile)}</div></div>
-          ${d.total_marks != null ? `<div class="doc-info-item"><div class="doc-info-label">Total Score</div><div class="doc-info-value" style="color:var(--accent);font-size:1rem">${d.total_marks}</div></div>` : ''}
-          ${d.rank ? `<div class="doc-info-item"><div class="doc-info-label">Rank</div><div class="doc-info-value" style="color:var(--primary);font-size:1rem">#${d.rank}</div></div>` : ''}
+          ${d.total_marks != null ? `<div class="doc-info-item"><div class="doc-info-label">Total Score</div><div class="doc-info-value" style="color:var(--accent);font-size:1rem">${escapeHtml(d.total_marks)}</div></div>` : ''}
+          ${d.rank ? `<div class="doc-info-item"><div class="doc-info-label">Rank</div><div class="doc-info-value" style="color:var(--primary);font-size:1rem">#${escapeHtml(d.rank)}</div></div>` : ''}
         </div>
         <div class="doc-photo">
           ${photoUrl ? `<img src="${escapeHtml(photoUrl)}" alt="Photo">` : '<i class="fas fa-user" style="font-size:2rem;color:#ccc"></i>'}
         </div>
       </div>
+
       <div class="result-banner ${st.cls}">
-        <div class="result-status">${st.text}</div>
-        ${d.rank ? `<div class="result-rank">Rank: #${d.rank}</div>` : ''}
+        <div class="result-status">${escapeHtml(st.text)}</div>
+        ${d.rank ? `<div class="result-rank">Rank: #${escapeHtml(d.rank)}</div>` : ''}
       </div>
+
+      ${scoresHtml}
+
       <div class="doc-note ml"><b>📌 കുറിപ്പ്:</b><br>${escapeHtml(st.note)}</div>
     </div>
   </div>
@@ -1569,17 +1597,20 @@ function buildResultHtml(d, photoUrl){
   </div>`;
 }
 
+/* ═══════════════════════════════════════════════════════════
+   UTILITIES
+   ═══════════════════════════════════════════════════════════ */
 function escapeHtml(t){
   if(t === null || t === undefined) return '';
-  return String(t).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;' })[m]);
+  return String(t).replace(/[&<>"']/g, m => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'
+  })[m]);
 }
 function formatDate(s){
   if(!s) return '—';
-  if(/^\d{4}-\d{2}-\d{2}/.test(s)){
-    const [y,m,d] = s.slice(0,10).split('-');
-    return `${d}-${m}-${y}`;
-  }
-  return s;
+  const d = parseDate(s);
+  if(!d) return String(s);
+  return `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;
 }
 function downloadPdf(elementId, filename){
   const el = document.getElementById(elementId);
@@ -1602,6 +1633,9 @@ function downloadPdf(elementId, filename){
   });
 }
 
+/* ═══════════════════════════════════════════════════════════
+   PORTAL SETTINGS + SUBJECTS LOADER
+   ═══════════════════════════════════════════════════════════ */
 async function loadPortalSettings(){
   if (!sb) return;
   try{
@@ -1609,45 +1643,74 @@ async function loadPortalSettings(){
       sb.from('portal_settings').select('key, value'),
       sb.from('subjects').select('*').eq('is_active', true).order('display_order')
     ]);
+
     portalSettings = {};
     (setRes.data || []).forEach(row => {
       portalSettings[row.key] = row.value;
       SETTINGS[row.key] = row.value;
     });
     SUBJECTS = subjRes.data || [];
+
     applySettingsToConfig();
     applyButtonToggles();
     applyAnnouncement();
     updateDynamicText();
-    console.log('✅ Settings:', Object.keys(portalSettings).length, '• Subjects:', SUBJECTS.length);
-  }catch(err){ console.warn('Config load:', err.message); }
+    updateDobBounds();
+
+    console.log('✅ Settings:', Object.keys(portalSettings).length,
+                '• Subjects:', SUBJECTS.length);
+  }catch(err){
+    console.warn('Config load failed:', err.message);
+  }
 }
 
 function applySettingsToConfig(){
-  if(SETTINGS.exam_date){ CONFIG.EXAM_DATE = SETTINGS.exam_date; CONFIG.EXAM_DATE_DISPLAY = formatDate(SETTINGS.exam_date); }
-  if(SETTINGS.exam_day_ml) CONFIG.EXAM_DAY = SETTINGS.exam_day_ml;
-  if(SETTINGS.exam_time) CONFIG.EXAM_TIME = SETTINGS.exam_time;
-  if(SETTINGS.reporting_time) CONFIG.REPORTING_TIME = SETTINGS.reporting_time;
-  if(SETTINGS.exam_center) CONFIG.EXAM_CENTER = SETTINGS.exam_center;
-  if(SETTINGS.exam_name) CONFIG.EXAM_NAME = SETTINGS.exam_name;
-  if(SETTINGS.exam_name_ml) CONFIG.EXAM_NAME_ML = SETTINGS.exam_name_ml;
-  if(SETTINGS.portal_brand) CONFIG.PORTAL_BRAND = SETTINGS.portal_brand;
-  if(SETTINGS.portal_tagline) CONFIG.PORTAL_TAGLINE = SETTINGS.portal_tagline;
-  if(SETTINGS.presented_by) CONFIG.PRESENTED_BY = SETTINGS.presented_by;
-  if(SETTINGS.min_age) CONFIG.MIN_AGE = parseInt(SETTINGS.min_age) || 4;
-  if(SETTINGS.max_age) CONFIG.MAX_AGE = parseInt(SETTINGS.max_age) || 6;
-  if(SETTINGS.contact_phone) CONFIG.PHONE = SETTINGS.contact_phone;
+  if(SETTINGS.exam_date){
+    CONFIG.EXAM_DATE = SETTINGS.exam_date;
+    CONFIG.EXAM_DATE_DISPLAY = formatDate(SETTINGS.exam_date);
+  }
+  if(SETTINGS.exam_day_ml)      CONFIG.EXAM_DAY = SETTINGS.exam_day_ml;
+  if(SETTINGS.exam_time)        CONFIG.EXAM_TIME = SETTINGS.exam_time;
+  if(SETTINGS.reporting_time)   CONFIG.REPORTING_TIME = SETTINGS.reporting_time;
+  if(SETTINGS.exam_center)      CONFIG.EXAM_CENTER = SETTINGS.exam_center;
+  if(SETTINGS.exam_name)        CONFIG.EXAM_NAME = SETTINGS.exam_name;
+  if(SETTINGS.exam_name_ml)     CONFIG.EXAM_NAME_ML = SETTINGS.exam_name_ml;
+  if(SETTINGS.portal_brand)     CONFIG.PORTAL_BRAND = SETTINGS.portal_brand;
+  if(SETTINGS.portal_tagline)   CONFIG.PORTAL_TAGLINE = SETTINGS.portal_tagline;
+  if(SETTINGS.presented_by)     CONFIG.PRESENTED_BY = SETTINGS.presented_by;
+  if(SETTINGS.min_age)          CONFIG.MIN_AGE = parseInt(SETTINGS.min_age) || 4;
+  if(SETTINGS.max_age)          CONFIG.MAX_AGE = parseInt(SETTINGS.max_age) || 6;
+  if(SETTINGS.contact_phone)    CONFIG.PHONE = SETTINGS.contact_phone;
+
   document.title = `${CONFIG.PORTAL_BRAND} ${CONFIG.PORTAL_TAGLINE} | ${CONFIG.PRESENTED_BY}`;
 }
 
 function updateDynamicText(){
-  const bt = document.getElementById('brandTitle'); if(bt) bt.textContent = CONFIG.PORTAL_BRAND;
-  const bg = document.getElementById('brandTagline'); if(bg) bg.textContent = CONFIG.PORTAL_TAGLINE;
+  // Brand
+  const bt = document.getElementById('brandTitle');
+  const bg = document.getElementById('brandTagline');
+  if(bt) bt.textContent = CONFIG.PORTAL_BRAND;
+  if(bg) bg.textContent = CONFIG.PORTAL_TAGLINE;
+
+  // Hero title
   const h1 = document.getElementById('heroTitle');
-  if(h1) h1.innerHTML = `${escapeHtml(CONFIG.PORTAL_BRAND)}<br><span class="accent">${escapeHtml(CONFIG.PORTAL_TAGLINE)}</span>`;
+  if(h1){
+    h1.innerHTML = `${escapeHtml(CONFIG.PORTAL_BRAND)}<br>
+      <span class="accent">${escapeHtml(CONFIG.PORTAL_TAGLINE)}</span>`;
+  }
+
+  // Hero sub
   const sub = document.getElementById('heroSub');
-  if(sub) sub.innerHTML = `പ്രായം ${CONFIG.MIN_AGE}–${CONFIG.MAX_AGE} വയസ്സുള്ള കുട്ടികൾക്കായുള്ള സ്കോളർഷിപ്പ് ടാലന്റ് ടെസ്റ്റ്. താഴെയുള്ള ഫോം പൂരിപ്പിച്ച് ഓൺലൈനായി അപേക്ഷ സമർപ്പിക്കുക.`;
-  const pb = document.getElementById('presentedBy'); if(pb) pb.textContent = CONFIG.PRESENTED_BY;
+  if(sub){
+    sub.innerHTML = `പ്രായം ${CONFIG.MIN_AGE}–${CONFIG.MAX_AGE} വയസ്സുള്ള കുട്ടികൾക്കായുള്ള സ്കോളർഷിപ്പ് ടാലന്റ് ടെസ്റ്റ്.
+      താഴെയുള്ള ഫോം പൂരിപ്പിച്ച് ഓൺലൈനായി അപേക്ഷ സമർപ്പിക്കുക.`;
+  }
+
+  // Presented by
+  const pb = document.getElementById('presentedBy');
+  if(pb) pb.textContent = CONFIG.PRESENTED_BY;
+
+  // Meta chips
   const chipDate = document.getElementById('chipDate');
   const chipDeadline = document.getElementById('chipDeadline');
   const chipCenter = document.getElementById('chipCenter');
@@ -1656,41 +1719,70 @@ function updateDynamicText(){
   if(chipDeadline) chipDeadline.innerHTML = `<i class="fas fa-hourglass-half"></i> Last: ${formatDate(SETTINGS.application_deadline || CONFIG.EXAM_DATE)}`;
   if(chipCenter) chipCenter.innerHTML = `<i class="fas fa-location-dot"></i> ${escapeHtml(CONFIG.EXAM_CENTER)}`;
   if(chipAge) chipAge.innerHTML = `<i class="fas fa-child-reaching"></i> Age ${CONFIG.MIN_AGE}–${CONFIG.MAX_AGE} Years`;
-  const decl = document.getElementById('examNameInDeclare'); if(decl) decl.textContent = CONFIG.EXAM_NAME;
-  const fb = document.getElementById('footerBrand'); if(fb) fb.textContent = `${CONFIG.PORTAL_BRAND} ${CONFIG.PORTAL_TAGLINE}`;
-  const fp = document.getElementById('footerPresentedBy'); if(fp) fp.textContent = CONFIG.PRESENTED_BY;
+
+  // Declaration exam name
+  const decl = document.getElementById('examNameInDeclare');
+  if(decl) decl.textContent = CONFIG.EXAM_NAME;
+
+  // Footer
+  const fb = document.getElementById('footerBrand');
+  const fp = document.getElementById('footerPresentedBy');
+  if(fb) fb.textContent = `${CONFIG.PORTAL_BRAND} ${CONFIG.PORTAL_TAGLINE}`;
+  if(fp) fp.textContent = CONFIG.PRESENTED_BY;
+
+  // Contact
   const hp = document.getElementById('headerPhone');
   const fph = document.getElementById('footerPhone');
   if(hp){ hp.href = 'tel:' + CONFIG.PHONE; hp.querySelector('span').textContent = CONFIG.PHONE; }
   if(fph){ fph.href = 'tel:' + CONFIG.PHONE; fph.textContent = CONFIG.PHONE; }
-  if (dobInput && dobInput.value) dobInput.dispatchEvent(new Event('change'));
+
+  // Age hint refresh
+  if (dobInput && dobInput.value) {
+    dobInput.dispatchEvent(new Event('change'));
+  }
 }
 
 function applyButtonToggles(){
-  const map = { applyCard:'new_application_enabled', recoverCard:'recover_id_enabled',
-    ticketCard:'hall_ticket_enabled', resultCard:'result_enabled' };
+  const map = {
+    applyCard:   'new_application_enabled',
+    recoverCard: 'recover_id_enabled',
+    ticketCard:  'hall_ticket_enabled',
+    resultCard:  'result_enabled'
+  };
   Object.entries(map).forEach(([cardId, key]) => {
     const card = document.getElementById(cardId);
     if(!card) return;
-    card.style.display = portalSettings[key] !== 'false' ? '' : 'none';
+    const val = portalSettings[key];
+    const enabled = val !== false && String(val) !== 'false';
+    card.style.display = enabled ? '' : 'none';
   });
 }
 
 function applyAnnouncement(){
-  if(portalSettings.announcement_enabled !== 'true') return;
+  const enabled = portalSettings.announcement_enabled;
+  if(enabled !== true && String(enabled) !== 'true') return;
   const text = (portalSettings.announcement_text || '').trim();
   if(!text) return;
+
   const type = portalSettings.announcement_type || 'info';
   const dismissedKey = 'ann_dismissed_' + simpleHash(text);
   if(sessionStorage.getItem(dismissedKey)) return;
+
   const banner = document.getElementById('announcementBanner');
   const textEl = document.getElementById('announcementText');
   if(!banner || !textEl) return;
+
   banner.className = 'announcement-banner ' + type;
   textEl.textContent = text;
   banner.style.display = 'block';
-  const iconMap = { info:'fa-bullhorn', warning:'fa-triangle-exclamation', success:'fa-circle-check', urgent:'fa-bell' };
-  banner.querySelector('.announcement-icon').innerHTML = `<i class="fas ${iconMap[type] || 'fa-bullhorn'}"></i>`;
+
+  const iconMap = {
+    info:'fa-bullhorn', warning:'fa-triangle-exclamation',
+    success:'fa-circle-check', urgent:'fa-bell'
+  };
+  banner.querySelector('.announcement-icon').innerHTML =
+    `<i class="fas ${iconMap[type] || 'fa-bullhorn'}"></i>`;
+
   document.getElementById('announcementClose').onclick = () => {
     banner.style.display = 'none';
     sessionStorage.setItem(dismissedKey, '1');
@@ -1699,7 +1791,10 @@ function applyAnnouncement(){
 
 function simpleHash(str){
   let h = 0;
-  for(let i = 0; i < str.length; i++){ h = ((h << 5) - h) + str.charCodeAt(i); h = h & h; }
+  for(let i = 0; i < str.length; i++){
+    h = ((h << 5) - h) + str.charCodeAt(i);
+    h = h & h;
+  }
   return Math.abs(h).toString(36);
 }
 
@@ -1707,15 +1802,22 @@ function subscribeSettingsRealtime(){
   if (!sb) return;
   try{
     sb.channel('portal_settings_changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_settings' },
+      .on('postgres_changes',
+        { event: '*', schema: 'public', table: 'portal_settings' },
         () => { loadPortalSettings(); })
       .subscribe();
   }catch(e){ console.warn('[realtime]', e); }
 }
 
+/* ═══════════════════════════════════════════════════════════
+   BOOT
+   ═══════════════════════════════════════════════════════════ */
 document.addEventListener('DOMContentLoaded', () => {
   console.log('🚀 Little Scholars booting...');
   console.log('   Supabase:', sb ? '✅' : '❌ ' + supabaseError);
+  console.log('   Config URL:', CONFIG.SUPABASE_URL);
+  console.log('   Key present:', CONFIG.SUPABASE_ANON_KEY ? '✅' : '❌');
+  updateDobBounds();
   loadPortalSettings();
   subscribeSettingsRealtime();
 });
