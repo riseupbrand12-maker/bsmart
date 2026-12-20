@@ -567,6 +567,7 @@ footer a{color:var(--accent); font-weight:700}
   body > *{display:none !important}
   body > .section:not(.hidden){display:block !important; padding:0 !important; margin:0 !important; max-width:none !important}
   .section > *:not(.doc-output){display:none !important}
+  .section > #confirmationOutput:not([style*="block"]){display:none !important}
   .doc-output{display:block !important; margin:0 !important}
   .doc-output .doc-actions{display:none !important}
   .doc-container{box-shadow:none !important; border:none !important; border-radius:0 !important; max-width:none !important}
@@ -844,6 +845,9 @@ footer a{color:var(--accent); font-weight:700}
       </div>
       <div class="info-msg ml" id="successInfo" style="display:none; text-align:left; margin-top:0"></div>
       <div style="margin-top:1.2rem; display:flex; justify-content:center; gap:.7rem; flex-wrap:wrap">
+        <button class="doc-btn doc-btn-pdf" onclick="showConfirmation()">
+          <i class="fas fa-file-arrow-down"></i> <span class="ml">കൺഫർമേഷൻ ഡൗൺലോഡ്</span>
+        </button>
         <button class="doc-btn doc-btn-cancel" onclick="resetApply()">
           <i class="fas fa-plus"></i> <span class="ml">പുതിയ അപേക്ഷ</span>
         </button>
@@ -853,8 +857,9 @@ footer a{color:var(--accent); font-weight:700}
       </div>
     </div>
   </div>
-</section>
 
+  <div class="doc-output" id="confirmationOutput"></div>
+</section>
 <!-- RECOVER -->
 <section class="section hidden" id="recoverSection">
   <div class="back-row"><button class="back-btn" onclick="showSection(null)">
@@ -1145,6 +1150,7 @@ if (dobInput) {
    ═══════════════════════════════════════════════════════════ */
 let photoDataUrl = null;
 let cropper = null;
+let lastApplicationData = null;
 
 function handleDrop(e){
   e.preventDefault();
@@ -1342,6 +1348,8 @@ if (appForm) {
       }
       const applicationId = inserted.application_id;
 
+      // Confirmation slip-നായി വിവരങ്ങൾ സൂക്ഷിക്കുക
+      lastApplicationData = { ...payload, application_id: applicationId, photo: photoDataUrl };
       // Upload photo
       try{
         const blob = await (await fetch(photoDataUrl)).blob();
@@ -1404,10 +1412,114 @@ function resetApply(){
   if (si) { si.style.display = 'none'; si.innerHTML = ''; }
   const wa = document.getElementById('waStatus');
   if (wa) { wa.className = 'wa-status'; wa.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> WhatsApp അയയ്ക്കുന്നു...'; }
+  const co = document.getElementById('confirmationOutput');
+  if (co) { co.style.display = 'none'; co.innerHTML = ''; }
+  lastApplicationData = null;
   removePhoto();
   toggleSubmit(false);
   if (ageHint) { ageHint.className = 'age-hint'; ageHint.textContent = ''; }
   window.scrollTo({ top: 0, behavior:'smooth' });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CONFIRMATION SLIP
+   ═══════════════════════════════════════════════════════════ */
+function showConfirmation(){
+  if(!lastApplicationData){
+    alert('അപേക്ഷ വിവരങ്ങൾ ലഭ്യമല്ല. ദയവായി വീണ്ടും അപേക്ഷ സമർപ്പിക്കുക.');
+    return;
+  }
+  const out = document.getElementById('confirmationOutput');
+  out.innerHTML = buildConfirmationHtml(lastApplicationData);
+  out.style.display = 'block';
+  setTimeout(() => out.scrollIntoView({ behavior:'smooth', block:'start' }), 100);
+}
+
+function buildConfirmationHtml(d){
+  const age = calcAge(d.date_of_birth);
+  const ageStr = age ? `${age.years}y ${age.months}m` : '—';
+  const genderStr = d.gender === 'male' ? 'ആൺ' : (d.gender === 'female' ? 'പെൺ' : '—');
+  const photoUrl = d.photo || '';
+  const qrPayload = [
+    d.application_id, d.child_name, d.date_of_birth, d.mobile, CONFIG.EXAM_DATE
+  ].join('|');
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&margin=2&data=${encodeURIComponent(qrPayload)}`;
+
+  return `
+  <div class="doc-container" id="confirmDoc">
+    <div class="doc-header">
+      <div class="doc-header-logo"><img src="bsmart-logo.png" alt="b.smart" onerror="this.style.display='none'"></div>
+      <div class="doc-header-text">
+        <div class="doc-header-title">${escapeHtml(CONFIG.EXAM_NAME)}</div>
+        <div class="doc-header-sub">Application Confirmation • Presented by ${escapeHtml(CONFIG.PRESENTED_BY)}</div>
+      </div>
+    </div>
+    <div class="doc-body">
+
+      <div style="text-align:center; margin-bottom:1rem">
+        <span style="display:inline-flex; align-items:center; gap:.5rem;
+          background:linear-gradient(135deg,#E6FBF3,#F0FFF9); color:#007A5E;
+          border:2px solid #B8F0DC; border-radius:999px; padding:.45rem 1.1rem;
+          font-weight:800; font-size:.85rem">
+          <i class="fas fa-circle-check"></i> അപേക്ഷ വിജയകരമായി ലഭിച്ചു
+        </span>
+      </div>
+
+      <div class="app-id-box" style="text-align:center">
+        <div class="app-id-label">APPLICATION ID</div>
+        <div class="app-id-value">${escapeHtml(d.application_id)}</div>
+      </div>
+
+      <div class="doc-photo-row">
+        <div class="doc-info-grid">
+          <div class="doc-info-item"><div class="doc-info-label">Student Name</div><div class="doc-info-value">${escapeHtml(d.child_name)}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Date of Birth</div><div class="doc-info-value">${formatDate(d.date_of_birth)}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Age</div><div class="doc-info-value">${ageStr}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Gender</div><div class="doc-info-value">${genderStr}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Mobile</div><div class="doc-info-value">${escapeHtml(d.mobile)}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">WhatsApp</div><div class="doc-info-value">${escapeHtml(d.whatsapp || d.mobile)}</div></div>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:.5rem; flex-shrink:0">
+          <div class="doc-photo">
+            ${photoUrl ? `<img src="${escapeHtml(photoUrl)}" alt="Photo">` : '<i class="fas fa-user" style="font-size:2rem;color:#ccc"></i>'}
+          </div>
+          <div style="border:2px solid var(--border); border-radius:10px; padding:4px; background:#fff">
+            <img src="${qrUrl}" alt="QR" width="100" height="100" crossorigin="anonymous" style="display:block; border-radius:6px">
+          </div>
+          <div style="font-size:.6rem; color:var(--muted); font-weight:700; text-align:center; letter-spacing:.3px">SCAN TO VERIFY</div>
+        </div>
+      </div>
+
+      <div class="doc-section-title">Parent / Guardian Details</div>
+      <div class="doc-info-grid">
+        <div class="doc-info-item"><div class="doc-info-label">Father's Name</div><div class="doc-info-value">${escapeHtml(d.father_name || '—')}</div></div>
+        <div class="doc-info-item"><div class="doc-info-label">Mother's Name</div><div class="doc-info-value">${escapeHtml(d.mother_name || '—')}</div></div>
+        <div class="doc-info-item"><div class="doc-info-label">Institution</div><div class="doc-info-value">${escapeHtml(d.institution || '—')}</div></div>
+        <div class="doc-info-item"><div class="doc-info-label">Panchayat / Place</div><div class="doc-info-value">${escapeHtml(d.panchayat || '—')}</div></div>
+      </div>
+      ${d.address ? `<div class="doc-info-item" style="border-bottom:none"><div class="doc-info-label">Address</div><div class="doc-info-value" style="font-weight:600; font-size:.85rem">${escapeHtml(d.address)}</div></div>` : ''}
+
+      <div class="doc-section-title">Examination Details</div>
+      <div class="exam-box">
+        <div class="exam-item"><div class="exam-label">Date</div><div class="exam-value">${formatDate(CONFIG.EXAM_DATE)}</div></div>
+        <div class="exam-item"><div class="exam-label">Reporting Time</div><div class="exam-value">${escapeHtml(CONFIG.REPORTING_TIME)}</div></div>
+        <div class="exam-item"><div class="exam-label">Exam Time</div><div class="exam-value">${escapeHtml(CONFIG.EXAM_TIME)}</div></div>
+        <div class="exam-item"><div class="exam-label">Center</div><div class="exam-value" style="font-size:.85rem">${escapeHtml(CONFIG.EXAM_CENTER)}</div></div>
+      </div>
+
+      <div class="doc-note ml">
+        <b>📌 പ്രധാന കുറിപ്പുകൾ:</b><br>
+        • ഈ കൺഫർമേഷൻ സ്ലിപ്പ് സൂക്ഷിച്ച് വയ്ക്കുക<br>
+        • പരീക്ഷാ ദിവസം ഹാൾ ടിക്കറ്റ കൊണ്ടുവരിക<br>
+        • സംശയങ്ങൾക്ക്: <b>${escapeHtml(CONFIG.PHONE)}</b>
+      </div>
+    </div>
+  </div>
+  <div class="doc-actions no-print">
+    <button class="doc-btn doc-btn-pdf" onclick="downloadPdf('confirmDoc', 'Confirmation-${escapeHtml(d.application_id)}.pdf')"><i class="fas fa-file-pdf"></i> PDF</button>
+    <button class="doc-btn doc-btn-print" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
+    <button class="doc-btn doc-btn-cancel" onclick="document.getElementById('confirmationOutput').style.display='none'"><i class="fas fa-times"></i> Close</button>
+  </div>`;
 }
 
 /* ═══════════════════════════════════════════════════════════
