@@ -1561,7 +1561,7 @@ async function handleRecover(e){
       '<b>ജനന തീയ്യതി:</b> ' + formatDate(d.date_of_birth) + '<br>' +
       '<b>മൊബൈൽ:</b> ' + escapeHtml(d.mobile) + '<br>' +
       '<b>Status:</b> ' + escapeHtml(d.status || 'pending') + '<br>' +
-      '<b>റിസൾട്ട്:</b> ' + (d.result_published ? (d.result || '—') : 'ഇനി പ്രഖ്യാപിച്ചിട്ടില്ല');
+      '<b>റിസൾട്ട്:</b> ' + (isResultPublished(d) ? (d.result || '—') : 'ഇനി പ്രഖ്യാപിച്ചിട്ടില്ല');
     document.getElementById('recResult').style.display = 'block';
   }catch(err){
     hideLoading();
@@ -1730,7 +1730,7 @@ async function handleResult(e){
       return false;
     }
     const d = res.data;
-    if(!d.result_published){
+    if(!isResultPublished(d)){
       msgEl.className = 'info-msg warn show';
       msgEl.innerHTML = '<b>⏰ റിസൾട്ട് ഇനി പ്രഖ്യാപിച്ചിട്ടില്ല.</b><br>റിസൾട്ട് പ്രഖ്യാപിച്ച ശേഷം വീണ്ടും പരിശോധിക്കുക.';
       return false;
@@ -1819,7 +1819,15 @@ function buildResultHtml(d, photoUrl){
     <button class="doc-btn doc-btn-cancel" onclick="document.getElementById('resultOutput').style.display='none'"><i class="fas fa-times"></i> Close</button>
   </div>`;
 }
-
+function isResultPublished(d){
+  if(!d) return false;
+  if(d.result_published) return true;
+  if(d.result_publish_at){
+    const t = new Date(d.result_publish_at);
+    if(!isNaN(t) && t <= new Date()) return true;
+  }
+  return false;
+}
 /* ═══════════════════════════════════════════════════════════
    UTILITIES
    ═══════════════════════════════════════════════════════════ */
