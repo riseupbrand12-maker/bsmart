@@ -440,6 +440,22 @@ textarea{resize:vertical; min-height:65px}
 .doc-btn-cancel{background:#F0F4F6; color:var(--primary-dark)}
 .doc-btn-cancel:hover{background:#E0E8EB; transform:translateY(-3px)}
 
+.or-divider{
+  display:flex; align-items:center; gap:.7rem; margin:.9rem 0 .7rem;
+  color:var(--muted); font-size:.78rem; font-weight:700;
+  font-family:'Anek Malayalam','Poppins',sans-serif;
+  text-transform:none; letter-spacing:.2px;
+}
+.or-divider::before, .or-divider::after{
+  content:''; flex:1; height:2px; border-radius:2px;
+  background:linear-gradient(90deg, transparent, var(--border), transparent);
+}
+.or-divider span{
+  background:#fff; padding:.25rem .7rem; border-radius:999px;
+  border:1.5px solid var(--border); color:var(--primary-dark);
+  font-size:.72rem; box-shadow:0 2px 6px rgba(0,122,142,.06);
+}
+  
 .info-msg{border-radius:14px; padding:1rem 1.1rem; font-size:.88rem; line-height:1.7;
   margin-top:1rem; display:none}
 .info-msg.show{display:block; animation:fadeSlide .4s ease}
@@ -910,15 +926,22 @@ footer a{color:var(--accent); font-weight:700}
     <form id="ticketForm" onsubmit="return handleTicket(event)">
       <div class="row">
         <div class="field">
-          <label class="ml">മൊബൈൽ നമ്പർ <span class="req">*</span></label>
+          <label class="ml">മൊബൈൽ നമ്പർ</label>
           <input class="input" type="tel" id="tktMobile" pattern="\d{10}" maxlength="10"
-                 inputmode="numeric" placeholder="10 അക്ക നമ്പർ" required
+                 inputmode="numeric" placeholder="10 അക്ക നമ്പർ"
                  oninput="this.value=this.value.replace(/[^0-9]/g,'')">
         </div>
         <div class="field">
-          <label class="ml">ജനന തീയ്യതി <span class="req">*</span></label>
-          <input class="input" type="date" id="tktDob" required>
+          <label class="ml">ജനന തീയ്യതി</label>
+          <input class="input" type="date" id="tktDob">
         </div>
+      </div>
+      <div class="or-divider"><span class="ml">അല്ലെങ്കിൽ (OR)</span></div>
+      <div class="field">
+        <label class="ml">Application ID</label>
+        <input class="input" type="text" id="tktAppId"
+               placeholder="ഉദാ: LSS-2027-0001" autocomplete="off"
+               style="text-transform:uppercase; letter-spacing:.5px">
       </div>
       <button type="submit" class="submit-btn"><i class="fas fa-download"></i>
         <span class="ml">ഹാൾ ടിക്കറ്റ് കാണുക</span></button>
@@ -938,15 +961,22 @@ footer a{color:var(--accent); font-weight:700}
     <form id="resultForm" onsubmit="return handleResult(event)">
       <div class="row">
         <div class="field">
-          <label class="ml">മൊബൈൽ നമ്പർ <span class="req">*</span></label>
+          <label class="ml">മൊബൈൽ നമ്പർ</label>
           <input class="input" type="tel" id="resMobile" pattern="\d{10}" maxlength="10"
-                 inputmode="numeric" placeholder="10 അക്ക നമ്പർ" required
+                 inputmode="numeric" placeholder="10 അക്ക നമ്പർ"
                  oninput="this.value=this.value.replace(/[^0-9]/g,'')">
         </div>
         <div class="field">
-          <label class="ml">ജനന തീയ്യതി <span class="req">*</span></label>
-          <input class="input" type="date" id="resDob" required>
+          <label class="ml">ജനന തീയ്യതി</label>
+          <input class="input" type="date" id="resDob">
         </div>
+      </div>
+      <div class="or-divider"><span class="ml">അല്ലെങ്കിൽ (OR)</span></div>
+      <div class="field">
+        <label class="ml">Application ID</label>
+        <input class="input" type="text" id="resAppId"
+               placeholder="ഉദാ: LSS-2027-0001" autocomplete="off"
+               style="text-transform:uppercase; letter-spacing:.5px">
       </div>
       <button type="submit" class="submit-btn"><i class="fas fa-search"></i>
         <span class="ml">റിസൾട്ട് കാണുക</span></button>
@@ -1524,9 +1554,12 @@ function buildConfirmationHtml(d){
 /* ═══════════════════════════════════════════════════════════
    LOOKUP (shared)
    ═══════════════════════════════════════════════════════════ */
-async function lookupApplication(mobile, dob){
+async function lookupApplication(a, b){
   if (!sb) throw new Error('Supabase not configured');
-  const { data, error } = await sb.functions.invoke('lookup', { body:{ mobile, dob } });
+  const body = (a && typeof a === 'object' && !Array.isArray(a))
+    ? a
+    : { mobile: a, dob: b };
+  const { data, error } = await sb.functions.invoke('lookup', { body });
   if(error) throw error;
   return data;
 }
@@ -1580,19 +1613,37 @@ async function handleTicket(e){
   if(!sb){ alert('Supabase connection ഇല്ല'); return false; }
   const mobile = document.getElementById('tktMobile').value.trim();
   const dob = document.getElementById('tktDob').value;
+  const appId = document.getElementById('tktAppId').value.trim().toUpperCase();
   const msgEl = document.getElementById('tktMsg');
   msgEl.className = 'info-msg'; msgEl.textContent = '';
   const out = document.getElementById('ticketOutput');
   out.style.display = 'none'; out.innerHTML = '';
 
+  if(!appId && (!mobile || !dob)){
+    msgEl.className = 'info-msg warn show';
+    msgEl.innerHTML = '<b>⚠ വിവരങ്ങൾ അപൂർണ്ണം.</b><br>Application ID അല്ലെങ്കിൽ Mobile + DOB നൽകുക.';
+    return false;
+  }
+  if(!appId && mobile && dob && (mobile.length !== 10 || dob.length !== 10)){
+    msgEl.className = 'info-msg warn show';
+    msgEl.innerHTML = '<b>⚠ മൊബൈൽ നമ്പർ 10 അക്കവും ജനന തീയ്യതിയും ശരിയാണെന്ന് ഉറപ്പാക്കുക.</b>';
+    return false;
+  }
+
+  const query = appId
+    ? { applicationId: appId }
+    : { mobile, dob };
+
   showLoading('Generating...', 'ഹാൾ ടിക്കറ്റ് തയ്യാറാക്കുന്നു');
   try{
-    const res = await lookupApplication(mobile, dob);
+    const res = await lookupApplication(query);
     hideLoading();
 
     if(!res || !res.found){
       msgEl.className = 'info-msg error show';
-      msgEl.innerHTML = '<b>❌ അപേക്ഷ കണ്ടെത്തിയില്ല.</b> മൊബൈൽ നമ്പർ / ജനന തീയ്യതി പരിശോധിക്കുക.';
+      msgEl.innerHTML = appId
+        ? `<b>❌ Application ID "${escapeHtml(appId)}" കണ്ടെത്തിയില്ല.</b> ID ശരിയാണെന്ന് ഉറപ്പാക്കുക.`
+        : '<b>❌ അപേക്ഷ കണ്ടെത്തിയില്ല.</b> മൊബൈൽ നമ്പർ / ജനന തീയ്യതി പരിശോധിക്കുക.';
       return false;
     }
     const d = res.data;
@@ -1714,19 +1765,37 @@ async function handleResult(e){
   if(!sb){ alert('Supabase connection ഇല്ല'); return false; }
   const mobile = document.getElementById('resMobile').value.trim();
   const dob = document.getElementById('resDob').value;
+  const appId = document.getElementById('resAppId').value.trim().toUpperCase();
   const msgEl = document.getElementById('resMsg');
   msgEl.className = 'info-msg'; msgEl.textContent = '';
   const out = document.getElementById('resultOutput');
   out.style.display = 'none'; out.innerHTML = '';
 
+  if(!appId && (!mobile || !dob)){
+    msgEl.className = 'info-msg warn show';
+    msgEl.innerHTML = '<b>⚠ വിവരങ്ങൾ അപൂർണ്ണം.</b><br>Application ID അല്ലെങ്കിൽ Mobile + DOB നൽകുക.';
+    return false;
+  }
+  if(!appId && mobile && dob && (mobile.length !== 10 || dob.length !== 10)){
+    msgEl.className = 'info-msg warn show';
+    msgEl.innerHTML = '<b>⚠ മൊബൈൽ നമ്പർ 10 അക്കവും ജനന തീയ്യതിയും ശരിയാണെന്ന് ഉറപ്പാക്കുക.</b>';
+    return false;
+  }
+
+  const query = appId
+    ? { applicationId: appId }
+    : { mobile, dob };
+
   showLoading('Checking...', 'റിസൾട്ട് പരിശോധിക്കുന്നു');
   try{
-    const res = await lookupApplication(mobile, dob);
+    const res = await lookupApplication(query);
     hideLoading();
 
     if(!res || !res.found){
       msgEl.className = 'info-msg error show';
-      msgEl.innerHTML = '<b>❌ അപേക്ഷ കണ്ടെത്തിയില്ല.</b>';
+      msgEl.innerHTML = appId
+        ? `<b>❌ Application ID "${escapeHtml(appId)}" കണ്ടെത്തിയില്ല.</b> ID ശരിയാണെന്ന് ഉറപ്പാക്കുക.`
+        : '<b>❌ അപേക്ഷ കണ്ടെത്തിയില്ല.</b>';
       return false;
     }
     const d = res.data;
