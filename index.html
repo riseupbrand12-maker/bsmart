@@ -1749,9 +1749,9 @@ async function handleResult(e){
 
 function buildResultHtml(d, photoUrl){
   const statusMap = {
-    'QUALIFIED':     { cls:'qualified',     text:'QUALIFIED 🎉',  note:'അഭിനന്ദനങ്ങൾ! താങ്കൾ പ്രവേശന പരീക്ഷയിൽ വിജയിച്ചു. അടുത്ത ഘട്ട നടപടികൾക്ക് ഓഫീസുമായി ബന്ധപ്പെടുക.' },
-    'WAITING LIST':  { cls:'waiting',       text:'WAITING LIST',  note:'നിങ്ങൾ വെയിറ്റിംഗ് ലിസ്റ്റിൽ ആണ്. ഒഴിവ് വരുന്ന മുറയ്ക്ക് അറിയിക്കും.' },
-    'NOT QUALIFIED': { cls:'not-qualified', text:'NOT QUALIFIED', note:'ക്ഷമിക്കണം, ഈ വർഷം യോഗ്യത ലഭിച്ചിട്ടില്ല. അടുത്ത വർഷം വീണ്ടും ശ്രമിക്കാം.' }
+    'QUALIFIED':     { cls:'qualified',     text:'QUALIFIED 🎉',  note:'അഭിനന്ദനങ്ങൾ! സ്കോളർഷിപ്പിന് അർഹത നേടിയിരിക്കുന്നു.' },
+    'WAITING LIST':  { cls:'waiting',       text:'WAITING LIST',  note:'വെയിറ്റിംഗ് ലിസ്റ്റിൽ ആണ്.' },
+    'NOT QUALIFIED': { cls:'not-qualified', text:'NOT QUALIFIED', note:'ക്ഷമിക്കണം, സ്കോളർഷിപ്പിന് അർഹത നേടിയില്ല. പിന്നീട് ശ്രമിക്കാം.' }
   };
   const st = statusMap[d.result] || { cls:'waiting', text:d.result || '—', note:'' };
 
