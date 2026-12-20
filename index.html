@@ -601,6 +601,59 @@ footer a{color:var(--accent); font-weight:700}
   .no-print{display:none !important}
   @page{margin:10mm}
 }
+/* ═══ PDF MODE — off-screen clone-ൽ മാത്രം പ്രവർത്തിക്കും ═══ */
+.pdf-mode *{
+  animation: none !important;
+  transition: none !important;
+  text-shadow: none !important;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+.pdf-mode .doc-container{
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  border: none !important;
+  max-width: none !important;
+  width: 100% !important;
+  overflow: visible !important;
+}
+.pdf-mode .doc-header{
+  background: #007A8E !important;
+  color: #ffffff !important;
+  border-bottom: 4px solid #FF6600 !important;
+}
+.pdf-mode .doc-header-logo{ background:#ffffff !important; }
+.pdf-mode .doc-body{ padding: 14px 12px !important; }
+.pdf-mode .doc-photo-row{ display: flex !important; }
+.pdf-mode .doc-photo{ border: 2px solid #DCEEF2 !important; }
+.pdf-mode .exam-box{
+  background: #F0FFF9 !important;
+  border: 2px solid #B8F0DC !important;
+}
+.pdf-mode .doc-note{
+  background: #FFF9EE !important;
+  border-left: 4px solid #FF6600 !important;
+}
+.pdf-mode .app-id-box{
+  background: #E6F6F9 !important;
+  border: 2px dashed #007A8E !important;
+}
+.pdf-mode .result-banner.qualified{
+  background: #E6FBF3 !important;
+  border-color: #00B894 !important;
+}
+.pdf-mode .result-banner.waiting{
+  background: #FFF4E0 !important;
+  border-color: #FFB347 !important;
+}
+.pdf-mode .result-banner.not-qualified{
+  background: #FFEAEA !important;
+  border-color: #FF6B6B !important;
+}
+.pdf-mode table{ page-break-inside: avoid; }
+.pdf-mode tr{ page-break-inside: avoid; }
+.pdf-mode .doc-actions{ display: none !important; }
+.pdf-mode .no-print{ display: none !important; }
 </style>
 </head>
 <body>
@@ -1552,6 +1605,24 @@ function buildConfirmationHtml(d){
         • പരീക്ഷാ ദിവസം ഹാൾ ടിക്കറ്റ കൊണ്ടുവരിക<br>
         • സംശയങ്ങൾക്ക്: <b>${escapeHtml(CONFIG.PHONE)}</b>
       </div>
+
+      <div style="display:grid; grid-template-columns:1fr auto; gap:16px; margin-top:14px; align-items:end">
+        <div style="text-align:left">
+          <b style="font-size:.78rem; color:var(--primary-dark)">Parent / Guardian Signature</b>
+          <div style="height:36px; border-bottom:1.5px solid var(--border); margin-top:4px"></div>
+          <p style="font-size:.72rem; color:var(--muted); margin:6px 0 0">
+            Date: ${formatDate(todayISO())}
+          </p>
+        </div>
+        <div style="text-align:center">
+          <div style="display:inline-block; padding:4px; background:#fff; border:1px solid var(--border); border-radius:8px">
+            <img src="${qrUrl}" alt="QR" width="90" height="90" style="display:block; border-radius:4px">
+          </div>
+          <p style="font-size:.6rem; color:var(--muted); margin:4px 0 0; font-weight:700; letter-spacing:.3px">
+            SCAN TO VERIFY
+          </p>
+        </div>
+      </div>
     </div>
   </div>
   <div class="doc-actions no-print">
@@ -1716,7 +1787,7 @@ function buildHallTicketHtml(d, photoUrl){
         </div>
         <div style="display:flex; flex-direction:column; align-items:center; gap:.5rem; flex-shrink:0">
           <div class="doc-photo">
-            ${photoUrl ? `<img src="${escapeHtml(photoUrl)}" alt="Photo" crossorigin="anonymous">` : '<i class="fas fa-user" style="font-size:2rem;color:#ccc"></i>'}
+            ${photoUrl ? `<img src="${escapeHtml(photoUrl)}" alt="Photo">` : '<i class="fas fa-user" style="font-size:2rem;color:#ccc"></i>'}
           </div>
           <div style="border:2px solid var(--border); border-radius:10px; padding:4px; background:#fff">
             <img src="${qrUrl}" alt="QR" width="100" height="100" crossorigin="anonymous" style="display:block; border-radius:6px">
@@ -1878,7 +1949,7 @@ function buildResultHtml(d, photoUrl){
           ${d.rank ? `<div class="doc-info-item"><div class="doc-info-label">Rank</div><div class="doc-info-value" style="color:var(--primary);font-size:1rem">#${escapeHtml(d.rank)}</div></div>` : ''}
         </div>
         <div class="doc-photo">
-          ${photoUrl ? `<img src="${escapeHtml(photoUrl)}" alt="Photo" crossorigin="anonymous">` : '<i class="fas fa-user" style="font-size:2rem;color:#ccc"></i>'}
+          ${photoUrl ? `<img src="${escapeHtml(photoUrl)}" alt="Photo">` : '<i class="fas fa-user" style="font-size:2rem;color:#ccc"></i>'}
         </div>
       </div>
 
@@ -1923,7 +1994,12 @@ function formatDate(s){
   return `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;
 }
 
-/* Cross-origin (Supabase signed URL) ഇമേജുകളെ base64 ആക്കി CORS പ്രശ്നം ഒഴിവാക്കും */
+/* ═══════════════════════════════════════════════════════════
+   PDF EXPORT — Noorussalam-style
+   • Off-screen clone @ 794px (A4 @ 96dpi) — no visible flicker
+   • All images → base64 (CORS-safe)
+   • html2pdf → blob → Web Share (mobile) → fallback download
+   ═══════════════════════════════════════════════════════════ */
 async function urlToDataUrl(url){
   if(!url) return null;
   if(url.startsWith('data:')) return url;
@@ -1938,20 +2014,16 @@ async function urlToDataUrl(url){
   });
 }
 
-/* target element-ലെ എല്ലാ <img>-കളും base64 ആക്കി മാറ്റും; പഴയ src തിരികെ വെക്കാൻ restore list നൽകും */
-async function prepareImagesForPdf(root){
+async function prepareImagesInRoot(root){
   const imgs = Array.from(root.querySelectorAll('img'));
-  const originals = [];
   for(const img of imgs){
     const orig = img.getAttribute('src') || '';
-    originals.push({ img, orig });
+    if(!orig || orig.startsWith('data:')) continue;
     try{
-      if(orig && !orig.startsWith('data:')){
-        const dataUrl = await urlToDataUrl(orig);
-        if(dataUrl){
-          img.removeAttribute('crossorigin');
-          img.src = dataUrl;
-        }
+      const dataUrl = await urlToDataUrl(orig);
+      if(dataUrl){
+        img.removeAttribute('crossorigin');
+        img.src = dataUrl;
       }
       await new Promise(res => {
         if(img.complete && img.naturalWidth > 0) return res();
@@ -1961,55 +2033,108 @@ async function prepareImagesForPdf(root){
       console.warn('[PDF image]', e.message, orig);
     }
   }
-  return () => originals.forEach(o => { o.img.src = o.orig; });
 }
 
-function downloadPdf(elementId, filename){
-  const el = document.getElementById(elementId);
-  if(!el){ alert('Document not found'); return; }
+function downloadBlob(blob, fileName){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+async function downloadPdf(elementId, filename){
+  const src = document.getElementById(elementId);
+  if(!src){ alert('Document not found'); return; }
   if(typeof html2pdf === 'undefined'){ alert('PDF library not loaded'); return; }
 
-  (async () => {
-    const prev = { width: el.style.width, maxWidth: el.style.maxWidth };
-    el.classList.add('pdf-mode');
-    el.style.width = Math.min(el.offsetWidth || 800, 800) + 'px';
-    el.style.maxWidth = 'none';
+  showLoading('PDF തയ്യാറാക്കുന്നു...', 'ദയവായി കാത്തിരിക്കുക');
 
-    let restoreImages = null;
-    try{
-      /* 1) ഫോണ്ടുകൾ + ഇമേജുകൾ തയ്യാറാക്കുക */
-      if(document.fonts && document.fonts.ready) await document.fonts.ready;
-      restoreImages = await prepareImagesForPdf(el);
+  let tempContainer = null;
+  try{
+    /* 1) ഫോണ്ടുകൾ തയ്യാറാകുന്നതുവരെ കാത്തിരിക്കുക */
+    if(document.fonts && document.fonts.ready) await document.fonts.ready;
 
-      /* 2) html2pdf — avoid-all ഒഴിവാക്കി, imageTimeout കൂട്ടി */
-      await html2pdf().set({
-        margin: [8,8,8,8],
-        filename: filename || 'document.pdf',
-        image: { type:'jpeg', quality:0.95 },
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
-          allowTaint: false,
-          backgroundColor: '#ffffff',
-          logging: false,
-          imageTimeout: 20000,
-          scrollX: 0,
-          scrollY: 0,
-          windowWidth: el.scrollWidth
-        },
-        jsPDF: { unit:'mm', format:'a4', orientation:'portrait' },
-        pagebreak: { mode:['css','legacy'], avoid:['tr','img','.exam-box'] }
-      }).from(el).save();
-    }catch(err){
-      console.error(err);
-      alert('PDF ഉണ്ടാക്കാൻ കഴിഞ്ഞില്ല: ' + (err.message || '') + '\nPrint ബട്ടൺ ഉപയോഗിക്കുക.');
-    }finally{
-      if(restoreImages) restoreImages();
-      el.classList.remove('pdf-mode');
-      el.style.width = prev.width;
-      el.style.maxWidth = prev.maxWidth;
+    /* 2) Off-screen A4-width clone */
+    const clone = src.cloneNode(true);
+    clone.removeAttribute('id');   // duplicate ID ഒഴിവാക്കുക
+
+    tempContainer = document.createElement('div');
+    tempContainer.className = 'pdf-mode';
+    tempContainer.style.cssText =
+      'position:fixed; left:-9999px; top:0; width:794px; ' +
+      'background:#ffffff; color:#000000; padding:0; ' +
+      'font-family:"Anek Malayalam","Poppins",Arial,sans-serif; ' +
+      'box-sizing:border-box; z-index:-1;';
+    tempContainer.appendChild(clone);
+    document.body.appendChild(tempContainer);
+
+    /* 3) ഇമേജുകൾ (photo, QR) → base64 */
+    await prepareImagesInRoot(tempContainer);
+
+    /* 4) ലേഔട്ട് settle ആകാൻ ഒരു frame */
+    await new Promise(r => requestAnimationFrame(r));
+
+    /* 5) html2pdf options — avoid-all ഇല്ല (ബ്ലാങ്ക് പേജ് ഒഴിവാക്കാൻ) */
+    const fileName = filename || 'Document.pdf';
+    const opt = {
+      margin: [6, 7, 6, 7],
+      filename: fileName,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: {
+        scale: 2,
+        useCORS: true,
+        allowTaint: false,
+        backgroundColor: '#ffffff',
+        logging: false,
+        imageTimeout: 20000,
+        scrollX: 0,
+        scrollY: 0,
+        windowWidth: 794
+      },
+      jsPDF: { unit:'mm', format:'a4', orientation:'portrait' },
+      pagebreak: {
+        mode: ['css', 'legacy'],
+        avoid: ['tr', 'img', '.exam-box', '.doc-note', '.doc-photo-row']
+      }
+    };
+
+    /* 6) PDF blob */
+    const worker = html2pdf().set(opt).from(tempContainer).toPdf();
+    const pdf = await worker.get('pdf');
+    const pdfBlob = pdf.output('blob');
+
+    /* 7) cleanup */
+    document.body.removeChild(tempContainer);
+    tempContainer = null;
+    hideLoading();
+
+    /* 8) Web Share → fallback download */
+    const file = new File([pdfBlob], fileName, { type: 'application/pdf' });
+    if(navigator.canShare && navigator.canShare({ files: [file] })){
+      try{
+        await navigator.share({
+          files: [file],
+          title: fileName.replace(/\.pdf$/i, ''),
+          text: 'Little Scholars Scholarship Test 2027'
+        });
+        return;
+      }catch(shareErr){
+        if(shareErr.name === 'AbortError') return;
+        /* മറ്റ് error → download-ലേക്ക് fall through */
+      }
     }
-  })();
+    downloadBlob(pdfBlob, fileName);
+
+  }catch(err){
+    console.error('[PDF]', err);
+    if(tempContainer && tempContainer.parentNode) tempContainer.remove();
+    hideLoading();
+    alert('PDF ഉണ്ടാക്കാൻ കഴിഞ്ഞില്ല: ' + (err.message || '') + '\nPrint ബട്ടൺ ഉപയോഗിക്കുക.');
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════
