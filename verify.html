@@ -1,0 +1,76 @@
+/* ============================================================
+   WHATSAPP RESULT NOTIFICATION
+   ============================================================ */
+async function sendResult(appId){
+  const app = allApplications.find(a => a.application_id === appId);
+  if(!app) { toast('Not found', 'error'); return; }
+  if(!app.result_published || !app.result){
+    toast('ആദ്യം റിസൾട്ട് publish ചെയ്യുക', 'error'); return;
+  }
+  if(app.result_notified_at){
+    toast('ഇതിനകം അയച്ചിട്ടുണ്ട്', 'error'); return;
+  }
+
+  const resultText = app.result + (app.rank ? ` — Rank ${app.rank}` : '');
+  if(!confirm(`WhatsApp അയക്കുക?\n\n${app.child_name}\n${resultText}\n\n→ ${app.whatsapp || app.mobile}`)) return;
+
+  toast('📤 അയക്കുന്നു...');
+  try {
+    const { data, error } = await sb.functions.invoke('send-result', {
+      body: { applicationId: appId }
+    });
+    if(error) throw error;
+    if(data.ok){
+      toast('✅ WhatsApp അയച്ചു', 'success');
+      loadApplications();
+    } else {
+      toast('Error: ' + (data.reason || 'Unknown'), 'error');
+    }
+  } catch(err){
+    console.error(err);
+    toast('Error: ' + (err.message || 'Failed'), 'error');
+  }
+}
+
+async function sendAllResults(){
+  const pending = allApplications.filter(a =>
+    a.result_published && a.result && !a.result_notified_at
+  );
+  if(!pending.length){
+    toast('അയക്കാൻ pending results ഇല്ല', 'error'); return;
+  }
+  if(!confirm(
+    `📢 ${pending.length} വിദ്യാർത്ഥികൾക്ക് WhatsApp അയക്കുക?\n\n` +
+    `ഇത് ഒരിക്കൽ മാത്രം — duplicate അയക്കില്ല.`
+  )) return;
+
+  let success = 0, failed = 0;
+  toast(`📤 അയക്കുന്നു... 0/${pending.length}`);
+
+  for(let i = 0; i < pending.length; i++){
+    const app = pending[i];
+    try {
+      const { data, error } = await sb.functions.invoke('send-result', {
+        body: { applicationId: app.application_id }
+      });
+      if(!error && data?.ok) success++;
+      else failed++;
+    } catch(e){
+      console.error('send:', app.application_id, e);
+      failed++;
+    }
+    toast(`📤 ${i+1}/${pending.length} (✅${success} ❌${failed})`);
+    await new Promise(r => setTimeout(r, 300));  // Rate limit
+  }
+
+  toast(`✅ Done: ${success} sent, ${failed} failed`, success ? 'success' : 'error');
+  loadApplications();
+}
+
+function formatDateTime(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleString('en-IN', {
+    day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'
+  });
+}
