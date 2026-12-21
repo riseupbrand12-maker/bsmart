@@ -580,26 +580,125 @@ footer a{color:var(--accent); font-weight:700}
 
 /* PRINT — clean, no blank pages */
 @media print{
-  /* Only body direct children except visible section are hidden */
-  body > *:not(.section){display:none !important}
-  body > .section.hidden{display:none !important}
+  @page{
+    size: A4 portrait;
+    margin: 8mm 6mm;
+  }
+
+  html, body{
+    background:#ffffff !important;
+    background-color:#ffffff !important;
+    background-image:none !important;
+    background-attachment:scroll !important;
+    margin:0 !important;
+    padding:0 !important;
+    width:100% !important;
+    height:auto !important;
+    min-height:0 !important;
+    overflow:visible !important;
+    -webkit-print-color-adjust:exact !important;
+    print-color-adjust:exact !important;
+  }
+  *{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+
+  /* Hide everything except the visible section */
+  body > *{ display:none !important }
   body > .section:not(.hidden){
     display:block !important;
     padding:0 !important; margin:0 !important;
     max-width:none !important; width:100% !important;
   }
-  /* Inside the section, show only the active doc-output */
-  .section > *:not(.doc-output){display:none !important}
-  .doc-output{display:none !important}
-  .doc-output[style*="block"]{display:block !important; margin:0 !important}
-  .doc-output .doc-actions{display:none !important}
-  .doc-container{box-shadow:none !important; border:none !important; border-radius:0 !important;
-    max-width:none !important; width:100% !important}
-  .doc-header{-webkit-print-color-adjust:exact !important; print-color-adjust:exact !important}
-  .doc-body{page-break-inside:auto}
-  tr, img, .exam-box, .doc-note{page-break-inside:avoid}
-  .no-print{display:none !important}
-  @page{margin:10mm}
+
+  /* Only active doc-output visible */
+  .section > *:not(.doc-output){ display:none !important }
+  .doc-output{ display:none !important }
+  .doc-output[style*="block"]{ display:block !important; margin:0 !important; padding:0 !important }
+  .doc-output .doc-actions{ display:none !important }
+
+  .doc-container{
+    box-shadow:none !important;
+    border:none !important;
+    border-radius:0 !important;
+    max-width:none !important;
+    width:100% !important;
+    margin:0 !important;
+    padding:0 !important;
+    overflow:visible !important;
+  }
+
+  .doc-header{ padding:5mm 6mm !important; border-bottom-width:3mm !important; }
+  .doc-header-logo{ padding:2mm 3mm !important; }
+  .doc-header-logo img{ height:10mm !important; }
+  .doc-header-title{ font-size:13pt !important; }
+  .doc-header-sub{ font-size:8pt !important; }
+
+  .doc-body{
+    padding:5mm 6mm !important;
+    font-size:9.5pt !important;
+    line-height:1.4 !important;
+    page-break-inside:auto !important;
+  }
+
+  /* Force desktop layout even if viewport was mobile */
+  .doc-photo-row{
+    display:flex !important;
+    flex-direction:row !important;
+    align-items:flex-start !important;
+    gap:4mm !important;
+    margin-bottom:3mm !important;
+  }
+  .doc-info-grid{
+    display:grid !important;
+    grid-template-columns:1fr 1fr !important;
+    gap:3mm !important;
+    flex:1 !important;
+  }
+  .exam-box{
+    display:grid !important;
+    grid-template-columns:1fr 1fr !important;
+    gap:3mm !important;
+    padding:3mm !important;
+    margin:3mm 0 !important;
+  }
+  .doc-photo{
+    width:30mm !important;
+    height:40mm !important;
+    margin:0 !important;
+    flex-shrink:0 !important;
+  }
+
+  .doc-section-title{
+    font-size:9pt !important;
+    margin:3mm 0 1.5mm !important;
+    padding-bottom:1mm !important;
+  }
+  .doc-info-item{ padding:1mm 0 !important; }
+  .doc-info-label{ font-size:6.5pt !important; letter-spacing:.3px !important; }
+  .doc-info-value{ font-size:8.5pt !important; }
+
+  .exam-item{ padding:.8mm 0 !important; }
+  .exam-label{ font-size:6.5pt !important; }
+  .exam-value{ font-size:9pt !important; }
+
+  .doc-note{
+    padding:2.5mm 3mm !important;
+    margin:3mm 0 !important;
+    font-size:8pt !important;
+    line-height:1.5 !important;
+  }
+
+  .result-banner{ padding:4mm 3mm !important; margin:3mm 0 !important; }
+  .result-status{ font-size:15pt !important; }
+  .result-rank{ font-size:9pt !important; }
+
+  table{ page-break-inside:auto !important; }
+  tr, img, .exam-box, .doc-note, .doc-photo-row,
+  .doc-section-title, .result-banner, .doc-info-item{
+    page-break-inside:avoid !important;
+    break-inside:avoid !important;
+  }
+
+  .no-print, .doc-actions{ display:none !important }
 }
 /* ═══ PDF MODE — off-screen clone-ൽ മാത്രം പ്രവർത്തിക്കും ═══ */
 .pdf-mode *{
