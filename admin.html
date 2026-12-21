@@ -2155,7 +2155,7 @@ function buildDeskSlipsDocument(slipsHtml){
         overflow: hidden;
       }
       .slip-photo {
-        width: 24mm;
+        width: 22mm;
         flex-shrink: 0;
         border: 1.5px solid #333;
         border-radius: 2mm;
@@ -2176,19 +2176,25 @@ function buildDeskSlipsDocument(slipsHtml){
         gap: 1.5mm;
       }
       .slip-name {
-        font-size: 15px;
-        font-weight: 800;
-        line-height: 1.15;
+        font-size: 22px;
+        font-weight: 900;
+        line-height: 1.13;
         color: #000;
         word-wrap: break-word;
         overflow-wrap: break-word;
+        letter-spacing: 0.2px;
       }
       .slip-id {
-        font-size: 11px;
-        font-weight: 700;
+        font-size: 15px;
+        font-weight: 800;
         font-family: 'Courier New', monospace;
-        color: #007A8E;
-        letter-spacing: 0.5px;
+        color: #FF6600;
+        background: #FFF4E0;
+        border: 1px solid #FFE0A3;
+        padding: 2px 8px;
+        border-radius: 6px;
+        display: inline-block;
+        letter-spacing: 1px;
       }
       .slip-meta {
         font-size: 9px;
@@ -2197,7 +2203,7 @@ function buildDeskSlipsDocument(slipsHtml){
         line-height: 1.4;
       }
       .slip-qr {
-        width: 20mm;
+        width: 18mm;
         flex-shrink: 0;
         display: flex;
         align-items: center;
