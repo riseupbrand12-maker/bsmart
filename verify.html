@@ -815,7 +815,6 @@ function renderResult(res, qrData){
           <b>Gender:</b> ${d.gender === 'male' ? 'ആൺ' : 'പെൺ'}<br>
           ${isAdmin && d.mobile ? `<b>Mobile:</b> ${escapeHtml(d.mobile)}<br>` : ''}
           ${isAdmin && d.father_name ? `<b>Father:</b> ${escapeHtml(d.father_name)}<br>` : ''}
-          ${isAdmin && d.fee_paid !== undefined ? `<b>Fee:</b> ${d.fee_paid ? '✅ Paid' : '❌ Not paid'}` : ''}
         </div>
       </div>
     </div>
@@ -912,7 +911,6 @@ async function markAttendance(appId){
     } else {
       const reasons = {
         already_marked: 'ഇതിനകം ഹാജർ രേഖപ്പെടുത്തിയിട്ടുണ്ട്',
-        fee_not_paid: 'ഫീസ് അടച്ചിട്ടില്ല — ഹാജർ സാധ്യമല്ല',
         not_found: 'അപേക്ഷ കണ്ടെത്തിയില്ല',
         unauthorized: 'Login ചെയ്യേണ്ടതുണ്ട്'
       };
