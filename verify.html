@@ -350,6 +350,77 @@ button{font-family:inherit; cursor:pointer}
   .vh-brand h1{font-size:.92rem}
   .result-title{font-size:1.15rem}
 }
+/* ═══ Continuous mode overlay ═══ */
+.scan-overlay{
+  position:absolute; inset:0; display:none;
+  align-items:center; justify-content:center;
+  padding:1rem; background:rgba(0,0,0,.72);
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  z-index:10; border-radius:16px;
+}
+.scan-overlay.show{display:flex}
+.scan-overlay-card{
+  background:#fff; border-radius:20px; padding:1.4rem 1.2rem;
+  text-align:center; max-width:300px; width:100%;
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
+  animation:popIn .3s ease;
+}
+.scan-overlay-icon{font-size:2.6rem; line-height:1; margin-bottom:.6rem}
+.scan-overlay-icon.ok{color:#00B894}
+.scan-overlay-icon.fail{color:#FF6B6B}
+.scan-overlay-icon.warn{color:#FFA726}
+.scan-overlay-icon.checking{color:#607D8B}
+.scan-overlay-title{
+  font-size:1.05rem; font-weight:800; margin:0 0 .3rem;
+  color:var(--primary-dark); font-family:'Anek Malayalam','Poppins',sans-serif;
+}
+.scan-overlay-name{
+  font-size:1.15rem; font-weight:900; margin:.3rem 0;
+  color:#000; font-family:'Anek Malayalam','Poppins',sans-serif;
+  line-height:1.2;
+}
+.scan-overlay-id{
+  font-size:.78rem; font-family:'Courier New',monospace;
+  font-weight:700; color:#FF6600; margin-bottom:.4rem;
+  letter-spacing:.5px;
+}
+.scan-overlay-sub{
+  font-size:.78rem; color:var(--muted);
+  font-family:'Anek Malayalam','Poppins',sans-serif;
+  line-height:1.5;
+}
+
+/* ═══ Fast Mode toggle ═══ */
+.continuous-toggle{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:.7rem; padding:.7rem .9rem; margin-bottom:.6rem;
+  background:#fff; border-radius:12px; border:2px solid var(--border);
+  box-shadow:0 4px 12px rgba(0,122,142,.08);
+}
+.continuous-toggle-info{display:flex; align-items:center; gap:.5rem; flex:1; min-width:0}
+.continuous-toggle-info i{color:var(--accent); font-size:1rem; flex-shrink:0}
+.continuous-toggle-label{
+  font-weight:800; font-size:.85rem; color:var(--primary-dark);
+  font-family:'Anek Malayalam','Poppins',sans-serif;
+}
+.continuous-toggle-desc{
+  font-size:.7rem; color:var(--muted); margin-top:1px;
+  font-family:'Anek Malayalam','Poppins',sans-serif;
+}
+.continuous-switch{position:relative; width:48px; height:26px; flex-shrink:0}
+.continuous-switch input{opacity:0; width:0; height:0; position:absolute}
+.continuous-switch .slider{
+  position:absolute; inset:0; background:#CBD5E0;
+  border-radius:999px; cursor:pointer; transition:.3s;
+}
+.continuous-switch .slider::before{
+  content:''; position:absolute; left:3px; top:3px;
+  width:20px; height:20px; background:#fff; border-radius:50%;
+  transition:.3s; box-shadow:0 2px 4px rgba(0,0,0,.2);
+}
+.continuous-switch input:checked + .slider{background:linear-gradient(135deg,#FF6600,#FFB347)}
+.continuous-switch input:checked + .slider::before{transform:translateX(22px)}
+
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{animation-duration:.01ms !important; transition-duration:.01ms !important}
 }
@@ -398,10 +469,24 @@ button{font-family:inherit; cursor:pointer}
 
 <!-- SCREEN 2: Scanner -->
 <div class="screen hidden" id="screenScan">
+  <div class="continuous-toggle">
+    <div class="continuous-toggle-info">
+      <i class="fas fa-bolt"></i>
+      <div>
+        <div class="continuous-toggle-label">⚡ Fast Mode</div>
+        <div class="continuous-toggle-desc">തുടർച്ചയായി സ്കാൻ — ക്യാമറ ഓൺ ആയിരിക്കും</div>
+      </div>
+    </div>
+    <label class="continuous-switch">
+      <input type="checkbox" id="continuousToggle" onchange="toggleContinuousMode(this.checked)">
+      <span class="slider"></span>
+    </label>
+  </div>
   <div class="scanner-wrap">
     <div id="qrReader"></div>
     <div class="scanner-frame"></div>
     <div class="scanner-hint" id="scanHint">QR കോഡ് ഫ്രെയിമിൽ കാണിക്കുക</div>
+    <div class="scan-overlay" id="scanOverlay"></div>
   </div>
   <button class="scan-btn stop" id="stopBtn" onclick="stopScanner()">
     <i class="fas fa-stop"></i> <span>സ്കാനർ നിർത്തുക</span>
@@ -514,6 +599,12 @@ let currentUser = null;
 let lastResult = null;
 let manualFallbackOpen = false;
 
+/* Scanner state — bug fix + continuous mode */
+let scanLock = false;            // debounce during processing
+let lastScannedText = '';        // same-QR ignore
+let lastScanTime = 0;
+let continuousMode = false;      // Fast Mode
+
 /* ═══════════════════════════════════════════════════════════
    SESSION CHECK
    ═══════════════════════════════════════════════════════════ */
@@ -621,49 +712,87 @@ function backToMode(){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   SCANNER
+   SCANNER — FIXED + CONTINUOUS MODE
    ═══════════════════════════════════════════════════════════ */
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+function toggleContinuousMode(enabled){
+  continuousMode = !!enabled;
+  const toggle = document.getElementById('continuousToggle');
+  if(toggle){
+    toggle.checked = continuousMode;
+    toggle.dataset.userTouched = '1';   /* user-ന്റെ തിരഞ്ഞെടുപ്പ് */
+  }
+  console.log('[Fast Mode]', continuousMode);
+}
+
 async function startScanner(mode){
   setMode(mode);
   showScreen('screenScan');
+
+  /* Sync toggle-ഉം state-ഉം */
+  const toggle = document.getElementById('continuousToggle');
+  if(toggle){
+    if(!toggle.dataset.userTouched){
+      /* Attendance → default ON, Verify → default OFF */
+      continuousMode = (mode === 'attendance');
+      toggle.checked = continuousMode;
+    } else {
+      toggle.checked = continuousMode;
+    }
+  }
+
   const hint = document.getElementById('scanHint');
   if(hint){
-    hint.textContent = mode === 'attendance'
-      ? 'ഹാൾ ടിക്കറ്റ് QR സ്കാൻ ചെയ്യുക'
+    hint.textContent = continuousMode
+      ? 'QR ഫ്രെയിമിൽ കാണിച്ചാൽ ഉടൻ scan ആകും'
       : 'QR കോഡ് ഫ്രെയിമിൽ കാണിക്കുക';
   }
 
-  if(scanning) return;
+  /* 1) പഴയ scanner ഉണ്ടെങ്കിൽ ശരിയായി stop + camera release */
+  if(scanner){
+    await stopScanner();
+    await sleep(300);
+  }
 
-  // Ensure html5-qrcode is loaded
+  /* 2) Library check */
   if(typeof Html5Qrcode === 'undefined'){
     toast('📷 QR library load ആയില്ല. Manual ID ഉപയോഗിക്കുക', 'error');
     showManualEntry();
     return;
   }
 
-  document.getElementById('qrReader').innerHTML = '';
+  /* 3) Clean stale DOM */
+  const readerEl = document.getElementById('qrReader');
+  if(!readerEl) return;
+  readerEl.innerHTML = '';
+
+  /* 4) Fresh instance */
   scanner = new Html5Qrcode('qrReader');
+  scanLock = false;
 
   try{
     await scanner.start(
       { facingMode: 'environment' },
-      { fps: 10, qrbox: { width: 250, height: 250 }, aspectRatio: 1.0 },
+      { fps: 12, qrbox: { width: 250, height: 250 }, aspectRatio: 1.0, disableFlip: false },
       onScanSuccess,
       onScanError
     );
     scanning = true;
-    console.log('✅ Scanner started');
+    console.log('✅ Scanner started', continuousMode ? '(continuous)' : '(one-at-a-time)');
   }catch(err){
     console.error('Camera:', err);
     scanning = false;
+    scanner = null;
     const errStr = String(err);
     if(errStr.includes('NotAllowedError') || errStr.includes('Permission')){
-      toast('📷 Camera permission നിഷേധിച്ചു. Settings-ൽ allow ചെയ്യുക', 'error');
+      toast('📷 Camera permission നിഷേധിച്ചു', 'error');
     } else if(errStr.includes('NotFoundError') || errStr.includes('No camera')){
-      toast('📷 Camera കണ്ടെത്തിയില്ല. Manual ID ഉപയോഗിക്കുക', 'error');
-    } else if(errStr.includes('NotReadableError')){
-      toast('📷 Camera മറ്റൊരു app ഉപയോഗിക്കുന്നു. Close ചെയ്യുക', 'error');
+      toast('📷 Camera കണ്ടെത്തിയില്ല', 'error');
+    } else if(errStr.includes('NotReadableError') || errStr.includes('in use')){
+      toast('📷 Camera busy — 1.5s കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുന്നു...', 'error');
+      setTimeout(() => { if(!scanner) startScanner(mode); }, 1500);
+      return;
     } else {
       toast('Camera error — Manual ID ഉപയോഗിക്കുക', 'error');
     }
@@ -672,26 +801,188 @@ async function startScanner(mode){
 }
 
 async function stopScanner(){
-  if(!scanner || !scanning) return;
+  /* ബഗ് fix: `scanning` flag-നെ ആശ്രയിക്കാതെ, scanner ഉണ്ടെങ്കിൽ എപ്പോഴും stop ചെയ്യുക */
+  if(!scanner){
+    scanning = false;
+    return;
+  }
   try{
-    await scanner.stop();
-    scanner.clear();
-  }catch(e){ console.warn('stop:', e); }
+    if(scanner.isScanning){
+      await scanner.stop();
+    }
+    try{ scanner.clear(); }catch(e){}
+  }catch(e){
+    console.warn('stopScanner:', e);
+  }
+  scanner = null;
   scanning = false;
 }
 
 function onScanSuccess(decodedText){
-  if(!scanning) return;
-  // Stop immediately to avoid multiple scans
-  scanning = false;
+  if(!scanning || scanLock) return;
+
+  /* Same QR 3 സെക്കൻഡിനുള്ളിൽ വീണ്ടും വന്നാൽ ignore */
+  const now = Date.now();
+  if(decodedText === lastScannedText && now - lastScanTime < 3000) return;
+  lastScannedText = decodedText;
+  lastScanTime = now;
+
+  scanLock = true;
   if(navigator.vibrate) navigator.vibrate(80);
-  stopScanner().then(() => {
-    verifyQR(decodedText);
-  });
+
+  if(continuousMode){
+    /* Continuous — camera ON, overlay-ൽ result */
+    verifyQrContinuous(decodedText);
+  } else {
+    /* One-at-a-time — stop camera → full result screen */
+    stopScanner().then(() => verifyQR(decodedText));
+  }
 }
 
-function onScanError(err){
-  // Ignore per-frame errors (normal during scanning)
+function onScanError(err){ /* per-frame errors ignore */ }
+
+/* ═══════════════════════════════════════════════════════════
+   CONTINUOUS VERIFY — camera keeps running
+   ═══════════════════════════════════════════════════════════ */
+async function verifyQrContinuous(qrData){
+  showScanOverlay('checking', {});
+
+  try{
+    if(!sb) throw new Error('Supabase not configured');
+
+    const { data, error } = await sb.functions.invoke('verify-qr', {
+      body: { qrData }
+    });
+    if(error) throw error;
+
+    if(!data || !data.valid){
+      showScanOverlay('invalid', { reason: data?.reason || 'Invalid QR' });
+      await sleep(2200);
+      hideScanOverlay();
+      scanLock = false;
+      return;
+    }
+
+    const d = data.data;
+
+    if(d.exam_attended){
+      showScanOverlay('already', d);
+      await sleep(2200);
+      hideScanOverlay();
+      scanLock = false;
+      return;
+    }
+
+    /* Staff login ഉണ്ടെങ്കിൽ auto-mark attendance */
+    if(currentUser){
+      try{
+        const { data: markData, error: markErr } = await sb.functions.invoke('mark-attendance', {
+          body: { applicationId: d.application_id }
+        });
+        if(markErr || !markData?.ok){
+          showScanOverlay('mark-fail', { ...d, reason: markData?.reason || 'mark failed' });
+          await sleep(2500);
+          hideScanOverlay();
+          scanLock = false;
+          return;
+        }
+        showScanOverlay('marked', d);
+        if(navigator.vibrate) navigator.vibrate([80, 40, 80]);
+        await sleep(2200);
+        hideScanOverlay();
+      }catch(me){
+        console.error('mark-attendance:', me);
+        showScanOverlay('mark-fail', { ...d, reason: me.message });
+        await sleep(2200);
+        hideScanOverlay();
+      }
+    } else {
+      showScanOverlay('valid', d);
+      await sleep(2000);
+      hideScanOverlay();
+    }
+
+    scanLock = false;
+  }catch(err){
+    console.error('Continuous verify:', err);
+    showScanOverlay('error', { msg: err.message || 'Verification failed' });
+    await sleep(2200);
+    hideScanOverlay();
+    scanLock = false;
+  }
+}
+
+function showScanOverlay(type, data){
+  const el = document.getElementById('scanOverlay');
+  if(!el) return;
+
+  let html = '';
+  switch(type){
+    case 'checking':
+      html = `<div class="scan-overlay-card">
+        <div class="scan-overlay-icon checking"><i class="fas fa-circle-notch fa-spin"></i></div>
+        <h3 class="scan-overlay-title">പരിശോധിക്കുന്നു...</h3>
+        <p class="scan-overlay-sub">QR verify ചെയ്യുന്നു</p>
+      </div>`; break;
+
+    case 'marked':
+      html = `<div class="scan-overlay-card">
+        <div class="scan-overlay-icon ok"><i class="fas fa-circle-check"></i></div>
+        <h3 class="scan-overlay-title" style="color:#007A5E">ഹാജർ രേഖപ്പെടുത്തി ✅</h3>
+        <div class="scan-overlay-name">${escapeHtml(data.child_name || '')}</div>
+        <div class="scan-overlay-id">${escapeHtml(data.application_id || '')}</div>
+      </div>`; break;
+
+    case 'valid':
+      html = `<div class="scan-overlay-card">
+        <div class="scan-overlay-icon ok"><i class="fas fa-shield-halved"></i></div>
+        <h3 class="scan-overlay-title" style="color:#007A5E">സാധുവായ ടിക്കറ്റ്</h3>
+        <div class="scan-overlay-name">${escapeHtml(data.child_name || '')}</div>
+        <div class="scan-overlay-id">${escapeHtml(data.application_id || '')}</div>
+      </div>`; break;
+
+    case 'already':
+      html = `<div class="scan-overlay-card">
+        <div class="scan-overlay-icon warn"><i class="fas fa-clock-rotate-left"></i></div>
+        <h3 class="scan-overlay-title" style="color:#B6771A">ഇതിനകം ഹാജർ രേഖപ്പെടുത്തി</h3>
+        <div class="scan-overlay-name">${escapeHtml(data.child_name || '')}</div>
+        <div class="scan-overlay-id">${escapeHtml(data.application_id || '')}</div>
+        <p class="scan-overlay-sub">വീണ്ടും scan ആവശ്യമില്ല</p>
+      </div>`; break;
+
+    case 'invalid':
+      html = `<div class="scan-overlay-card">
+        <div class="scan-overlay-icon fail"><i class="fas fa-circle-xmark"></i></div>
+        <h3 class="scan-overlay-title" style="color:#C0392B">അസാധുവായ QR</h3>
+        <p class="scan-overlay-sub">${escapeHtml(data.reason || 'Invalid')}</p>
+      </div>`; break;
+
+    case 'mark-fail':
+      html = `<div class="scan-overlay-card">
+        <div class="scan-overlay-icon fail"><i class="fas fa-triangle-exclamation"></i></div>
+        <h3 class="scan-overlay-title" style="color:#C0392B">ഹാജർ രേഖപ്പെടുത്താൻ കഴിഞ്ഞില്ല</h3>
+        <div class="scan-overlay-name">${escapeHtml(data.child_name || '')}</div>
+        <p class="scan-overlay-sub">${escapeHtml(data.reason || '')}</p>
+      </div>`; break;
+
+    default:
+      html = `<div class="scan-overlay-card">
+        <div class="scan-overlay-icon fail"><i class="fas fa-triangle-exclamation"></i></div>
+        <h3 class="scan-overlay-title" style="color:#C0392B">പിശക്</h3>
+        <p class="scan-overlay-sub">${escapeHtml(data.msg || 'Error')}</p>
+      </div>`; break;
+  }
+
+  el.innerHTML = html;
+  el.classList.add('show');
+}
+
+function hideScanOverlay(){
+  const el = document.getElementById('scanOverlay');
+  if(el){
+    el.classList.remove('show');
+    el.innerHTML = '';
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -972,11 +1263,14 @@ async function lookupManual(){
 /* ═══════════════════════════════════════════════════════════
    SCAN NEXT
    ═══════════════════════════════════════════════════════════ */
-function scanNext(){
+async function scanNext(){
   if(currentMode === 'attendance' && !currentUser){
     showScreen('screenMode');
     return;
   }
+  /* Old scanner fully released ആക്കി പുതിയത് start */
+  await stopScanner();
+  await sleep(300);
   startScanner(currentMode);
 }
 
