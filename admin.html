@@ -2104,9 +2104,9 @@ function bulkDeskSlips(){
 }
 
 function buildDeskSlipHtml(app, photoUrl){
-  const age = calcAge(app.date_of_birth);
-  const ageStr = age ? `${age.years}y ${age.months}m` : '';
-  const qrPayload = [app.application_id, app.child_name, app.mobile].join('|');
+  /* QR payload-ൽ ID|Name|DOB|Mobile ഉണ്ട് — verify-qr അതിനെ match ചെയ്യും.
+     എന്നാൽ സ്ലിപ്പിൽ DOB / മൊബൈൽ പ്രിന്റ് ചെയ്യുന്നില്ല — വിദ്യാർത്ഥിയുടെ പേരും ID-യും മാത്രം. */
+  const qrPayload = [app.application_id, app.child_name, app.date_of_birth, app.mobile].join('|');
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(qrPayload)}`;
 
   return `
@@ -2119,9 +2119,6 @@ function buildDeskSlipHtml(app, photoUrl){
       <div class="slip-info">
         <div class="slip-name">${escapeHtml(app.child_name || '—')}</div>
         <div class="slip-id">${escapeHtml(app.application_id)}</div>
-        <div class="slip-meta">
-          ${app.mobile ? `📱 ${escapeHtml(app.mobile)}` : ''}${ageStr ? `<br>🎂 ${ageStr}` : ''}
-        </div>
       </div>
       <div class="slip-qr">
         <img src="${qrUrl}" alt="QR">
