@@ -95,8 +95,8 @@ textarea.input{resize:vertical; min-height:70px}
 
 .filters{background:#fff; border-radius:14px; padding:.85rem; margin-bottom:.9rem;
   border:2px solid var(--border); display:grid;
-  grid-template-columns:1fr 1fr 1fr 1fr 1fr auto; gap:.5rem; align-items:center}
-@media (max-width:900px){.filters{grid-template-columns:1fr 1fr}}
+  grid-template-columns:1fr 1fr 1fr 1fr 1fr auto auto; gap:.5rem; align-items:center}
+  @media (max-width:900px){.filters{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.filters{grid-template-columns:1fr}}
 
 .bulk-bar{position:sticky; top:120px; z-index:30; background:var(--primary-dark);
@@ -114,7 +114,8 @@ textarea.input{resize:vertical; min-height:70px}
 .bulk-bar button.success:hover{background:#00A080}
 .bulk-bar button.accent{background:var(--accent)}
 .bulk-bar button.accent:hover{background:#E55A00}
-
+.bulk-bar button.slip{background:#7C3AED}
+.bulk-bar button.slip:hover{background:#6D28D9}
 .table-wrap{background:#fff; border-radius:14px; overflow:hidden;
   border:2px solid var(--border); box-shadow:0 4px 16px rgba(0,122,142,.06)}
 .table-scroll{overflow-x:auto}
@@ -156,6 +157,8 @@ tr.selected:hover{background:#FFF2D9}
 .icon-btn.danger{background:#FFEAEA; color:#C0392B}
 .icon-btn.danger:hover{background:#C0392B; color:#fff}
 .icon-btn.view:hover{background:#38B6C9; color:#fff}
+.icon-btn.slip{background:#F3E8FF; color:#7C3AED}
+.icon-btn.slip:hover{background:#7C3AED; color:#fff}
 .chk-col{width:32px; text-align:center}
 .chk-col input{width:18px; height:18px; accent-color:var(--primary); cursor:pointer}
 
@@ -472,12 +475,16 @@ tr.selected:hover{background:#FFF2D9}
           <option value="scheduled">Scheduled</option>
         </select>
         <button class="btn btn-accent" onclick="loadApplications()"><i class="fas fa-search"></i></button>
+        <button class="btn btn-ghost" onclick="printAllVerifiedSlips()" title="Verified എല്ലാവരുടെയും ഡെസ്ക് സ്ലിപ്പ്">
+          <i class="fas fa-id-card"></i>
+        </button>
       </div>
 
       <div class="bulk-bar" id="bulkBar">
         <span class="bulk-count"><span id="bulkCount">0</span> selected</span>
         <button class="success" onclick="bulkVerify()"><i class="fas fa-check"></i> Verify</button>
         <button onclick="bulkAttend()"><i class="fas fa-pen"></i> Attended</button>
+        <button class="slip" onclick="bulkDeskSlips()"><i class="fas fa-id-card"></i> Desk Slips</button>
         <button class="accent" onclick="bulkPublish()"><i class="fas fa-bullhorn"></i> Publish</button>
         <button class="danger" onclick="bulkDelete()"><i class="fas fa-trash"></i> Delete</button>
         <button onclick="clearSelection()" style="margin-left:auto"><i class="fas fa-times"></i></button>
@@ -1140,11 +1147,13 @@ function renderTable(){
       <td>
         <div>${resultBadge(a.result)}</div>
         <div style="margin-top:.25rem">${pubInfo}</div>
-      </td>
       <td>
         <div class="row-actions">
           <button class="icon-btn view" title="View Details" onclick="openDetails('${escapeHtml(a.application_id)}')">
             <i class="fas fa-eye"></i>
+          </button>
+          <button class="icon-btn slip" title="Desk Slip" onclick="printDeskSlip('${escapeHtml(a.application_id)}')">
+            <i class="fas fa-id-card"></i>
           </button>
           <button class="icon-btn" title="Edit" onclick="openEdit('${escapeHtml(a.application_id)}')">
             <i class="fas fa-edit"></i>
@@ -2025,6 +2034,186 @@ function toast(msg, type){
   const el = document.getElementById(id);
   if(el){ el.addEventListener('input', renderTable); el.addEventListener('change', renderTable); }
 });
+
+/* ═══════════════════════════════════════════════════════════
+   DESK SLIP — verified students-ന് ഡെസ്കിൽ ഒട്ടിക്കാൻ
+   8 slips per A4 (2 cols × 4 rows), 95×65mm each
+   ═══════════════════════════════════════════════════════════ */
+async function printDeskSlips(appIdsOrAll){
+  if(!sb){ toast('Not configured', 'error'); return; }
+
+  let apps;
+  if(appIdsOrAll === 'verified'){
+    apps = allApplications.filter(a => a.status === 'verified');
+    if(!apps.length){ toast('Verified വിദ്യാർത്ഥികൾ ഇല്ല', 'error'); return; }
+    if(!confirm(`${apps.length} verified വിദ്യാർത്ഥികളുടെ ഡെസ്ക് സ്ലിപ്പ് print ചെയ്യണം?`)) return;
+  } else if(Array.isArray(appIdsOrAll)){
+    apps = allApplications.filter(a => appIdsOrAll.includes(a.application_id));
+    if(!apps.length){ toast('No students selected', 'error'); return; }
+  } else {
+    const app = allApplications.find(a => a.application_id === appIdsOrAll);
+    if(!app){ toast('Not found', 'error'); return; }
+    apps = [app];
+  }
+
+  toast(`Desk slips തയ്യാറാക്കുന്നു... (${apps.length})`, 'info');
+
+  try{
+    /* Signed photo URLs — parallel */
+    const photoUrls = await Promise.all(apps.map(async app => {
+      if(!app.photo_path) return null;
+      try{
+        const { data } = await sb.storage.from(CONFIG.BUCKET)
+          .createSignedUrl(app.photo_path, 3600);
+        return data?.signedUrl || null;
+      }catch(e){ return null; }
+    }));
+
+    const slipsHtml = apps.map((app, i) => buildDeskSlipHtml(app, photoUrls[i])).join('');
+    const html = buildDeskSlipsDocument(slipsHtml);
+
+    const iframe = document.createElement('iframe');
+    iframe.style.cssText = 'position:fixed; right:0; bottom:0; width:0; height:0; border:0;';
+    document.body.appendChild(iframe);
+    const doc = iframe.contentDocument || iframe.contentWindow.document;
+    doc.open(); doc.write(html); doc.close();
+
+    iframe.onload = () => {
+      const idoc = iframe.contentDocument;
+      const imgs = idoc ? Array.from(idoc.images) : [];
+      const ready = imgs.length
+        ? Promise.all(imgs.map(img => img.complete ? Promise.resolve()
+            : new Promise(r => { img.onload = img.onerror = r; })))
+        : Promise.resolve();
+      ready.then(() => {
+        try{ iframe.contentWindow.focus(); iframe.contentWindow.print(); }catch(e){}
+        setTimeout(() => iframe.remove(), 2500);
+      });
+    };
+  }catch(err){
+    console.error('[DeskSlip]', err);
+    toast('Failed: ' + err.message, 'error');
+  }
+}
+
+function printDeskSlip(appId){ printDeskSlips(appId); }
+function printAllVerifiedSlips(){ printDeskSlips('verified'); }
+function bulkDeskSlips(){
+  if(!selectedIds.size){ toast('No students selected', 'error'); return; }
+  printDeskSlips(Array.from(selectedIds));
+}
+
+function buildDeskSlipHtml(app, photoUrl){
+  const age = calcAge(app.date_of_birth);
+  const ageStr = age ? `${age.years}y ${age.months}m` : '';
+  const qrPayload = [app.application_id, app.child_name, app.mobile].join('|');
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(qrPayload)}`;
+
+  return `
+    <div class="slip">
+      <div class="slip-photo">
+        ${photoUrl
+          ? `<img src="${escapeHtml(photoUrl)}" alt="">`
+          : `<div class="slip-photo-fb">👤</div>`}
+      </div>
+      <div class="slip-info">
+        <div class="slip-name">${escapeHtml(app.child_name || '—')}</div>
+        <div class="slip-id">${escapeHtml(app.application_id)}</div>
+        <div class="slip-meta">
+          ${app.mobile ? `📱 ${escapeHtml(app.mobile)}` : ''}${ageStr ? `<br>🎂 ${ageStr}` : ''}
+        </div>
+      </div>
+      <div class="slip-qr">
+        <img src="${qrUrl}" alt="QR">
+      </div>
+    </div>`;
+}
+
+function buildDeskSlipsDocument(slipsHtml){
+  return `<!doctype html>
+  <html>
+  <head>
+    <meta charset="utf-8">
+    <title>Desk Slips — Little Scholars 2027</title>
+    <style>
+      @page { size: A4 portrait; margin: 8mm 6mm; }
+      * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      html, body { margin: 0; padding: 0; background: #fff; }
+      body { font-family: 'Anek Malayalam', 'Poppins', Arial, sans-serif; color: #000; }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4mm;
+      }
+      .slip {
+        display: flex;
+        gap: 3mm;
+        padding: 3mm;
+        height: 65mm;
+        border: 2px dashed #333;
+        border-radius: 3mm;
+        background: #fff;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        overflow: hidden;
+      }
+      .slip-photo {
+        width: 24mm;
+        flex-shrink: 0;
+        border: 1.5px solid #333;
+        border-radius: 2mm;
+        overflow: hidden;
+        background: #f0f0f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .slip-photo img { width: 100%; height: 100%; object-fit: cover; }
+      .slip-photo-fb { font-size: 2rem; color: #999; }
+      .slip-info {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 1.5mm;
+      }
+      .slip-name {
+        font-size: 15px;
+        font-weight: 800;
+        line-height: 1.15;
+        color: #000;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+      }
+      .slip-id {
+        font-size: 11px;
+        font-weight: 700;
+        font-family: 'Courier New', monospace;
+        color: #007A8E;
+        letter-spacing: 0.5px;
+      }
+      .slip-meta {
+        font-size: 9px;
+        color: #444;
+        font-weight: 600;
+        line-height: 1.4;
+      }
+      .slip-qr {
+        width: 20mm;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .slip-qr img { width: 100%; height: auto; display: block; }
+    </style>
+  </head>
+  <body>
+    <div class="grid">${slipsHtml}</div>
+  </body>
+  </html>`;
+}
 
 document.addEventListener('DOMContentLoaded', () => {
   console.log('🚀 Admin booting...');
