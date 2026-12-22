@@ -355,6 +355,44 @@ tr.selected:hover{background:#FFF2D9}
   .icon-btn{width:34px; height:34px; font-size:.82rem}
   th, td{padding:.55rem .45rem}
 }
+
+/* ═══ Realtime status badge ═══ */
+.realtime-badge{
+  display:inline-flex; align-items:center; gap:.35rem;
+  padding:.35rem .7rem; border-radius:999px;
+  font-size:.7rem; font-weight:700;
+  background:#F0F4F6; color:var(--muted);
+  border:1.5px solid var(--border);
+  cursor:pointer; transition:var(--transition);
+  font-family:'Anek Malayalam','Poppins',sans-serif;
+  min-height:34px;
+}
+.realtime-badge:hover{transform:translateY(-1px)}
+.realtime-dot{
+  width:8px; height:8px; border-radius:50%; background:#95A5A6;
+  animation:rtPulse 2s ease-in-out infinite;
+}
+@keyframes rtPulse{0%,100%{opacity:1}50%{opacity:.4}}
+.realtime-badge.online{background:#E6FBF3; color:#007A5E; border-color:#B8F0DC}
+.realtime-badge.online .realtime-dot{background:#00B894}
+.realtime-badge.offline{background:#FFEAEA; color:#C0392B; border-color:#FFC9C9}
+.realtime-badge.offline .realtime-dot{background:#C0392B; animation:none}
+.realtime-badge.paused{background:#FFF4E0; color:#8A6D3B; border-color:#FFE0A3}
+.realtime-badge.paused .realtime-dot{background:#FFA726; animation:none}
+
+/* ═══ Realtime toast (orange) ═══ */
+.toast.live{
+  background:linear-gradient(135deg,#FF6600,#FFB347); color:#fff;
+  font-weight:700;
+}
+
+/* ═══ Row highlight for recently changed ═══ */
+tr.row-flash{ animation: rowFlash 5s ease-out forwards; }
+@keyframes rowFlash{
+  0%   { box-shadow: inset 0 0 0 3px #FFA726, 0 0 20px rgba(255,167,38,.5); }
+  15%  { box-shadow: inset 0 0 0 3px #FFA726, 0 0 20px rgba(255,167,38,.5); }
+  100% { box-shadow: inset 0 0 0 0 transparent, 0 0 0 transparent; }
+}
 </style>
 </head>
 <body>
@@ -395,6 +433,11 @@ tr.selected:hover{background:#FFF2D9}
     </div>
     <div class="admin-header-right">
       <span class="admin-email" id="adminEmail"></span>
+      <button class="realtime-badge connecting" id="realtimeBadge"
+              onclick="toggleAutoRefresh()" title="Auto-refresh toggle">
+        <span class="realtime-dot"></span>
+        <span class="realtime-text">Connecting...</span>
+      </button>
       <button class="btn btn-ghost" onclick="loadCurrentTab()" title="Refresh">
         <i class="fas fa-sync-alt"></i>
       </button>
@@ -419,6 +462,9 @@ tr.selected:hover{background:#FFF2D9}
     </button>
     <button class="tab-btn" data-tab="results" onclick="switchTab('results')">
       <i class="fas fa-clipboard-check"></i> <span class="ml">Result Entry</span>
+    </button>
+    <button class="tab-btn" data-tab="account" onclick="switchTab('account')">
+      <i class="fas fa-user-shield"></i> <span class="ml">Account</span>
     </button>
   </div>
 
@@ -687,6 +733,87 @@ tr.selected:hover{background:#FFF2D9}
         തുടർന്ന് <b>"Publish All"</b> ബട്ടൺ ഉപയോഗിച്ച് റിസൾട്ട് പ്രഖ്യാപിക്കാം.
       </div>
     </div>
+
+    <!-- Account tab -->
+    <div class="tab-content hidden" id="tab-account">
+
+      <div style="background:#fff; border-radius:14px; padding:1.2rem;
+                  border:2px solid var(--border); margin-bottom:1rem">
+        <h3 style="margin:0 0 .9rem; font-size:1.05rem; color:var(--primary-dark)" class="ml">
+          <i class="fas fa-envelope" style="color:var(--accent)"></i> Admin Email മാറ്റുക
+        </h3>
+
+        <div class="info-banner" style="margin-bottom:.9rem">
+          <i class="fas fa-circle-info"></i>
+          <span class="ml">നിലവിലെ Email: <b id="accCurrentEmail">—</b></span>
+        </div>
+
+        <div class="field" style="margin-bottom:.8rem">
+          <label class="ml">പുതിയ Email</label>
+          <input class="input" type="email" id="accNewEmail"
+                 placeholder="new-admin@example.com" autocomplete="email">
+        </div>
+
+        <div class="field" style="margin-bottom:.9rem">
+          <label class="ml">നിലവിലെ Password
+            <small style="color:var(--muted); font-weight:500">(സ്ഥിരീകരണത്തിന്)</small>
+          </label>
+          <input class="input" type="password" id="accEmailCurPass"
+                 placeholder="••••••••" autocomplete="current-password">
+        </div>
+
+        <button class="btn btn-primary" onclick="updateAdminEmail()">
+          <i class="fas fa-save"></i> <span class="ml">Email Save ചെയ്യുക</span>
+        </button>
+
+        <div style="margin-top:.9rem; padding:.7rem .85rem; background:#FFF4E0;
+                    border-radius:10px; font-size:.74rem; color:#8A6D3B;
+                    border:1.5px solid #FFE0A3; line-height:1.6" class="ml">
+          <b>ℹ️ കുറിപ്പ്:</b>
+          Supabase Auth settings-ൽ <b>"Confirm email change"</b> ON ആണെങ്കിൽ പുതിയ email-ലേക്ക്
+          verification link ലഭിക്കും — ലിങ്ക് ക്ലിക്ക് ചെയ്താൽ മാത്രം email മാറും.
+          OFF ആണെങ്കിൽ ഉടൻ മാറും. <b>മാറ്റിയ ശേഷം വീണ്ടും login ചെയ്യേണ്ടി വരാം.</b>
+        </div>
+      </div>
+
+      <div style="background:#fff; border-radius:14px; padding:1.2rem;
+                  border:2px solid var(--border); margin-bottom:1rem">
+        <h3 style="margin:0 0 .9rem; font-size:1.05rem; color:var(--primary-dark)" class="ml">
+          <i class="fas fa-key" style="color:var(--accent)"></i> Password മാറ്റുക
+        </h3>
+
+        <div class="field" style="margin-bottom:.8rem">
+          <label class="ml">നിലവിലെ Password</label>
+          <input class="input" type="password" id="accCurPass"
+                 placeholder="••••••••" autocomplete="current-password">
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="ml">പുതിയ Password</label>
+            <input class="input" type="password" id="accNewPass"
+                   placeholder="കുറഞ്ഞത് 6 അക്ഷരം" autocomplete="new-password">
+          </div>
+          <div class="field">
+            <label class="ml">പുതിയ Password വീണ്ടും</label>
+            <input class="input" type="password" id="accConfirmPass"
+                   placeholder="വീണ്ടും type ചെയ്യുക" autocomplete="new-password">
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="updateAdminPassword()">
+          <i class="fas fa-save"></i> <span class="ml">Password Save ചെയ്യുക</span>
+        </button>
+
+        <div style="margin-top:.9rem; padding:.7rem .85rem; background:#E6FBF3;
+                    border-radius:10px; font-size:.74rem; color:#007A5E;
+                    border:1.5px solid #B8F0DC; line-height:1.6" class="ml">
+          <b>✓ സുരക്ഷാ കുറിപ്പ്:</b>
+          Password മാറ്റുന്നതിന് മുമ്പ് നിലവിലെ Password ശരിയാണോ എന്ന് പരിശോധിക്കും.
+          മാറ്റിയതിന് ശേഷം <b>അടുത്ത login-ൽ പുതിയ Password ഉപയോഗിക്കുക.</b>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -777,6 +904,14 @@ let selectedAnnType = 'info';
 let RESULT_STUDENTS = [];
 let selectedIds = new Set();
 let sortState = { field: 'id', dir: 'desc' };
+let currentUser = null;
+
+/* ═══ Realtime state ═══ */
+let realtimeChannel = null;
+let realtimeConnected = false;
+let realtimeDebounceTimer = null;
+let autoRefreshEnabled = true;
+let recentlyChanged = new Map();   /* appId -> timeout id */
 
 document.getElementById('loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -804,16 +939,175 @@ async function checkSession(){
 }
 
 async function enterAdmin(user){
+  currentUser = user;
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('adminShell').classList.add('show');
   document.getElementById('adminEmail').textContent = user.email || '';
   await Promise.all([loadSettings(), loadSubjects()]);
   loadApplications();
+  if(typeof setupRealtime === 'function') setupRealtime();
 }
 
 async function logout(){
+  if(realtimeChannel){
+    try{ await sb.removeChannel(realtimeChannel); }catch(e){}
+    realtimeChannel = null;
+  }
   if(sb) await sb.auth.signOut();
   location.reload();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   REALTIME — Auto-refresh on application changes
+   ═══════════════════════════════════════════════════════════ */
+function setupRealtime(){
+  if(!sb) return;
+
+  if(realtimeChannel){
+    try{ sb.removeChannel(realtimeChannel); }catch(e){}
+    realtimeChannel = null;
+  }
+
+  realtimeChannel = sb.channel('admin-apps-realtime-' + Date.now())
+    .on('postgres_changes',
+      { event: '*', schema: 'public', table: 'applications' },
+      handleRealtimeEvent)
+    .subscribe((status) => {
+      console.log('[Realtime]', status);
+      if(status === 'SUBSCRIBED'){
+        realtimeConnected = true;
+        updateRealtimeBadge('SUBSCRIBED');
+      } else if(status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED'){
+        realtimeConnected = false;
+        updateRealtimeBadge('OFFLINE');
+        /* Auto-reconnect after 5s */
+        setTimeout(() => {
+          if(!realtimeConnected && sb) setupRealtime();
+        }, 5000);
+      }
+    });
+}
+
+function handleRealtimeEvent(payload){
+  if(!payload) return;
+
+  /* Toast + row highlight for meaningful changes */
+  if(payload.eventType === 'INSERT' && payload.new){
+    const name = payload.new.child_name || 'New';
+    showLiveToast(`🆕 ${name} — അപേക്ഷ ലഭിച്ചു`);
+    flashRow(payload.new.application_id);
+
+  } else if(payload.eventType === 'UPDATE' && payload.new){
+    const appId = payload.new.application_id;
+    const prev = allApplications.find(a => a.application_id === appId);
+
+    /* Attendance newly marked */
+    if(prev && !prev.exam_attended && payload.new.exam_attended){
+      const name = payload.new.child_name || prev.child_name || '';
+      showLiveToast(`✅ ${name} — ഹാജർ രേഖപ്പെടുത്തി`);
+    }
+    /* Result published */
+    else if(prev && !prev.result_published && payload.new.result_published){
+      const name = payload.new.child_name || prev.child_name || '';
+      showLiveToast(`📢 ${name} — റിസൾട്ട് പ്രഖ്യാപിച്ചു`);
+    }
+    flashRow(appId);
+
+  } else if(payload.eventType === 'DELETE' && payload.old){
+    flashRow(payload.old.application_id);
+  }
+
+  /* Silent refresh (debounced — multiple rapid changes → single reload) */
+  if(!autoRefreshEnabled) return;
+  if(realtimeDebounceTimer) clearTimeout(realtimeDebounceTimer);
+  realtimeDebounceTimer = setTimeout(() => {
+    silentReload();
+  }, 500);
+}
+
+async function silentReload(){
+  if(!sb) return;
+  try{
+    const { data, error } = await sb.from('applications')
+      .select('*').order('id', { ascending: false });
+    if(error) return;
+
+    allApplications = data || [];
+
+    /* Clean selection (removed apps) */
+    const currentIds = new Set(allApplications.map(a => a.application_id));
+    Array.from(selectedIds).forEach(id => {
+      if(!currentIds.has(id)) selectedIds.delete(id);
+    });
+
+    updateBulkBar();
+    updateStats();
+
+    if(currentTab === 'applications'){
+      renderTable();
+    } else if(currentTab === 'results'){
+      /* Skip results reload if user is mid-typing */
+      const active = document.activeElement;
+      const focused = active && (
+        active.classList && (
+          active.classList.contains('rt-total-input') ||
+          active.classList.contains('rt-result-select')
+        )
+      );
+      if(!focused) loadResultEntry();
+    }
+  }catch(e){
+    console.warn('[silentReload]', e);
+  }
+}
+
+function flashRow(appId){
+  if(!appId) return;
+  if(recentlyChanged.has(appId)){
+    clearTimeout(recentlyChanged.get(appId));
+  }
+  const timer = setTimeout(() => {
+    recentlyChanged.delete(appId);
+    const tr = document.querySelector(`tr[data-app="${appId}"]`);
+    if(tr) tr.classList.remove('row-flash');
+  }, 5000);
+  recentlyChanged.set(appId, timer);
+}
+
+function showLiveToast(msg){
+  toast(msg, 'live');
+}
+
+function updateRealtimeBadge(status){
+  const badge = document.getElementById('realtimeBadge');
+  if(!badge) return;
+  const text = badge.querySelector('.realtime-text');
+  const dot  = badge.querySelector('.realtime-dot');
+
+  if(!autoRefreshEnabled){
+    badge.className = 'realtime-badge paused';
+    if(text) text.textContent = 'Paused';
+    return;
+  }
+
+  if(status === 'SUBSCRIBED' || status === 'ONLINE'){
+    badge.className = 'realtime-badge online';
+    if(text) text.textContent = 'Live';
+  } else if(status === 'OFFLINE' || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED'){
+    badge.className = 'realtime-badge offline';
+    if(text) text.textContent = 'Offline';
+  } else {
+    badge.className = 'realtime-badge connecting';
+    if(text) text.textContent = 'Connecting...';
+  }
+}
+
+function toggleAutoRefresh(){
+  autoRefreshEnabled = !autoRefreshEnabled;
+  updateRealtimeBadge(realtimeConnected ? 'SUBSCRIBED' : 'OFFLINE');
+  showLiveToast(autoRefreshEnabled
+    ? '🟢 Auto-refresh ON'
+    : '⏸ Auto-refresh OFF — manual refresh വേണം');
 }
 
 function switchTab(tab){
@@ -829,6 +1123,7 @@ function loadCurrentTab(){
   else if(currentTab === 'subjects') renderSubjects();
   else if(currentTab === 'settings') loadSettings();
   else if(currentTab === 'results') loadResultEntry();
+  else if(currentTab === 'account') loadAccountInfo();
 }
 
 async function loadSettings(){
@@ -1113,13 +1408,15 @@ function renderTable(){
   }
   tbody.innerHTML = list.map(a => {
     const sel = selectedIds.has(a.application_id);
+    const isRecent = recentlyChanged.has(a.application_id);
     const pubInfo = a.result_published
       ? `<span class="badge badge-pub"><i class="fas fa-check"></i> Published</span>`
       : (a.result_publish_at
           ? `<span class="badge badge-sched">⏰ ${formatDateTime(a.result_publish_at)}</span>`
           : '');
+    const trClass = (sel ? 'selected ' : '') + (isRecent ? 'row-flash ' : '');
     return `
-    <tr class="${sel ? 'selected' : ''}" data-app="${escapeHtml(a.application_id)}">
+    <tr class="${trClass}" data-app="${escapeHtml(a.application_id)}">
       <td class="chk-col">
         <input type="checkbox" ${sel ? 'checked' : ''}
                onchange="toggleSelect('${escapeHtml(a.application_id)}', this.checked)">
@@ -2216,6 +2513,164 @@ function buildDeskSlipsDocument(slipsHtml){
     <div class="grid">${slipsHtml}</div>
   </body>
   </html>`;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ACCOUNT — Change admin email & password
+   ═══════════════════════════════════════════════════════════ */
+async function loadAccountInfo(){
+  const el = document.getElementById('accCurrentEmail');
+  if(!el) return;
+
+  if(currentUser && currentUser.email){
+    el.textContent = currentUser.email;
+    return;
+  }
+  try{
+    const { data } = await sb.auth.getUser();
+    if(data?.user?.email){
+      currentUser = data.user;
+      el.textContent = data.user.email;
+    } else {
+      el.textContent = '—';
+    }
+  }catch(e){
+    el.textContent = '—';
+  }
+}
+
+async function updateAdminEmail(){
+  if(!sb){ toast('Not configured', 'error'); return; }
+
+  const newEmail   = document.getElementById('accNewEmail').value.trim();
+  const curPass    = document.getElementById('accEmailCurPass').value;
+  const curEmail   = (currentUser && currentUser.email) || '';
+
+  if(!curEmail){ toast('Session കണ്ടെത്തിയില്ല — വീണ്ടും login ചെയ്യുക', 'error'); return; }
+  if(!newEmail){ toast('പുതിയ Email നൽകുക', 'error'); return; }
+  if(!curPass){ toast('നിലവിലെ Password നൽകുക', 'error'); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)){
+    toast('Email format ശരിയല്ല', 'error'); return;
+  }
+  if(newEmail.toLowerCase() === curEmail.toLowerCase()){
+    toast('ഇതേ email ആണ് — മാറ്റമില്ല', 'error'); return;
+  }
+  if(!confirm(`Email "${curEmail}" → "${newEmail}" ആക്കണോ?\n\nമാറ്റിയ ശേഷം പുതിയ email ഉപയോഗിച്ച് login ചെയ്യേണ്ടി വരാം.`)) return;
+
+  showLoading_Account('Email മാറ്റുന്നു...', 'ദയവായി കാത്തിരിക്കുക');
+
+  try{
+    /* 1) Re-authenticate — നിലവിലെ password ശരിയാണോ? */
+    const { error: authErr } = await sb.auth.signInWithPassword({
+      email: curEmail, password: curPass
+    });
+    if(authErr) throw new Error('നിലവിലെ Password ശരിയല്ല');
+
+    /* 2) Update email */
+    const { data, error } = await sb.auth.updateUser({ email: newEmail });
+    if(error) throw error;
+
+    hideLoading_Account();
+
+    /* Clear sensitive inputs */
+    document.getElementById('accNewEmail').value = '';
+    document.getElementById('accEmailCurPass').value = '';
+
+    /* Supabase response-ൽ user.email പുതിയതാണോ പഴയതാണോ എന്ന് check */
+    const updatedEmail = data?.user?.email || '';
+    if(updatedEmail.toLowerCase() === newEmail.toLowerCase()){
+      /* Immediate change (confirm OFF) */
+      toast('✅ Email മാറ്റി — ഇപ്പോൾ login ചെയ്യേണ്ടി വരും', 'success');
+      currentUser = data.user;
+      const accEl = document.getElementById('accCurrentEmail');
+      if(accEl) accEl.textContent = updatedEmail;
+      const headerEl = document.getElementById('adminEmail');
+      if(headerEl) headerEl.textContent = updatedEmail;
+
+      setTimeout(() => {
+        toast('വീണ്ടും login ചെയ്യാൻ സമയമായി...', 'info');
+        setTimeout(() => logout(), 2500);
+      }, 2500);
+    } else {
+      /* Confirmation pending (confirm ON) */
+      toast('✅ Verification link അയച്ചു — പുതിയ email പരിശോധിക്കുക', 'success');
+      setTimeout(() => {
+        toast('ലിങ്ക് ക്ലിക്ക് ചെയ്ത ശേഷം പുതിയ email ഉപയോഗിക്കാം', 'info');
+      }, 3000);
+    }
+  }catch(err){
+    hideLoading_Account();
+    console.error('[EmailUpdate]', err);
+    toast('Error: ' + (err.message || 'Email update failed'), 'error');
+  }
+}
+
+async function updateAdminPassword(){
+  if(!sb){ toast('Not configured', 'error'); return; }
+
+  const curPass     = document.getElementById('accCurPass').value;
+  const newPass     = document.getElementById('accNewPass').value;
+  const confirmPass = document.getElementById('accConfirmPass').value;
+  const curEmail    = (currentUser && currentUser.email) || '';
+
+  if(!curEmail){ toast('Session കണ്ടെത്തിയില്ല — വീണ്ടും login ചെയ്യുക', 'error'); return; }
+  if(!curPass){ toast('നിലവിലെ Password നൽകുക', 'error'); return; }
+  if(!newPass){ toast('പുതിയ Password നൽകുക', 'error'); return; }
+  if(newPass.length < 6){
+    toast('പുതിയ Password കുറഞ്ഞത് 6 അക്ഷരം ആയിരിക്കണം', 'error'); return;
+  }
+  if(newPass !== confirmPass){
+    toast('Password രണ്ടും ഒരേപോലെ അല്ല', 'error'); return;
+  }
+  if(newPass === curPass){
+    toast('പുതിയ Password നിലവിലെതിൽ വ്യത്യസ്തമായിരിക്കണം', 'error'); return;
+  }
+
+  showLoading_Account('Password മാറ്റുന്നു...', 'ദയവായി കാത്തിരിക്കുക');
+
+  try{
+    /* 1) Re-authenticate — നിലവിലെ password ശരിയാണോ? */
+    const { error: authErr } = await sb.auth.signInWithPassword({
+      email: curEmail, password: curPass
+    });
+    if(authErr) throw new Error('നിലവിലെ Password ശരിയല്ല');
+
+    /* 2) Update password */
+    const { error } = await sb.auth.updateUser({ password: newPass });
+    if(error) throw error;
+
+    hideLoading_Account();
+
+    /* Clear inputs */
+    document.getElementById('accCurPass').value = '';
+    document.getElementById('accNewPass').value = '';
+    document.getElementById('accConfirmPass').value = '';
+
+    toast('✅ Password മാറ്റി — അടുത്ത login-ൽ പുതിയത് ഉപയോഗിക്കുക', 'success');
+  }catch(err){
+    hideLoading_Account();
+    console.error('[PasswordUpdate]', err);
+    toast('Error: ' + (err.message || 'Password update failed'), 'error');
+  }
+}
+
+/* Lightweight loading helpers (account-specific — don't touch showSection UI) */
+function showLoading_Account(title, sub){
+  const b = document.querySelector('#tab-account button.btn-primary');
+  document.querySelectorAll('#tab-account .btn-primary').forEach(b => {
+    b.disabled = true;
+    if(!b.dataset.origHtml) b.dataset.origHtml = b.innerHTML;
+    b.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> <span class="ml">' + escapeHtml(title || 'Saving...') + '</span>';
+  });
+}
+function hideLoading_Account(){
+  document.querySelectorAll('#tab-account .btn-primary').forEach(b => {
+    b.disabled = false;
+    if(b.dataset.origHtml){
+      b.innerHTML = b.dataset.origHtml;
+      delete b.dataset.origHtml;
+    }
+  });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
