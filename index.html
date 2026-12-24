@@ -895,6 +895,18 @@ footer a{color:var(--accent); font-weight:700}
       </div>
       <div class="row">
         <div class="field">
+          <label for="childName">1. കുട്ടിയുടെ പേര് <span class="req">*</span> <span class="en">Child's Name</span></label>
+          <input class="input" type="text" id="childName" name="childName"
+                 placeholder="പൂർണ്ണ പേര്" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="dobInput">2. ജനന തീയ്യതി <span class="req">*</span> <span class="en">Date of Birth</span></label>
+          <input class="input" type="date" id="dobInput" name="dob" required>
+          <div class="age-hint" id="ageHint"></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
           <label>3. ലിംഗം <span class="req">*</span> <span class="en">Gender</span></label>
           <div class="gender-row">
             <label class="gender-pill">
