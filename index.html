@@ -385,14 +385,16 @@ textarea{resize:vertical; min-height:65px}
   flex: none;
 }
 .doc-school-name{
-  font-family:'Baloo 2','Anek Malayalam',sans-serif;
-  font-size: 1.9rem;
+  font-family:'Anek Malayalam','Baloo 2',sans-serif;
+  font-size: clamp(1.15rem, 4.8vw, 1.65rem);
   font-weight: 900;
   color: #ffffff;
-  letter-spacing: .4px;
-  line-height: 1.1;
+  letter-spacing: .1px;
+  line-height: 1.18;
   margin: 0 0 .15rem;
   text-shadow: 0 3px 14px rgba(0,0,0,.35);
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 .doc-school-name-underline{
   width: 68px;
@@ -690,9 +692,13 @@ footer a{color:var(--accent); font-weight:700}
     height: 12mm !important;
   }
   .doc-school-name{
+    font-family: 'Anek Malayalam', 'Baloo 2', sans-serif !important;
     font-size: 17pt !important;
     margin-bottom: 1mm !important;
-    letter-spacing: .3px !important;
+    letter-spacing: .1px !important;
+    line-height: 1.15 !important;
+    word-break: break-word !important;
+    overflow-wrap: break-word !important;
   }
   .doc-school-name-underline{
     width: 22mm !important;
@@ -2131,9 +2137,9 @@ function buildResultHtml(d, photoUrl){
     <div class="doc-header doc-header-center">
       <div class="doc-header-logo"><img src="bsmart-logo.png" alt="b.smart" onerror="this.style.display='none'"></div>
       <div class="doc-header-text">
-        <div class="doc-school-name">${escapeHtml(CONFIG.PORTAL_BRAND)}</div>
+        <div class="doc-school-name">${escapeHtml(CONFIG.EXAM_CENTER)}</div>
         <div class="doc-school-name-underline"></div>
-        <div class="doc-header-title">${escapeHtml(stripBrandPrefix(CONFIG.EXAM_NAME, CONFIG.PORTAL_BRAND))}</div>
+        <div class="doc-header-title">${escapeHtml(CONFIG.EXAM_NAME)}</div>
         <div class="doc-header-sub">Result • Presented by ${escapeHtml(CONFIG.PRESENTED_BY)}</div>
       </div>
     </div>
