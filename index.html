@@ -443,6 +443,150 @@ textarea{resize:vertical; min-height:65px}
 .result-banner.not-qualified .result-status{color:#C0392B}
 .result-rank{font-size:.9rem; font-weight:700; color:var(--muted)}
 
+/* ═══ Result page enhancements ═══ */
+.result-hero{
+  display:flex; align-items:center; gap:1rem;
+  padding:1.1rem 1.2rem; border-radius:16px;
+  margin:1rem 0; border:2px solid;
+  position:relative; overflow:hidden;
+}
+.result-hero::before{
+  content:''; position:absolute; top:-40%; right:-30%;
+  width:200px; height:200px; border-radius:50%;
+  background:radial-gradient(circle, rgba(255,255,255,.35), transparent 70%);
+  pointer-events:none;
+}
+.result-hero.qualified{ background:linear-gradient(135deg,#E6FBF3 0%, #F0FFF9 100%); border-color:#00B894; }
+.result-hero.waiting{ background:linear-gradient(135deg,#FFF4E0 0%, #FFF9EE 100%); border-color:#FFB347; }
+.result-hero.not-qualified{ background:linear-gradient(135deg,#FFEAEA 0%, #FFF5F5 100%); border-color:#FF6B6B; }
+.result-hero-icon{
+  width:64px; height:64px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  color:#fff; font-size:1.7rem; flex-shrink:0;
+  position:relative; z-index:1;
+  box-shadow:0 8px 22px rgba(0,0,0,.18);
+}
+.result-hero.qualified .result-hero-icon{ background:linear-gradient(135deg,#00B894,#55EFC4); box-shadow:0 8px 22px rgba(0,184,148,.4); }
+.result-hero.waiting .result-hero-icon{ background:linear-gradient(135deg,#FFB347,#FFD79A); box-shadow:0 8px 22px rgba(255,179,71,.4); }
+.result-hero.not-qualified .result-hero-icon{ background:linear-gradient(135deg,#FF6B6B,#FF9B9B); box-shadow:0 8px 22px rgba(255,107,107,.4); }
+.result-hero-body{ flex:1; min-width:0; position:relative; z-index:1; }
+.result-hero-title{
+  font-family:'Baloo 2','Anek Malayalam',sans-serif;
+  font-size:1.6rem; font-weight:900; line-height:1.1;
+  margin:0 0 .25rem;
+}
+.result-hero.qualified .result-hero-title{ color:#007A5E; }
+.result-hero.waiting .result-hero-title{ color:#B6771A; }
+.result-hero.not-qualified .result-hero-title{ color:#C0392B; }
+.result-hero-meta{
+  font-size:.82rem; color:var(--muted);
+  font-weight:600; line-height:1.4;
+  font-family:'Anek Malayalam','Poppins',sans-serif;
+}
+
+/* Stats grid */
+.result-stats-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:.6rem; margin:1rem 0; }
+.result-stat{
+  background:linear-gradient(135deg,#F9FDFE,#F2FBFD);
+  border:2px solid var(--border); border-radius:12px;
+  padding:.75rem .4rem; text-align:center;
+  position:relative; overflow:hidden;
+}
+.result-stat::before{
+  content:''; position:absolute; top:0; left:0; right:0;
+  height:3px; background:linear-gradient(90deg,var(--primary),var(--primary-light));
+}
+.result-stat-label{
+  font-size:.62rem; font-weight:700; color:var(--muted);
+  text-transform:uppercase; letter-spacing:.5px;
+  margin-bottom:.35rem;
+  font-family:'Anek Malayalam','Poppins',sans-serif;
+}
+.result-stat-value{ font-family:'Baloo 2',sans-serif; font-size:1.35rem; font-weight:800; line-height:1; }
+.result-stat-value.primary{ color:var(--primary-dark); }
+.result-stat-value.accent{ color:var(--accent); }
+.result-stat-value.grade-a{ color:#00B894; }
+.result-stat-value.grade-b{ color:#009FB7; }
+.result-stat-value.grade-c{ color:#FFB347; }
+.result-stat-value.grade-d{ color:#FF8A3D; }
+.result-stat-value.grade-f{ color:#C0392B; }
+.result-stat-sub{ font-size:.6rem; color:var(--muted); margin-top:.2rem; font-weight:600; }
+
+/* Score table */
+.result-score-table{
+  width:100%; border-collapse:collapse;
+  margin:.4rem 0 .8rem; font-size:.83rem;
+  border-radius:10px; overflow:hidden;
+  border:1px solid var(--border);
+}
+.result-score-table thead th{
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  color:#fff; padding:.65rem .7rem;
+  font-weight:700; text-align:left;
+  font-size:.7rem; text-transform:uppercase; letter-spacing:.4px;
+}
+.result-score-table thead th:not(:first-child){ text-align:center; }
+.result-score-table tbody td{
+  padding:.55rem .7rem; border-top:1px solid var(--border); vertical-align:middle;
+}
+.result-score-table tbody td:not(:first-child){ text-align:center; }
+.result-score-table tbody tr:nth-child(even){ background:#F9FDFE; }
+.result-score-table tbody tr.total-row{
+  background:linear-gradient(135deg,#FFF9EE,#FFF2D9);
+  border-top:2px solid var(--accent); font-weight:800;
+}
+.result-score-table tbody tr.total-row td{
+  color:var(--primary-dark); font-size:.88rem; padding:.65rem .7rem;
+}
+.result-score-pct{
+  display:inline-block; padding:.12rem .5rem; border-radius:6px;
+  font-size:.68rem; font-weight:700;
+  background:#E6F6F9; color:var(--primary-dark);
+}
+.result-score-pct.high{ background:#E6FBF3; color:#007A5E; }
+.result-score-pct.low{ background:#FFEAEA; color:#C0392B; }
+
+/* Verify strip */
+.result-verify{
+  display:flex; gap:.9rem; align-items:center;
+  padding:.8rem 1rem; margin:1rem 0;
+  background:linear-gradient(135deg,#F9FDFE,#F2FBFD);
+  border:1.5px dashed var(--border); border-radius:12px;
+}
+.result-verify-qr{
+  width:76px; height:76px; flex-shrink:0;
+  padding:4px; background:#fff;
+  border:1px solid var(--border); border-radius:8px;
+}
+.result-verify-qr img{ width:100%; height:100%; display:block; border-radius:4px; }
+.result-verify-text{ flex:1; min-width:0; }
+.result-verify-title{
+  font-size:.82rem; font-weight:800;
+  color:var(--primary-dark); margin:0 0 .25rem;
+  font-family:'Anek Malayalam','Poppins',sans-serif;
+  display:flex; align-items:center; gap:.35rem;
+}
+.result-verify-title i{ color:var(--mint); font-size:.78rem; }
+.result-verify-desc{
+  font-size:.72rem; color:var(--muted);
+  margin:0; line-height:1.55;
+  font-family:'Anek Malayalam','Poppins',sans-serif;
+}
+.result-verify-desc strong{
+  color:var(--primary-dark);
+  font-family:'Courier New',monospace;
+  letter-spacing:.5px;
+}
+
+/* Publish date footer */
+.result-publish-date{
+  font-size:.68rem; color:var(--muted);
+  text-align:center; margin-top:.6rem;
+  padding-top:.55rem;
+  border-top:1px dashed var(--border);
+  font-weight:600;
+  font-family:'Anek Malayalam','Poppins',sans-serif;
+}
 .doc-note{background:#FFF9EE; border-left:4px solid var(--accent); border-radius:10px;
   padding:.9rem 1rem; margin:1rem 0; font-size:.85rem; line-height:1.7; color:#7A5A00}
 .doc-actions{display:flex; gap:.6rem; justify-content:center; margin-top:1.2rem; flex-wrap:wrap}
@@ -772,6 +916,33 @@ footer a{color:var(--accent); font-weight:700}
   .result-status{ font-size:15pt !important; }
   .result-rank{ font-size:9pt !important; }
 
+  /* Result enhancements print */
+  .result-hero{ padding:3mm !important; margin:2mm 0 !important; gap:3mm !important; border-radius:0 !important; page-break-inside:avoid !important; }
+  .result-hero::before{ display:none !important; }
+  .result-hero-icon{ width:12mm !important; height:12mm !important; font-size:14pt !important; }
+  .result-hero-title{ font-size:14pt !important; margin-bottom:1mm !important; }
+  .result-hero-meta{ font-size:8pt !important; }
+
+  .result-stats-grid{ grid-template-columns:repeat(4,1fr) !important; gap:1.5mm !important; margin:2mm 0 !important; page-break-inside:avoid !important; }
+  .result-stat{ padding:1.5mm 1mm !important; border-radius:0 !important; }
+  .result-stat::before{ height:.5mm !important; }
+  .result-stat-label{ font-size:6pt !important; margin-bottom:.5mm !important; }
+  .result-stat-value{ font-size:11pt !important; }
+  .result-stat-sub{ font-size:5.5pt !important; margin-top:.3mm !important; }
+
+  .result-score-table{ font-size:8pt !important; margin:2mm 0 !important; }
+  .result-score-table thead th{ padding:1mm 1.5mm !important; font-size:7pt !important; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+  .result-score-table tbody td{ padding:1mm 1.5mm !important; font-size:8pt !important; }
+  .result-score-table tbody tr.total-row td{ font-size:8.5pt !important; padding:1.2mm 1.5mm !important; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+  .result-score-pct{ font-size:6.5pt !important; padding:.3mm 1mm !important; }
+
+  .result-verify{ padding:2mm !important; margin:2mm 0 !important; gap:2mm !important; border-radius:0 !important; page-break-inside:avoid !important; }
+  .result-verify-qr{ width:16mm !important; height:16mm !important; padding:.8mm !important; border-radius:0 !important; }
+  .result-verify-title{ font-size:8pt !important; margin-bottom:.5mm !important; }
+  .result-verify-desc{ font-size:6.5pt !important; }
+
+  .result-publish-date{ font-size:6.5pt !important; margin-top:1.5mm !important; padding-top:1mm !important; }
+
   table{ page-break-inside:auto !important; }
   tr, img, .exam-box, .doc-note, .doc-photo-row,
   .doc-section-title, .result-banner, .doc-info-item{
@@ -830,6 +1001,15 @@ footer a{color:var(--accent); font-weight:700}
   background: #FFEAEA !important;
   border-color: #FF6B6B !important;
 }
+.pdf-mode .result-hero{ border-radius:8px !important; page-break-inside:avoid; }
+.pdf-mode .result-hero::before{ display:none !important; }
+.pdf-mode .result-hero.qualified{ background:#E6FBF3 !important; border-color:#00B894 !important; }
+.pdf-mode .result-hero.waiting{ background:#FFF4E0 !important; border-color:#FFB347 !important; }
+.pdf-mode .result-hero.not-qualified{ background:#FFEAEA !important; border-color:#FF6B6B !important; }
+.pdf-mode .result-stat{ page-break-inside:avoid; }
+.pdf-mode .result-score-table{ page-break-inside:avoid; }
+.pdf-mode .result-score-table tr{ page-break-inside:avoid; }
+.pdf-mode .result-verify{ page-break-inside:avoid; }
 .pdf-mode table{ page-break-inside: avoid; }
 .pdf-mode tr{ page-break-inside: avoid; }
 .pdf-mode .doc-actions{ display: none !important; }
@@ -2102,11 +2282,210 @@ async function handleResult(e){
 
 function buildResultHtml(d, photoUrl){
   const statusMap = {
-    'QUALIFIED':     { cls:'qualified',     text:'QUALIFIED 🎉',  note:'അഭിനന്ദനങ്ങൾ! സ്കോളർഷിപ്പിന് അർഹത നേടിയിരിക്കുന്നു.' },
-    'WAITING LIST':  { cls:'waiting',       text:'WAITING LIST',  note:'വെയിറ്റിംഗ് ലിസ്റ്റിൽ ആണ്.' },
-    'NOT QUALIFIED': { cls:'not-qualified', text:'NOT QUALIFIED', note:'ക്ഷമിക്കണം, സ്കോളർഷിപ്പിന് അർഹത നേടിയില്ല. പിന്നീട് ശ്രമിക്കാം.' }
+    'QUALIFIED': {
+      cls: 'qualified',
+      icon: 'fa-trophy',
+      title: 'QUALIFIED',
+      meta: 'അഭിനന്ദനങ്ങൾ!',
+      note: 'അഭിനന്ദനങ്ങൾ! സ്കോളർഷിപ്പിന് അർഹത നേടിയിരിക്കുന്നു.'
+    },
+    'WAITING LIST': {
+      cls: 'waiting',
+      icon: 'fa-hourglass-half',
+      title: 'WAITING LIST',
+      meta: 'റിസൾട്ട് പ്രസിദ്ധീകരിച്ചിട്ടില്ല.',
+      note: ' വറിസൾട്ട് പ്രസിദ്ധീകരിച്ചിട്ടില്ല,പിന്നീട് ശ്രമിക്കുക'
+    },
+    'NOT QUALIFIED': {
+      cls: 'not-qualified',
+      icon: 'fa-circle-info',
+      title: 'NOT QUALIFIED',
+      meta: 'സ്കോളർഷിപ്പിന് യോഗ്യത ലഭിച്ചിട്ടില്ല',
+      note: 'ക്ഷമിക്കണം, ഈ വർഷം യോഗ്യത ലഭിച്ചിട്ടില്ല, '
+    }
   };
-  const st = statusMap[d.result] || { cls:'waiting', text:d.result || '—', note:'' };
+  const st = statusMap[d.result] || {
+    cls: 'waiting',
+    icon: 'fa-circle-question',
+    title: d.result || '—',
+    meta: '',
+    note: ''
+  };
+
+  /* Total max marks — SUBJECTS-ൽ നിന്ന് */
+  let totalMax = 0;
+  if(SUBJECTS.length){
+    totalMax = SUBJECTS.reduce((s, x) => s + (parseFloat(x.max_marks) || 0), 0);
+  }
+  const obtained = (d.total_marks != null) ? parseFloat(d.total_marks) : null;
+  let pct = null;
+  if(totalMax > 0 && obtained != null){
+    pct = (obtained / totalMax) * 100;
+  }
+  const pctStr = (pct != null) ? pct.toFixed(1) + '%' : '—';
+
+  /* Grade (informational — %-based) */
+  let grade = '—';
+  let gradeClass = 'primary';
+  if(pct != null){
+    if(pct >= 90){ grade = 'A+'; gradeClass = 'grade-a'; }
+    else if(pct >= 80){ grade = 'A'; gradeClass = 'grade-a'; }
+    else if(pct >= 70){ grade = 'B+'; gradeClass = 'grade-b'; }
+    else if(pct >= 60){ grade = 'B'; gradeClass = 'grade-b'; }
+    else if(pct >= 50){ grade = 'C'; gradeClass = 'grade-c'; }
+    else if(pct >= 40){ grade = 'D'; gradeClass = 'grade-d'; }
+    else { grade = 'F'; gradeClass = 'grade-f'; }
+  }
+
+  /* Subject-wise score table with totals */
+  let scoresHtml = '';
+  if(d.scores && Object.keys(d.scores).length && SUBJECTS.length){
+    let subtotal = 0;
+    let subtotalMax = 0;
+    const rows = SUBJECTS.map(s => {
+      const v = d.scores[s.id];
+      if(v === undefined || v === null) return '';
+      const val = parseFloat(v) || 0;
+      const max = parseFloat(s.max_marks) || 0;
+      subtotal += val;
+      subtotalMax += max;
+      const p = max > 0 ? (val / max) * 100 : 0;
+      const pctCls = p >= 60 ? 'high' : (p < 40 ? 'low' : '');
+      return `<tr>
+        <td>${escapeHtml(s.name)}</td>
+        <td><b>${val}</b> / ${max}</td>
+        <td><span class="result-score-pct ${pctCls}">${p.toFixed(0)}%</span></td>
+      </tr>`;
+    }).join('');
+    if(rows){
+      const totalPct = subtotalMax > 0 ? ((subtotal / subtotalMax) * 100).toFixed(1) + '%' : '—';
+      scoresHtml = `
+        <div class="doc-section-title">Subject-wise Scores</div>
+        <table class="result-score-table">
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Marks</th>
+              <th>%</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows}
+            <tr class="total-row">
+              <td>Total</td>
+              <td>${subtotal} / ${subtotalMax}</td>
+              <td>${totalPct}</td>
+            </tr>
+          </tbody>
+        </table>`;
+    }
+  }
+
+  /* Verification QR — same payload as hall ticket/desk slip */
+  const qrPayload = [d.application_id, d.child_name, d.date_of_birth, d.mobile].join('|');
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&margin=2&data=${encodeURIComponent(qrPayload)}`;
+
+  /* Publish date */
+  let publishDateHtml = '';
+  if(d.result_publish_at){
+    try{
+      const pdt = new Date(d.result_publish_at);
+      if(!isNaN(pdt)){
+        const pad = n => String(n).padStart(2, '0');
+        let h = pdt.getHours();
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        const str = `${pad(pdt.getDate())}-${pad(pdt.getMonth()+1)}-${pdt.getFullYear()} • ${h}:${pad(pdt.getMinutes())} ${ampm}`;
+        publishDateHtml = `<div class="result-publish-date">📢 ഫലം പ്രഖ്യാപിച്ചത്: ${escapeHtml(str)}</div>`;
+      }
+    }catch(e){}
+  }
+
+  return `
+  <div class="doc-container" id="resultDoc">
+    <div class="doc-header doc-header-center">
+      <div class="doc-header-logo"><img src="bsmart-logo.png" alt="b.smart" onerror="this.style.display='none'"></div>
+      <div class="doc-header-text">
+        <div class="doc-school-name">${escapeHtml(CONFIG.EXAM_CENTER)}</div>
+        <div class="doc-school-name-underline"></div>
+        <div class="doc-header-title">${escapeHtml(CONFIG.EXAM_NAME)}</div>
+        <div class="doc-header-sub">Result • Presented by ${escapeHtml(CONFIG.PRESENTED_BY)}</div>
+      </div>
+    </div>
+    <div class="doc-body">
+      <div class="doc-photo-row">
+        <div class="doc-info-grid">
+          <div class="doc-info-item"><div class="doc-info-label">Application ID</div><div class="doc-info-value">${escapeHtml(d.application_id)}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Student Name</div><div class="doc-info-value">${escapeHtml(d.child_name)}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Date of Birth</div><div class="doc-info-value">${formatDate(d.date_of_birth)}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Mobile</div><div class="doc-info-value">${escapeHtml(d.mobile)}</div></div>
+          ${d.class_name ? `<div class="doc-info-item"><div class="doc-info-label">Class</div><div class="doc-info-value">${escapeHtml(d.class_name)}</div></div>` : ''}
+          ${d.ward ? `<div class="doc-info-item"><div class="doc-info-label">Ward</div><div class="doc-info-value">${escapeHtml(d.ward)}</div></div>` : ''}
+        </div>
+        <div class="doc-photo">
+          ${photoUrl ? `<img src="${escapeHtml(photoUrl)}" alt="Photo">` : '<i class="fas fa-user" style="font-size:2rem;color:#ccc"></i>'}
+        </div>
+      </div>
+
+      <div class="result-hero ${st.cls}">
+        <div class="result-hero-icon"><i class="fas ${st.icon}"></i></div>
+        <div class="result-hero-body">
+          <div class="result-hero-title">${escapeHtml(st.title)}</div>
+          <div class="result-hero-meta">${escapeHtml(st.meta)}</div>
+        </div>
+      </div>
+
+      <div class="result-stats-grid">
+        <div class="result-stat">
+          <div class="result-stat-label">Total Score</div>
+          <div class="result-stat-value accent">${obtained != null ? escapeHtml(String(obtained)) : '—'}</div>
+          <div class="result-stat-sub">${totalMax > 0 ? 'of ' + totalMax : '—'}</div>
+        </div>
+        <div class="result-stat">
+          <div class="result-stat-label">Percentage</div>
+          <div class="result-stat-value primary">${pctStr}</div>
+          <div class="result-stat-sub">${pct != null ? 'overall' : '—'}</div>
+        </div>
+        <div class="result-stat">
+          <div class="result-stat-label">Rank</div>
+          <div class="result-stat-value primary">${d.rank ? '#' + escapeHtml(String(d.rank)) : '—'}</div>
+          <div class="result-stat-sub">merit</div>
+        </div>
+        <div class="result-stat">
+          <div class="result-stat-label">Grade</div>
+          <div class="result-stat-value ${gradeClass}">${grade}</div>
+          <div class="result-stat-sub">${pct != null ? 'based on %' : '—'}</div>
+        </div>
+      </div>
+
+      ${scoresHtml}
+
+      <div class="result-verify">
+        <div class="result-verify-qr">
+          <img src="${qrUrl}" alt="QR Verify">
+        </div>
+        <div class="result-verify-text">
+          <div class="result-verify-title">
+            <i class="fas fa-shield-halved"></i> Verified Document
+          </div>
+          <div class="result-verify-desc">
+            Scan QR code to verify online<br>
+            <strong>${escapeHtml(d.application_id)}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="doc-note ml"><b>📌 കുറിപ്പ്:</b><br>${escapeHtml(st.note)}</div>
+
+      ${publishDateHtml}
+    </div>
+  </div>
+  <div class="doc-actions no-print">
+    <button class="doc-btn doc-btn-print" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
+    <button class="doc-btn doc-btn-pdf" onclick="downloadPdf('resultDoc', 'Result-${escapeHtml(d.application_id)}.pdf')"><i class="fas fa-file-pdf"></i> PDF</button>
+    <button class="doc-btn doc-btn-cancel" onclick="document.getElementById('resultOutput').style.display='none'"><i class="fas fa-times"></i> Close</button>
+  </div>`;
+}
 
   // Show subject-wise scores if available
   let scoresHtml = '';
