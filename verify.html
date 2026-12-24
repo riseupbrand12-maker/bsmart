@@ -10,7 +10,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Poppins:wght@400;500;600;700&family=Anek+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -22,14 +22,15 @@
   --mint:#00B894; --mint-light:#55EFC4; --coral:#FF6B6B;
   --bg:#F4FAFC; --card:#FFFFFF; --text:#22313F; --muted:#607D8B;
   --border:#DCEEF2; --transition:all .3s ease;
+  --ml-font:'Anek Malayalam','Poppins',sans-serif;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{margin:0; font-family:'Poppins','Anek Malayalam',sans-serif;
+body{margin:0; font-family:var(--ml-font);
   background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden}
-.ml{font-family:'Anek Malayalam','Poppins',sans-serif}
-h1,h2,h3{font-family:'Baloo 2','Anek Malayalam',sans-serif}
-button{font-family:inherit; cursor:pointer}
+.ml{font-family:var(--ml-font)}
+h1,h2,h3{font-family:var(--ml-font)}
+button{font-family:var(--ml-font); cursor:pointer}
 
 /* ERROR OVERLAY */
 #errorOverlay{position:fixed; top:0; left:0; right:0; z-index:99999;
@@ -97,7 +98,7 @@ button{font-family:inherit; cursor:pointer}
 .mi-attend{background:linear-gradient(135deg,var(--accent),var(--accent-2))}
 .mode-title{
   font-size:1.15rem; font-weight:800; color:var(--primary-dark);
-  margin-bottom:.3rem; font-family:'Anek Malayalam','Poppins',sans-serif;
+  margin-bottom:.3rem; font-family:var(--ml-font);
 }
 .mode-desc{font-size:.82rem; color:var(--muted); line-height:1.5}
 
@@ -145,7 +146,7 @@ button{font-family:inherit; cursor:pointer}
   margin-bottom:.5rem; min-height:50px;
   display:flex; align-items:center; justify-content:center;
   gap:.5rem; transition:var(--transition);
-  font-family:'Poppins','Anek Malayalam',sans-serif;
+  font-family:var(--ml-font);
 }
 .scan-btn:active{transform:scale(.98)}
 .scan-btn.stop{background:#FFEAEA; color:#C0392B; border:1.5px solid #FFC9C9}
@@ -169,7 +170,7 @@ button{font-family:inherit; cursor:pointer}
 }
 .manual-input{
   width:100%; padding:.8rem 1rem; font-size:16px;
-  font-family:'Poppins','Anek Malayalam',sans-serif;
+  font-family:var(--ml-font);
   border:2px solid var(--border); border-radius:12px;
   background:#F9FDFE; outline:none; transition:var(--transition);
   text-transform:uppercase; letter-spacing:.5px;
@@ -178,6 +179,22 @@ button{font-family:inherit; cursor:pointer}
 .manual-input:focus{
   border-color:var(--primary); background:#fff;
   box-shadow:0 0 0 4px rgba(0,122,142,.12);
+}
+
+/* ═══ LOGIN INPUTS — allow lowercase (no uppercase transform) ═══ */
+#loginEmail, #loginPassword {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+  font-family: var(--ml-font);
+}
+#loginEmail::placeholder, #loginPassword::placeholder {
+  color: #A5BBC2;
+  font-style: italic;
+  font-weight: 400;
+  font-size: .86rem;
+  letter-spacing: .2px;
+  text-transform: none;
 }
 
 /* Result card */
@@ -202,7 +219,7 @@ button{font-family:inherit; cursor:pointer}
 .result-icon{font-size:2.5rem; margin-bottom:.4rem; display:block; line-height:1}
 .result-title{
   font-size:1.3rem; font-weight:800; margin:0;
-  font-family:'Baloo 2','Anek Malayalam',sans-serif;
+  font-family:var(--ml-font);
 }
 .result-sub{font-size:.82rem; opacity:.95; margin:.3rem 0 0; font-weight:600}
 
@@ -224,15 +241,15 @@ button{font-family:inherit; cursor:pointer}
 .student-meta{flex:1; min-width:0}
 .student-meta h3{
   margin:0 0 .3rem; font-size:1.1rem; color:var(--primary-dark);
-  line-height:1.2; font-family:'Anek Malayalam','Poppins',sans-serif;
+  line-height:1.2; font-family:var(--ml-font);
 }
 .student-id{
-  font-family:'Baloo 2',monospace; font-size:.82rem; font-weight:800;
+  font-family:var(--ml-font); font-size:.82rem; font-weight:800;
   color:var(--accent); letter-spacing:.5px; margin-bottom:.4rem;
 }
 .student-detail{
   font-size:.82rem; color:var(--muted); line-height:1.7;
-  font-family:'Anek Malayalam','Poppins',sans-serif;
+  font-family:var(--ml-font);
 }
 .student-detail b{color:var(--primary-dark); font-weight:700}
 
@@ -270,7 +287,7 @@ button{font-family:inherit; cursor:pointer}
 }
 .attendance-value{
   font-size:.9rem; font-weight:800; color:var(--primary-dark);
-  font-family:'Anek Malayalam','Poppins',sans-serif;
+  font-family:var(--ml-font);
 }
 .attendance-time{font-size:.72rem; color:var(--muted); margin-top:.25rem}
 
@@ -279,7 +296,7 @@ button{font-family:inherit; cursor:pointer}
   font-weight:800; font-size:.95rem; min-height:52px;
   display:flex; align-items:center; justify-content:center;
   gap:.55rem; transition:var(--transition);
-  font-family:'Baloo 2','Anek Malayalam',sans-serif;
+  font-family:var(--ml-font);
 }
 .action-btn:active{transform:scale(.98)}
 .action-btn.mark{
@@ -311,12 +328,12 @@ button{font-family:inherit; cursor:pointer}
 .modal-title{
   font-size:1.2rem; font-weight:800; color:var(--primary-dark);
   text-align:center; margin:0 0 .3rem;
-  font-family:'Anek Malayalam','Poppins',sans-serif;
+  font-family:var(--ml-font);
 }
 .modal-sub{
   text-align:center; color:var(--muted); font-size:.82rem;
   margin-bottom:1.2rem;
-  font-family:'Anek Malayalam','Poppins',sans-serif;
+  font-family:var(--ml-font);
 }
 .modal-err{
   background:#FFEAEA; color:#C0392B; padding:.6rem .9rem;
@@ -336,7 +353,7 @@ button{font-family:inherit; cursor:pointer}
   transition:all .3s ease; z-index:200;
   box-shadow:0 10px 30px rgba(0,0,0,.25);
   max-width:90vw; text-align:center;
-  font-family:'Anek Malayalam','Poppins',sans-serif;
+  font-family:var(--ml-font);
 }
 .toast.show{transform:translateX(-50%) translateY(0); opacity:1}
 .toast.error{background:#C0392B}
@@ -350,7 +367,8 @@ button{font-family:inherit; cursor:pointer}
   .vh-brand h1{font-size:.92rem}
   .result-title{font-size:1.15rem}
 }
-/* ═══ Continuous mode overlay ═══ */
+
+/* Continuous mode overlay */
 .scan-overlay{
   position:absolute; inset:0; display:none;
   align-items:center; justify-content:center;
@@ -372,25 +390,25 @@ button{font-family:inherit; cursor:pointer}
 .scan-overlay-icon.checking{color:#607D8B}
 .scan-overlay-title{
   font-size:1.05rem; font-weight:800; margin:0 0 .3rem;
-  color:var(--primary-dark); font-family:'Anek Malayalam','Poppins',sans-serif;
+  color:var(--primary-dark); font-family:var(--ml-font);
 }
 .scan-overlay-name{
   font-size:1.15rem; font-weight:900; margin:.3rem 0;
-  color:#000; font-family:'Anek Malayalam','Poppins',sans-serif;
+  color:#000; font-family:var(--ml-font);
   line-height:1.2;
 }
 .scan-overlay-id{
-  font-size:.78rem; font-family:'Courier New',monospace;
+  font-size:.78rem; font-family:var(--ml-font);
   font-weight:700; color:#FF6600; margin-bottom:.4rem;
   letter-spacing:.5px;
 }
 .scan-overlay-sub{
   font-size:.78rem; color:var(--muted);
-  font-family:'Anek Malayalam','Poppins',sans-serif;
+  font-family:var(--ml-font);
   line-height:1.5;
 }
 
-/* ═══ Fast Mode toggle ═══ */
+/* Fast Mode toggle */
 .continuous-toggle{
   display:flex; align-items:center; justify-content:space-between;
   gap:.7rem; padding:.7rem .9rem; margin-bottom:.6rem;
@@ -401,11 +419,11 @@ button{font-family:inherit; cursor:pointer}
 .continuous-toggle-info i{color:var(--accent); font-size:1rem; flex-shrink:0}
 .continuous-toggle-label{
   font-weight:800; font-size:.85rem; color:var(--primary-dark);
-  font-family:'Anek Malayalam','Poppins',sans-serif;
+  font-family:var(--ml-font);
 }
 .continuous-toggle-desc{
   font-size:.7rem; color:var(--muted); margin-top:1px;
-  font-family:'Anek Malayalam','Poppins',sans-serif;
+  font-family:var(--ml-font);
 }
 .continuous-switch{position:relative; width:48px; height:26px; flex-shrink:0}
 .continuous-switch input{opacity:0; width:0; height:0; position:absolute}
@@ -530,10 +548,11 @@ button{font-family:inherit; cursor:pointer}
     <p class="modal-sub">ഹാജർ രേഖപ്പെടുത്താൻ login ചെയ്യുക</p>
     <div class="modal-err" id="loginErr"></div>
     <input class="manual-input" type="email" id="loginEmail"
-           placeholder="Email" autocomplete="email"
+           placeholder="staff@example.com" autocomplete="email"
+           autocapitalize="none" autocorrect="off" spellcheck="false"
            onkeydown="if(event.key==='Enter'){ event.preventDefault(); doLogin(); }">
     <input class="manual-input" type="password" id="loginPassword"
-           placeholder="Password" autocomplete="current-password"
+           placeholder="••••••••" autocomplete="current-password"
            onkeydown="if(event.key==='Enter'){ event.preventDefault(); doLogin(); }">
     <button class="scan-btn primary" onclick="doLogin()">
       <i class="fas fa-sign-in-alt"></i> <span>Login</span>
@@ -547,9 +566,7 @@ button{font-family:inherit; cursor:pointer}
 <div class="toast" id="toast"></div>
 
 <script>
-/* ═══════════════════════════════════════════════════════════
-   ERROR HANDLER
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ ERROR HANDLER ═══ */
 function showError(msg){
   const o = document.getElementById('errorOverlay');
   const t = document.getElementById('errorText');
@@ -563,9 +580,7 @@ window.addEventListener('error', e => {
   showError(e.message + ' @ ' + (e.filename||'').split('/').pop() + ':' + e.lineno);
 });
 
-/* ═══════════════════════════════════════════════════════════
-   CONFIG + SUPABASE CLIENT (variable "sb" — NOT "supabase")
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ CONFIG + SUPABASE CLIENT ═══ */
 const CONFIG = {
   SUPABASE_URL: 'https://nxtjmwboqsthnktfrolt.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_gnv155eL0C2s_VCtTZ0MvQ_jpuP2n6z'
@@ -589,25 +604,20 @@ try {
 }
 if (initError) showError('⚠ ' + initError);
 
-/* ═══════════════════════════════════════════════════════════
-   STATE
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ STATE ═══ */
 let scanner = null;
 let scanning = false;
-let currentMode = 'verify';  // 'verify' | 'attendance'
+let currentMode = 'verify';
 let currentUser = null;
 let lastResult = null;
 let manualFallbackOpen = false;
 
-/* Scanner state — bug fix + continuous mode */
-let scanLock = false;            // debounce during processing
-let lastScannedText = '';        // same-QR ignore
+let scanLock = false;
+let lastScannedText = '';
 let lastScanTime = 0;
-let continuousMode = false;      // Fast Mode
+let continuousMode = false;
 
-/* ═══════════════════════════════════════════════════════════
-   SESSION CHECK
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ SESSION CHECK ═══ */
 (async () => {
   if (!sb) return;
   try {
@@ -632,9 +642,7 @@ function updateAuthBadge(){
   }
 }
 
-/* ═══════════════════════════════════════════════════════════
-   MODE SWITCH
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ MODE SWITCH ═══ */
 function setMode(mode){
   currentMode = mode;
   const badge = document.getElementById('modeBadge');
@@ -655,9 +663,7 @@ function requestAttendanceMode(){
   setTimeout(() => document.getElementById('loginEmail').focus(), 250);
 }
 
-/* ═══════════════════════════════════════════════════════════
-   LOGIN
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ LOGIN ═══ */
 async function doLogin(){
   if(!sb){ alert('Supabase not configured'); return; }
   const email = document.getElementById('loginEmail').value.trim();
@@ -693,9 +699,7 @@ function closeLogin(){
   document.getElementById('loginPassword').value = '';
 }
 
-/* ═══════════════════════════════════════════════════════════
-   SCREENS
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ SCREENS ═══ */
 const SCREENS = ['screenMode','screenScan','screenManual','screenResult'];
 function showScreen(id){
   SCREENS.forEach(s => {
@@ -711,9 +715,7 @@ function backToMode(){
   manualFallbackOpen = false;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   SCANNER — FIXED + CONTINUOUS MODE
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ SCANNER ═══ */
 function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
 
 function toggleContinuousMode(enabled){
@@ -721,7 +723,7 @@ function toggleContinuousMode(enabled){
   const toggle = document.getElementById('continuousToggle');
   if(toggle){
     toggle.checked = continuousMode;
-    toggle.dataset.userTouched = '1';   /* user-ന്റെ തിരഞ്ഞെടുപ്പ് */
+    toggle.dataset.userTouched = '1';
   }
   console.log('[Fast Mode]', continuousMode);
 }
@@ -730,11 +732,9 @@ async function startScanner(mode){
   setMode(mode);
   showScreen('screenScan');
 
-  /* Sync toggle-ഉം state-ഉം */
   const toggle = document.getElementById('continuousToggle');
   if(toggle){
     if(!toggle.dataset.userTouched){
-      /* Attendance → default ON, Verify → default OFF */
       continuousMode = (mode === 'attendance');
       toggle.checked = continuousMode;
     } else {
@@ -749,25 +749,21 @@ async function startScanner(mode){
       : 'QR കോഡ് ഫ്രെയിമിൽ കാണിക്കുക';
   }
 
-  /* 1) പഴയ scanner ഉണ്ടെങ്കിൽ ശരിയായി stop + camera release */
   if(scanner){
     await stopScanner();
     await sleep(300);
   }
 
-  /* 2) Library check */
   if(typeof Html5Qrcode === 'undefined'){
     toast('📷 QR library load ആയില്ല. Manual ID ഉപയോഗിക്കുക', 'error');
     showManualEntry();
     return;
   }
 
-  /* 3) Clean stale DOM */
   const readerEl = document.getElementById('qrReader');
   if(!readerEl) return;
   readerEl.innerHTML = '';
 
-  /* 4) Fresh instance */
   scanner = new Html5Qrcode('qrReader');
   scanLock = false;
 
@@ -801,7 +797,6 @@ async function startScanner(mode){
 }
 
 async function stopScanner(){
-  /* ബഗ് fix: `scanning` flag-നെ ആശ്രയിക്കാതെ, scanner ഉണ്ടെങ്കിൽ എപ്പോഴും stop ചെയ്യുക */
   if(!scanner){
     scanning = false;
     return;
@@ -821,7 +816,6 @@ async function stopScanner(){
 function onScanSuccess(decodedText){
   if(!scanning || scanLock) return;
 
-  /* Same QR 3 സെക്കൻഡിനുള്ളിൽ വീണ്ടും വന്നാൽ ignore */
   const now = Date.now();
   if(decodedText === lastScannedText && now - lastScanTime < 3000) return;
   lastScannedText = decodedText;
@@ -831,19 +825,15 @@ function onScanSuccess(decodedText){
   if(navigator.vibrate) navigator.vibrate(80);
 
   if(continuousMode){
-    /* Continuous — camera ON, overlay-ൽ result */
     verifyQrContinuous(decodedText);
   } else {
-    /* One-at-a-time — stop camera → full result screen */
     stopScanner().then(() => verifyQR(decodedText));
   }
 }
 
-function onScanError(err){ /* per-frame errors ignore */ }
+function onScanError(err){ /* ignore */ }
 
-/* ═══════════════════════════════════════════════════════════
-   CONTINUOUS VERIFY — camera keeps running
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ CONTINUOUS VERIFY ═══ */
 async function verifyQrContinuous(qrData){
   showScanOverlay('checking', {});
 
@@ -873,7 +863,6 @@ async function verifyQrContinuous(qrData){
       return;
     }
 
-    /* Staff login ഉണ്ടെങ്കിൽ auto-mark attendance */
     if(currentUser){
       try{
         const { data: markData, error: markErr } = await sb.functions.invoke('mark-attendance', {
@@ -985,9 +974,7 @@ function hideScanOverlay(){
   }
 }
 
-/* ═══════════════════════════════════════════════════════════
-   VERIFY QR
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ VERIFY QR ═══ */
 async function verifyQR(qrData){
   showScreen('screenResult');
   document.getElementById('resultCard').innerHTML = `
@@ -1024,13 +1011,10 @@ function renderError(msg){
     </div>`;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   RENDER RESULT
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ RENDER RESULT ═══ */
 function renderResult(res, qrData){
   const card = document.getElementById('resultCard');
 
-  // INVALID
   if(!res || !res.valid){
     const reasons = {
       not_found: 'ഈ Application ID ഡാറ്റാബേസിൽ ഇല്ല',
@@ -1075,7 +1059,6 @@ function renderResult(res, qrData){
     return;
   }
 
-  // VALID
   const d = res.data;
   const isAdmin = res.isAdmin;
   const attended = d.exam_attended;
@@ -1160,9 +1143,7 @@ function renderResult(res, qrData){
   if(navigator.vibrate) navigator.vibrate(50);
 }
 
-/* ═══════════════════════════════════════════════════════════
-   MARK ATTENDANCE
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ MARK ATTENDANCE ═══ */
 async function markAttendance(appId){
   const btn = document.getElementById('markBtn');
   if(!btn) return;
@@ -1183,7 +1164,6 @@ async function markAttendance(appId){
       toast('✅ ഹാജർ രേഖപ്പെടുത്തി', 'success');
       if(navigator.vibrate) navigator.vibrate([80, 40, 80]);
 
-      // Re-fetch to show updated state
       try{
         const { data: fresh } = await sb.functions.invoke('verify-qr', {
           body: { applicationId: appId }
@@ -1191,7 +1171,6 @@ async function markAttendance(appId){
         if(fresh) renderResult(fresh, appId);
       }catch(e){
         console.warn('Refetch:', e);
-        // Fallback: manually update UI
         btn.parentElement.innerHTML = `
           <div class="attendance-status marked">
             <div class="attendance-label">Attendance</div>
@@ -1218,9 +1197,7 @@ async function markAttendance(appId){
   }
 }
 
-/* ═══════════════════════════════════════════════════════════
-   MANUAL ENTRY
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ MANUAL ENTRY ═══ */
 function showManualEntry(){
   stopScanner();
   showScreen('screenManual');
@@ -1260,23 +1237,18 @@ async function lookupManual(){
   }
 }
 
-/* ═══════════════════════════════════════════════════════════
-   SCAN NEXT
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ SCAN NEXT ═══ */
 async function scanNext(){
   if(currentMode === 'attendance' && !currentUser){
     showScreen('screenMode');
     return;
   }
-  /* Old scanner fully released ആക്കി പുതിയത് start */
   await stopScanner();
   await sleep(300);
   startScanner(currentMode);
 }
 
-/* ═══════════════════════════════════════════════════════════
-   UTILITIES
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ UTILITIES ═══ */
 function escapeHtml(t){
   if(t === null || t === undefined) return '';
   return String(t).replace(/[&<>"']/g, m => ({
@@ -1314,9 +1286,7 @@ function toast(msg, type){
   toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
 }
 
-/* ═══════════════════════════════════════════════════════════
-   BOOT
-   ═══════════════════════════════════════════════════════════ */
+/* ═══ BOOT ═══ */
 document.addEventListener('DOMContentLoaded', () => {
   console.log('🚀 Verify booting...');
   console.log('   Supabase:', sb ? '✅' : '❌ ' + initError);
@@ -1324,7 +1294,6 @@ document.addEventListener('DOMContentLoaded', () => {
   updateAuthBadge();
 });
 
-/* Cleanup on page unload */
 window.addEventListener('beforeunload', () => {
   if(scanner && scanning){
     try{ scanner.stop(); }catch(e){}
