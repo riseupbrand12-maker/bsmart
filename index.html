@@ -970,9 +970,15 @@ footer a{color:var(--accent); font-weight:700}
         <textarea class="input" id="address" name="address" rows="2" autocomplete="street-address"
                   placeholder="വീട്ടു പേര്, സ്ഥലം, പോസ്റ്റ്..."></textarea>
       </div>
-      <div class="field">
-        <label for="panchayat">11. പഞ്ചായത്ത് / സ്ഥലം <span class="en">Panchayat / Place</span></label>
-        <input class="input" type="text" id="panchayat" name="panchayat" placeholder="പഞ്ചായത്ത് / സ്ഥലം">
+      <div class="row">
+        <div class="field">
+          <label for="panchayat">11. പഞ്ചായത്ത് <span class="en">Panchayat</span></label>
+          <input class="input" type="text" id="panchayat" name="panchayat" placeholder="പഞ്ചായത്ത്">
+        </div>
+        <div class="field">
+          <label for="ward">12. വാർഡ് <span class="en">Ward</span></label>
+          <input class="input" type="text" id="ward" name="ward" placeholder="വാർഡ് നമ്പർ / പേര്">
+        </div>
       </div>
     </div>
 
@@ -1534,6 +1540,7 @@ if (appForm) {
       whatsapp: (fd.get('whatsapp')||'').trim() || (fd.get('mobile')||'').trim(),
       address: (fd.get('address')||'').trim() || null,
       panchayat: (fd.get('panchayat')||'').trim() || null,
+      ward: (fd.get('ward')||'').trim() || null,
       declaration_accepted: true
     };
 
@@ -1700,6 +1707,7 @@ function buildConfirmationHtml(d){
         <div class="doc-info-item"><div class="doc-info-label">Institution</div><div class="doc-info-value">${escapeHtml(d.institution || '—')}</div></div>
         ${d.class_name ? `<div class="doc-info-item"><div class="doc-info-label">Class</div><div class="doc-info-value">${escapeHtml(d.class_name)}</div></div>` : ''}
         <div class="doc-info-item"><div class="doc-info-label">Panchayat / Place</div><div class="doc-info-value">${escapeHtml(d.panchayat || '—')}</div></div>
+        ${d.ward ? `<div class="doc-info-item"><div class="doc-info-label">Ward</div><div class="doc-info-value">${escapeHtml(d.ward)}</div></div>` : ''}
       </div>
       ${d.address ? `<div class="doc-info-item" style="border-bottom:none"><div class="doc-info-label">Address</div><div class="doc-info-value" style="font-weight:600; font-size:.85rem">${escapeHtml(d.address)}</div></div>` : ''}
 
@@ -1897,6 +1905,7 @@ function buildHallTicketHtml(d, photoUrl){
           <div class="doc-info-item"><div class="doc-info-label">Gender</div><div class="doc-info-value">${genderStr}</div></div>
           <div class="doc-info-item"><div class="doc-info-label">Mobile</div><div class="doc-info-value">${escapeHtml(d.mobile)}</div></div>
           ${d.class_name ? `<div class="doc-info-item"><div class="doc-info-label">Class</div><div class="doc-info-value">${escapeHtml(d.class_name)}</div></div>` : ''}
+          ${d.ward ? `<div class="doc-info-item"><div class="doc-info-label">Ward</div><div class="doc-info-value">${escapeHtml(d.ward)}</div></div>` : ''}
         </div>
         <div style="display:flex; flex-direction:column; align-items:center; gap:.5rem; flex-shrink:0">
           <div class="doc-photo">
@@ -2060,6 +2069,7 @@ function buildResultHtml(d, photoUrl){
           <div class="doc-info-item"><div class="doc-info-label">Date of Birth</div><div class="doc-info-value">${formatDate(d.date_of_birth)}</div></div>
           <div class="doc-info-item"><div class="doc-info-label">Mobile</div><div class="doc-info-value">${escapeHtml(d.mobile)}</div></div>
           ${d.class_name ? `<div class="doc-info-item"><div class="doc-info-label">Class</div><div class="doc-info-value">${escapeHtml(d.class_name)}</div></div>` : ''}
+          ${d.ward ? `<div class="doc-info-item"><div class="doc-info-label">Ward</div><div class="doc-info-value">${escapeHtml(d.ward)}</div></div>` : ''}
           ${d.total_marks != null ? `<div class="doc-info-item"><div class="doc-info-label">Total Score</div><div class="doc-info-value" style="color:var(--accent);font-size:1rem">${escapeHtml(d.total_marks)}</div></div>` : ''}
           ${d.rank ? `<div class="doc-info-item"><div class="doc-info-label">Rank</div><div class="doc-info-value" style="color:var(--primary);font-size:1rem">#${escapeHtml(d.rank)}</div></div>` : ''}
         </div>
