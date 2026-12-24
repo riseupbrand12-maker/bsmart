@@ -1430,7 +1430,7 @@ function renderTable(){
           <div>
             <div style="font-weight:700">${escapeHtml(a.child_name)}</div>
             <div style="font-size:.68rem; color:var(--muted)">
-              ${a.gender==='male'?'♂':'♀'} ${formatDate(a.date_of_birth)}
+              ${a.gender==='male'?'♂':'♀'} ${formatDate(a.date_of_birth)}${a.class_name ? ` • ${escapeHtml(a.class_name)}` : ''}${a.ward ? ` • W${escapeHtml(a.ward)}` : ''}
             </div>
           </div>
         </div>
@@ -1648,6 +1648,7 @@ async function openDetails(appId){
           <div>🎂 ${formatDate(app.date_of_birth)}${age ? ` (${age.years}y ${age.months}m)` : ''}</div>
           <div>${app.gender === 'male' ? '♂ ആൺ' : '♀ പെൺ'}</div>
           ${app.institution ? `<div>🏫 ${escapeHtml(app.institution)}</div>` : ''}
+          ${app.class_name ? `<div>📚 ക്ലാസ്: ${escapeHtml(app.class_name)}</div>` : ''}
         </div>
       </div>
       <div style="text-align:center; flex-shrink:0">
@@ -1675,8 +1676,12 @@ async function openDetails(appId){
     </div>
     ${app.address ? `<div class="field" style="margin-bottom:.6rem"><label>Address</label>
       <div class="readonly">${escapeHtml(app.address)}</div></div>` : ''}
-    ${app.panchayat ? `<div class="field" style="margin-bottom:.6rem"><label>Panchayat</label>
-      <div class="readonly">${escapeHtml(app.panchayat)}</div></div>` : ''}
+    <div class="field-row">
+      <div class="field"><label>Panchayat / Place</label>
+        <div class="readonly">${escapeHtml(app.panchayat || '—')}</div></div>
+      <div class="field"><label>Ward</label>
+        <div class="readonly">${escapeHtml(app.ward || '—')}</div></div>
+    </div>
 
     <div class="section-divider">Examination</div>
     <div class="field-row three">
@@ -1759,7 +1764,9 @@ async function openEdit(appId){
         <div class="readonly" style="font-size:.76rem">
           📱 ${escapeHtml(app.mobile)}${app.whatsapp && app.whatsapp!==app.mobile ? ' • WA: '+escapeHtml(app.whatsapp) : ''}
         </div>
-      </div>
+        ${app.class_name ? `<div class="readonly" style="font-size:.76rem; margin-top:.3rem">📚 ക്ലാസ്: ${escapeHtml(app.class_name)}</div>` : ''}
+        ${app.ward ? `<div class="readonly" style="font-size:.76rem; margin-top:.3rem">📍 വാർഡ്: ${escapeHtml(app.ward)}</div>` : ''}
+        </div>
     </div>
 
     <div class="section-divider">Application Status</div>
@@ -2248,7 +2255,7 @@ function exportCSV(){
   const rows = applyFilters(allApplications);
   if(!rows.length){ toast('No data', 'error'); return; }
   const headers = ['application_id','child_name','date_of_birth','gender','mobile','whatsapp',
-    'father_name','mother_name','address','panchayat','institution',
+    'father_name','mother_name','address','panchayat','ward','institution','class_name',
     'status','fee_paid','exam_attended','total_marks','rank','result',
     'result_published','result_publish_at','result_notified_at','verified_by','application_date'];
   const lines = [headers.join(',')];
