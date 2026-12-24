@@ -368,6 +368,49 @@ textarea{resize:vertical; min-height:65px}
 .doc-header-text{flex:1}
 .doc-header-title{font-size:1.05rem; font-weight:800; margin:0}
 .doc-header-sub{font-size:.75rem; opacity:.9; margin-top:2px}
+
+/* ═══ Result header — centered with big school name ═══ */
+.doc-header-center{
+  flex-direction: column;
+  text-align: center;
+  padding: 1.1rem 1rem .95rem;
+  gap: .4rem;
+}
+.doc-header-center .doc-header-logo{
+  margin-bottom: .5rem;
+}
+.doc-header-center .doc-header-text{
+  width: 100%;
+  text-align: center;
+  flex: none;
+}
+.doc-school-name{
+  font-family:'Baloo 2','Anek Malayalam',sans-serif;
+  font-size: 1.9rem;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: .4px;
+  line-height: 1.1;
+  margin: 0 0 .15rem;
+  text-shadow: 0 3px 14px rgba(0,0,0,.35);
+}
+.doc-school-name-underline{
+  width: 68px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  border-radius: 2px;
+  margin: .45rem auto .55rem;
+  box-shadow: 0 2px 8px rgba(255,102,0,.4);
+}
+.doc-header-center .doc-header-title{
+  font-size: 1rem;
+  margin-bottom: .15rem;
+}
+.doc-header-center .doc-header-sub{
+  font-size: .76rem;
+  opacity: .92;
+  margin-top: 0;
+}
 .doc-body{padding:1.4rem 1.2rem}
 .doc-photo-row{display:flex; gap:1.2rem; align-items:flex-start; margin-bottom:1rem}
 .doc-info-grid{flex:1; display:grid; grid-template-columns:1fr 1fr; gap:.6rem}
@@ -631,6 +674,38 @@ footer a{color:var(--accent); font-weight:700}
   .doc-header-logo img{ height:10mm !important; }
   .doc-header-title{ font-size:13pt !important; }
   .doc-header-sub{ font-size:8pt !important; }
+
+  /* Result header print — school name prominent */
+  .doc-header-center{
+    flex-direction: column !important;
+    text-align: center !important;
+    padding: 4mm 4mm 3mm !important;
+    gap: 1mm !important;
+  }
+  .doc-header-center .doc-header-logo{
+    padding: 1.5mm 2mm !important;
+    margin: 0 auto 1.5mm !important;
+  }
+  .doc-header-center .doc-header-logo img{
+    height: 12mm !important;
+  }
+  .doc-school-name{
+    font-size: 17pt !important;
+    margin-bottom: 1mm !important;
+    letter-spacing: .3px !important;
+  }
+  .doc-school-name-underline{
+    width: 22mm !important;
+    height: .8mm !important;
+    margin: .5mm auto 1.5mm !important;
+  }
+  .doc-header-center .doc-header-title{
+    font-size: 11pt !important;
+    margin-bottom: .5mm !important;
+  }
+  .doc-header-center .doc-header-sub{
+    font-size: 8pt !important;
+  }
 
   .doc-body{
     padding:5mm 6mm !important;
@@ -2053,10 +2128,12 @@ function buildResultHtml(d, photoUrl){
 
   return `
   <div class="doc-container" id="resultDoc">
-    <div class="doc-header">
+    <div class="doc-header doc-header-center">
       <div class="doc-header-logo"><img src="bsmart-logo.png" alt="b.smart" onerror="this.style.display='none'"></div>
       <div class="doc-header-text">
-        <div class="doc-header-title">${escapeHtml(CONFIG.EXAM_NAME)}</div>
+        <div class="doc-school-name">${escapeHtml(CONFIG.PORTAL_BRAND)}</div>
+        <div class="doc-school-name-underline"></div>
+        <div class="doc-header-title">${escapeHtml(stripBrandPrefix(CONFIG.EXAM_NAME, CONFIG.PORTAL_BRAND))}</div>
         <div class="doc-header-sub">Result • Presented by ${escapeHtml(CONFIG.PRESENTED_BY)}</div>
       </div>
     </div>
@@ -2111,6 +2188,17 @@ function escapeHtml(t){
   return String(t).replace(/[&<>"']/g, m => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'
   })[m]);
+}
+
+/* Exam name-ൽ നിന്ന് brand prefix സ്വയം നീക്കും —
+   ഉദാ: "Little Scholars Scholarship Test 2027" → "Scholarship Test 2027"
+   (header-ൽ school name-ഉം exam name-ഉം duplicate ആകാതിരിക്കാൻ) */
+function stripBrandPrefix(fullName, brand){
+  if(!fullName || !brand) return fullName || '';
+  const esc = brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp('^' + esc + '\\s*', 'i');
+  const stripped = String(fullName).replace(re, '').trim();
+  return stripped || fullName;
 }
 function formatDate(s){
   if(!s) return '—';
