@@ -895,17 +895,6 @@ footer a{color:var(--accent); font-weight:700}
       </div>
       <div class="row">
         <div class="field">
-          <label for="childName">1. കുട്ടിയുടെ പേര് <span class="req">*</span> <span class="en">Child's Name</span></label>
-          <input class="input" type="text" id="childName" name="childName" placeholder="പൂർണ്ണ പേര്" autocomplete="name" required>
-        </div>
-        <div class="field">
-          <label for="dobInput">2. ജനന തീയ്യതി <span class="req">*</span> <span class="en">Date of Birth</span></label>
-          <input class="input" type="date" id="dobInput" name="dob" required>
-          <div class="age-hint" id="ageHint"></div>
-        </div>
-      </div>
-      <div class="row">
-        <div class="field">
           <label>3. ലിംഗം <span class="req">*</span> <span class="en">Gender</span></label>
           <div class="gender-row">
             <label class="gender-pill">
@@ -923,6 +912,16 @@ footer a{color:var(--accent); font-weight:700}
           <input class="input" type="text" id="institution" name="institution" placeholder="ഇപ്പോൾ പഠിക്കുന്ന സ്ഥാപനം">
         </div>
       </div>
+      <div class="field">
+        <label for="classInput">5. ക്ലാസ് <span class="en">Class (ഉണ്ടെങ്കിൽ മാത്രം / If applicable)</span></label>
+        <select class="input" id="classInput" name="class_name">
+          <option value="">— ബാധകമല്ല / Not applicable —</option>
+          <option value="Pre-KG">അങ്കണവാടി</option>
+          <option value="LKG">LKG</option>
+          <option value="UKG">UKG</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
     </div>
 
     <div class="card">
@@ -932,35 +931,35 @@ footer a{color:var(--accent); font-weight:700}
       </div>
       <div class="row">
         <div class="field">
-          <label for="fatherName">5. പിതാവിന്റെ പേര് <span class="req">*</span> <span class="en">Father's Name</span></label>
+          <label for="fatherName">6. പിതാവിന്റെ പേര് <span class="req">*</span> <span class="en">Father's Name</span></label>
           <input class="input" type="text" id="fatherName" name="fatherName" required>
         </div>
         <div class="field">
-          <label for="motherName">6. മാതാവിന്റെ പേര് <span class="req">*</span> <span class="en">Mother's Name</span></label>
+          <label for="motherName">7. മാതാവിന്റെ പേര് <span class="req">*</span> <span class="en">Mother's Name</span></label>
           <input class="input" type="text" id="motherName" name="motherName" required>
         </div>
       </div>
       <div class="row">
         <div class="field">
-          <label for="mobileInput">7. മൊബൈൽ നമ്പർ <span class="req">*</span> <span class="en">Mobile Number</span></label>
+          <label for="mobileInput">8. മൊബൈൽ നമ്പർ <span class="req">*</span> <span class="en">Mobile Number</span></label>
           <input class="input" type="tel" id="mobileInput" name="mobile" pattern="\d{10}" maxlength="10"
                  inputmode="numeric" autocomplete="tel-national" placeholder="10 അക്ക നമ്പർ" required
                  oninput="this.value=this.value.replace(/[^0-9]/g,'')">
         </div>
         <div class="field">
-          <label for="whatsappInput">8. WhatsApp നമ്പർ <span class="en">WhatsApp (if different)</span></label>
+          <label for="whatsappInput">9. WhatsApp നമ്പർ <span class="en">WhatsApp (if different)</span></label>
           <input class="input" type="tel" id="whatsappInput" name="whatsapp" pattern="\d{10}" maxlength="10"
                  inputmode="numeric" autocomplete="tel-national" placeholder="നൽകിയില്ലെങ്കിൽ മൊബൈൽ നമ്പർ"
                  oninput="this.value=this.value.replace(/[^0-9]/g,'')">
         </div>
       </div>
       <div class="field">
-        <label for="address">9. പൂർണ്ണമായ വിലാസം <span class="en">Full Address</span></label>
+        <label for="address">10. പൂർണ്ണമായ വിലാസം <span class="en">Full Address</span></label>
         <textarea class="input" id="address" name="address" rows="2" autocomplete="street-address"
                   placeholder="വീട്ടു പേര്, സ്ഥലം, പോസ്റ്റ്..."></textarea>
       </div>
       <div class="field">
-        <label for="panchayat">10. പഞ്ചായത്ത് / സ്ഥലം <span class="en">Panchayat / Place</span></label>
+        <label for="panchayat">11. പഞ്ചായത്ത് / സ്ഥലം <span class="en">Panchayat / Place</span></label>
         <input class="input" type="text" id="panchayat" name="panchayat" placeholder="പഞ്ചായത്ത് / സ്ഥലം">
       </div>
     </div>
@@ -1516,6 +1515,7 @@ if (appForm) {
       date_of_birth: fd.get('dob'),
       gender: fd.get('gender'),
       institution: (fd.get('institution')||'').trim() || null,
+      class_name: (fd.get('class_name')||'').trim() || null,
       father_name: (fd.get('fatherName')||'').trim(),
       mother_name: (fd.get('motherName')||'').trim(),
       mobile: (fd.get('mobile')||'').trim(),
@@ -1686,6 +1686,7 @@ function buildConfirmationHtml(d){
         <div class="doc-info-item"><div class="doc-info-label">Father's Name</div><div class="doc-info-value">${escapeHtml(d.father_name || '—')}</div></div>
         <div class="doc-info-item"><div class="doc-info-label">Mother's Name</div><div class="doc-info-value">${escapeHtml(d.mother_name || '—')}</div></div>
         <div class="doc-info-item"><div class="doc-info-label">Institution</div><div class="doc-info-value">${escapeHtml(d.institution || '—')}</div></div>
+        ${d.class_name ? `<div class="doc-info-item"><div class="doc-info-label">Class</div><div class="doc-info-value">${escapeHtml(d.class_name)}</div></div>` : ''}
         <div class="doc-info-item"><div class="doc-info-label">Panchayat / Place</div><div class="doc-info-value">${escapeHtml(d.panchayat || '—')}</div></div>
       </div>
       ${d.address ? `<div class="doc-info-item" style="border-bottom:none"><div class="doc-info-label">Address</div><div class="doc-info-value" style="font-weight:600; font-size:.85rem">${escapeHtml(d.address)}</div></div>` : ''}
@@ -1883,6 +1884,7 @@ function buildHallTicketHtml(d, photoUrl){
           <div class="doc-info-item"><div class="doc-info-label">Age</div><div class="doc-info-value">${ageStr}</div></div>
           <div class="doc-info-item"><div class="doc-info-label">Gender</div><div class="doc-info-value">${genderStr}</div></div>
           <div class="doc-info-item"><div class="doc-info-label">Mobile</div><div class="doc-info-value">${escapeHtml(d.mobile)}</div></div>
+          ${d.class_name ? `<div class="doc-info-item"><div class="doc-info-label">Class</div><div class="doc-info-value">${escapeHtml(d.class_name)}</div></div>` : ''}
         </div>
         <div style="display:flex; flex-direction:column; align-items:center; gap:.5rem; flex-shrink:0">
           <div class="doc-photo">
@@ -2043,7 +2045,9 @@ function buildResultHtml(d, photoUrl){
           <div class="doc-info-item"><div class="doc-info-label">Application ID</div><div class="doc-info-value">${escapeHtml(d.application_id)}</div></div>
           <div class="doc-info-item"><div class="doc-info-label">Student Name</div><div class="doc-info-value">${escapeHtml(d.child_name)}</div></div>
           <div class="doc-info-item"><div class="doc-info-label">Date of Birth</div><div class="doc-info-value">${formatDate(d.date_of_birth)}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Date of Birth</div><div class="doc-info-value">${formatDate(d.date_of_birth)}</div></div>
           <div class="doc-info-item"><div class="doc-info-label">Mobile</div><div class="doc-info-value">${escapeHtml(d.mobile)}</div></div>
+          ${d.class_name ? `<div class="doc-info-item"><div class="doc-info-label">Class</div><div class="doc-info-value">${escapeHtml(d.class_name)}</div></div>` : ''}
           ${d.total_marks != null ? `<div class="doc-info-item"><div class="doc-info-label">Total Score</div><div class="doc-info-value" style="color:var(--accent);font-size:1rem">${escapeHtml(d.total_marks)}</div></div>` : ''}
           ${d.rank ? `<div class="doc-info-item"><div class="doc-info-label">Rank</div><div class="doc-info-value" style="color:var(--primary);font-size:1rem">#${escapeHtml(d.rank)}</div></div>` : ''}
         </div>
