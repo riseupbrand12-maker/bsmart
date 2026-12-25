@@ -13,378 +13,157 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Poppins:wght@400;500;600;700;800&family=Anek+Malayalam:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
 
-<!-- ═══ Supabase SDK loader — multi-CDN fallback ═══ -->
-<script>
-window.__supabaseLoader = new Promise(function(resolve){
-  var cdns = [
-    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
-    'https://unpkg.com/@supabase/supabase-js@2',
-    'https://cdn.skypack.dev/@supabase/supabase-js@2',
-    'https://esm.sh/@supabase/supabase-js@2'
-  ];
-  var idx = 0;
-
-  function load(){
-    if (idx >= cdns.length){
-      console.error('[LSS] All Supabase CDNs failed');
-      resolve(false);
-      return;
-    }
-    var s = document.createElement('script');
-    s.src = cdns[idx];
-    s.async = false;
-    s.onload = function(){
-      setTimeout(function(){
-        if (window.supabase && window.supabase.createClient){
-          console.log('[LSS] Supabase loaded from:', cdns[idx]);
-          resolve(true);
-        } else {
-          console.warn('[LSS] Script loaded but SDK not ready:', cdns[idx]);
-          idx++;
-          load();
-        }
-      }, 150);
-    };
-    s.onerror = function(){
-      console.warn('[LSS] CDN failed:', cdns[idx]);
-      idx++;
-      load();
-    };
-    document.head.appendChild(s);
-  }
-  load();
-});
-</script>
-
 <style>
 :root{
-  --primary:#007A8E;
-  --primary-dark:#005A69;
-  --primary-light:#38B6C9;
-  --accent:#FF6600;
-  --accent-2:#FFB347;
-  --mint:#00B894;
-  --mint-light:#55EFC4;
-  --coral:#FF6B6B;
-  --sky:#4DD0E1;
-  --bg:#F4FAFC;
-  --card:#FFFFFF;
-  --text:#22313F;
-  --muted:#607D8B;
-  --border:#DCEEF2;
-  --border-2:#ECF7F9;
-  --radius:24px;
-  --shadow:0 10px 30px rgba(0,122,142,.12);
+  --primary:#007A8E; --primary-dark:#005A69; --primary-light:#38B6C9;
+  --accent:#FF6600; --accent-2:#FFB347;
+  --mint:#00B894; --mint-light:#55EFC4; --coral:#FF6B6B; --sky:#4DD0E1;
+  --bg:#F4FAFC; --card:#FFFFFF; --text:#22313F; --muted:#607D8B;
+  --border:#DCEEF2; --border-2:#ECF7F9;
+  --radius:24px; --shadow:0 10px 30px rgba(0,122,142,.12);
   --shadow-hover:0 20px 50px rgba(0,122,142,.22);
   --shadow-soft:0 4px 14px rgba(0,122,142,.08);
   --transition:all .35s cubic-bezier(.4,0,.2,1);
 }
-
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth; -webkit-text-size-adjust:100%}
-
-body{
-  margin:0;
-  font-family:'Anek Malayalam','Poppins',sans-serif;
-  color:var(--text);
-  background:var(--bg);
-  overflow-x:hidden;
-  line-height:1.55;
-  background-color:#EAF6F9;
+body{margin:0; font-family:'Anek Malayalam','Poppins',sans-serif; color:var(--text);
+  background:var(--bg); overflow-x:hidden; line-height:1.55;
   background-image:
-    url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3Cpattern id='p1' width='120' height='120' patternUnits='userSpaceOnUse'%3E%3Cpath d='M0 60 Q30 30 60 60 T120 60' fill='none' stroke='%23007A8E' stroke-width='1.5' stroke-opacity='0.06'/%3E%3Cpath d='M0 90 Q30 60 60 90 T120 90' fill='none' stroke='%23FF6600' stroke-width='1.2' stroke-opacity='0.05'/%3E%3Ccircle cx='20' cy='20' r='4' fill='%2300B894' fill-opacity='0.07'/%3E%3Ccircle cx='100' cy='100' r='4' fill='%2338B6C9' fill-opacity='0.07'/%3E%3Ccircle cx='60' cy='10' r='2.5' fill='%23FFB347' fill-opacity='0.09'/%3E%3Ccircle cx='10' cy='110' r='2.5' fill='%23FF6B6B' fill-opacity='0.08'/%3E%3Cpath d='M30 40 L36 46 L30 52 L24 46 Z' fill='%23007A8E' fill-opacity='0.05'/%3E%3Cpath d='M90 80 L96 86 L90 92 L84 86 Z' fill='%23FF6600' fill-opacity='0.05'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='120' height='120' fill='url(%23p1)'/%3E%3C/svg%3E"),
-    radial-gradient(circle at 6% 10%, rgba(0,122,142,.22) 0, transparent 40%),
-    radial-gradient(circle at 94% 14%, rgba(255,102,0,.20) 0, transparent 40%),
-    radial-gradient(circle at 50% 96%, rgba(0,184,148,.18) 0, transparent 45%),
-    radial-gradient(circle at 12% 58%, rgba(255,179,71,.16) 0, transparent 36%),
-    radial-gradient(circle at 88% 66%, rgba(56,182,201,.16) 0, transparent 36%),
-    radial-gradient(circle at 32% 28%, rgba(255,107,107,.12) 0, transparent 32%),
-    radial-gradient(circle at 68% 42%, rgba(77,208,225,.12) 0, transparent 30%),
-    linear-gradient(180deg, #F4FAFC 0%, #EAF6F9 50%, #F4FAFC 100%);
-  background-attachment:fixed;
-}
-
+    radial-gradient(circle at 8% 12%, rgba(0,122,142,.10) 0, transparent 38%),
+    radial-gradient(circle at 92% 18%, rgba(255,102,0,.10) 0, transparent 38%),
+    radial-gradient(circle at 50% 95%, rgba(0,184,148,.09) 0, transparent 42%);
+  background-attachment:fixed}
 a{text-decoration:none; color:inherit}
 img{max-width:100%; display:block}
 button{font-family:inherit; cursor:pointer}
 .ml{font-family:'Anek Malayalam','Poppins',sans-serif; line-height:1.75}
 h1,h2,h3{font-family:'Baloo 2','Anek Malayalam','Poppins',sans-serif; letter-spacing:.2px}
-
 ::-webkit-scrollbar{width:10px}
 ::-webkit-scrollbar-track{background:var(--border-2)}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--primary),var(--primary-light)); border-radius:10px}
 
-/* ═══ ERROR OVERLAY ═══ */
-#errorOverlay{
-  position:fixed; top:0; left:0; right:0; z-index:99999;
-  background:#C0392B; color:#fff; padding:1rem;
-  font-size:.82rem; font-family:monospace;
-  box-shadow:0 4px 16px rgba(0,0,0,.3);
-  display:none; max-height:50vh; overflow-y:auto;
-}
+/* ERROR OVERLAY */
+#errorOverlay{position:fixed; top:0; left:0; right:0; z-index:99999;
+  background:#C0392B; color:#fff; padding:1rem; font-size:.82rem; font-family:monospace;
+  box-shadow:0 4px 16px rgba(0,0,0,.3); display:none; max-height:50vh; overflow-y:auto}
 #errorOverlay.show{display:block}
 #errorOverlay .err-title{font-weight:800; margin-bottom:.5rem; font-size:.92rem}
-#errorOverlay .err-close{
-  float:right; background:none; border:none; color:#fff;
-  font-size:1.2rem; cursor:pointer; padding:0 .5rem;
-}
+#errorOverlay .err-close{float:right; background:none; border:none; color:#fff;
+  font-size:1.2rem; cursor:pointer; padding:0 .5rem}
 
-/* ═══ DECORATIONS ═══ */
+/* Decorations */
 .decor{position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden}
-.decor .emoji{
-  position:absolute; opacity:.55;
-  animation:floaty 10s ease-in-out infinite;
-  filter:drop-shadow(0 4px 8px rgba(0,0,0,.08));
-}
+.decor .emoji{position:absolute; opacity:.45; animation:floaty 10s ease-in-out infinite}
 .decor .e1{top:8%; left:4%; font-size:2.2rem}
 .decor .e2{top:16%; right:6%; font-size:1.9rem; animation-delay:1.4s}
 .decor .e3{bottom:14%; left:8%; font-size:2rem; animation-delay:.7s}
 .decor .e4{bottom:20%; right:9%; font-size:1.7rem; animation-delay:2.1s}
-.decor .e5{top:38%; left:2%; font-size:1.6rem; animation-delay:1.9s; opacity:.42}
-.decor .e6{top:55%; right:3%; font-size:1.8rem; animation-delay:2.6s; opacity:.42}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-22px) rotate(10deg)}}
+.blob{position:absolute; border-radius:50%; filter:blur(60px); opacity:.28; animation:blobMove 18s ease-in-out infinite}
+.blob.b1{width:320px; height:320px; background:var(--primary-light); top:-80px; left:-80px}
+.blob.b2{width:260px; height:260px; background:var(--accent); top:40%; right:-100px; animation-delay:3s}
+.blob.b3{width:280px; height:280px; background:var(--mint-light); bottom:-100px; left:30%; animation-delay:6s}
+@keyframes blobMove{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-30px) scale(1.08)}66%{transform:translate(-30px,30px) scale(.95)}}
 
-.decor .shape{position:absolute; opacity:.20; animation:shapeFloat 14s ease-in-out infinite}
-.decor .ring{width:70px; height:70px; border:3px solid var(--primary-light); border-radius:50%}
-.decor .ring.r1{top:22%; left:12%; animation-delay:0s}
-.decor .ring.r2{top:70%; right:14%; border-color:var(--accent); animation-delay:3s}
-.decor .ring.r3{top:45%; right:8%; border-color:var(--mint); animation-delay:5s; width:50px; height:50px}
-.decor .dot{width:22px; height:22px; border-radius:50%; background:var(--accent)}
-.decor .dot.d1{top:30%; right:20%; animation-delay:1s; background:var(--primary)}
-.decor .dot.d2{bottom:10%; left:20%; animation-delay:2.4s; background:var(--mint)}
-.decor .dot.d3{top:60%; left:4%; animation-delay:4s; width:14px; height:14px; background:var(--coral)}
-.decor .tri{
-  width:0; height:0;
-  border-left:14px solid transparent;
-  border-right:14px solid transparent;
-  border-bottom:22px solid var(--primary);
-  opacity:.15;
-}
-.decor .tri.t1{top:12%; right:14%; animation-delay:1.5s; border-bottom-color:var(--accent)}
-.decor .tri.t2{bottom:22%; left:14%; animation-delay:3.5s; border-bottom-color:var(--mint)}
-.decor .cross{width:26px; height:26px; opacity:.15}
-.decor .cross::before,
-.decor .cross::after{
-  content:''; position:absolute; background:var(--primary); border-radius:2px;
-}
-.decor .cross::before{width:26px; height:4px; top:11px; left:0}
-.decor .cross::after{width:4px; height:26px; top:0; left:11px}
-.decor .cross.c1{top:52%; left:22%; animation-delay:2s}
-.decor .cross.c2{bottom:8%; right:22%; animation-delay:4.5s}
-.decor .cross.c2::before,
-.decor .cross.c2::after{background:var(--accent)}
-
-@keyframes floaty{
-  0%,100%{transform:translateY(0) rotate(0)}
-  50%{transform:translateY(-22px) rotate(10deg)}
-}
-@keyframes shapeFloat{
-  0%,100%{transform:translate(0,0) rotate(0)}
-  33%{transform:translate(20px,-25px) rotate(45deg)}
-  66%{transform:translate(-15px,15px) rotate(-30deg)}
-}
-
-.blob{
-  position:absolute; border-radius:50%;
-  filter:blur(70px); opacity:.32;
-  animation:blobMove 18s ease-in-out infinite;
-}
-.blob.b1{width:340px; height:340px; background:var(--primary-light); top:-90px; left:-90px}
-.blob.b2{width:280px; height:280px; background:var(--accent); top:42%; right:-110px; animation-delay:3s}
-.blob.b3{width:300px; height:300px; background:var(--mint-light); bottom:-110px; left:30%; animation-delay:6s}
-.blob.b4{width:200px; height:200px; background:#FF9F43; bottom:20%; right:-60px; animation-delay:1.5s; opacity:.25}
-.blob.b5{width:220px; height:220px; background:#4DD0E1; top:20%; left:30%; animation-delay:4.5s; opacity:.22}
-
-@keyframes blobMove{
-  0%,100%{transform:translate(0,0) scale(1)}
-  33%{transform:translate(40px,-30px) scale(1.08)}
-  66%{transform:translate(-30px,30px) scale(.95)}
-}
-
-/* ═══ HEADER ═══ */
-header{
-  position:sticky; top:0; z-index:60;
-  background:rgba(255,255,255,.88);
+/* Header */
+header{position:sticky; top:0; z-index:60; background:rgba(255,255,255,.88);
   backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
-  border-bottom:2px solid var(--border);
-  transition:var(--transition);
-  padding-top:env(safe-area-inset-top);
-}
+  border-bottom:2px solid var(--border); transition:var(--transition);
+  padding-top:env(safe-area-inset-top)}
 header.scrolled{box-shadow:0 6px 24px rgba(0,122,142,.12)}
-.header-inner{
-  max-width:1140px; margin:0 auto; padding:.65rem 1.2rem;
-  display:flex; align-items:center; justify-content:space-between; gap:1rem;
-}
+.header-inner{max-width:1140px; margin:0 auto; padding:.65rem 1.2rem;
+  display:flex; align-items:center; justify-content:space-between; gap:1rem}
 .brand{display:flex; align-items:center; gap:.85rem; min-width:0}
-.brand-logo-box{
-  background:#fff; padding:.35rem .75rem; border-radius:14px;
+.brand-logo-box{background:#fff; padding:.35rem .75rem; border-radius:14px;
   border:1.5px solid var(--border); box-shadow:var(--shadow-soft);
-  display:flex; align-items:center; justify-content:center; flex-shrink:0;
-}
+  display:flex; align-items:center; justify-content:center; flex-shrink:0}
 .brand-logo{height:42px; width:auto; object-fit:contain}
 .brand-divider{width:2px; height:36px; background:var(--border); border-radius:2px; flex-shrink:0}
 .brand-text{min-width:0}
-.brand-text .t1{
-  font-weight:800; font-size:1.08rem; line-height:1.15;
-  color:var(--primary-dark); white-space:nowrap;
-  overflow:hidden; text-overflow:ellipsis;
-}
-.brand-text .t2{
-  font-size:.72rem; color:var(--muted);
-  letter-spacing:.3px; font-weight:600; white-space:nowrap;
-}
-.header-contact{
-  display:flex; align-items:center; gap:.5rem;
-  font-size:.85rem; color:var(--primary-dark); font-weight:700;
-  padding:.5rem 1rem; border-radius:999px;
-  background:linear-gradient(135deg,#E6F6F9,#FFF2E6);
-  border:1.5px solid var(--border);
-  transition:var(--transition); flex-shrink:0; min-height:44px;
-}
+.brand-text .t1{font-weight:800; font-size:1.08rem; line-height:1.15; color:var(--primary-dark); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.brand-text .t2{font-size:.72rem; color:var(--muted); letter-spacing:.3px; font-weight:600; white-space:nowrap}
+.header-contact{display:flex; align-items:center; gap:.5rem; font-size:.85rem;
+  color:var(--primary-dark); font-weight:700; padding:.5rem 1rem; border-radius:999px;
+  background:linear-gradient(135deg,#E6F6F9,#FFF2E6); border:1.5px solid var(--border);
+  transition:var(--transition); flex-shrink:0; min-height:44px}
 .header-contact i{color:var(--accent); transition:transform .35s cubic-bezier(.4,0,.2,1)}
 .header-contact:hover i{transform:rotate(-15deg) scale(1.15)}
 .header-contact:hover{box-shadow:0 6px 18px rgba(0,122,142,.18); transform:translateY(-2px)}
 
-/* ═══ HERO ═══ */
+/* Hero */
 .hero{max-width:1140px; margin:0 auto; padding:2rem 1.2rem .8rem}
-.hero-card{
-  position:relative; overflow:hidden; border-radius:28px;
-  padding:2rem 2rem 1.9rem;
+.hero-card{position:relative; overflow:hidden; border-radius:28px; padding:2rem 2rem 1.9rem;
   background:linear-gradient(135deg,#007A8E 0%, #009FB7 45%, #FF6600 100%);
   background-size:200% 200%;
   color:#fff; box-shadow:0 24px 60px rgba(0,122,142,.35);
-  animation:heroShift 12s ease-in-out infinite;
-}
-@keyframes heroShift{
-  0%,100%{background-position:0% 50%}
-  50%{background-position:100% 50%}
-}
-.hero-card::before{
-  content:''; position:absolute; right:-70px; top:-70px;
-  width:230px; height:230px; border-radius:50%;
-  background:radial-gradient(circle, rgba(255,255,255,.28), transparent 70%);
-}
-.hero-card::after{
-  content:''; position:absolute; left:-50px; bottom:-80px;
-  width:190px; height:190px; border-radius:50%;
-  background:radial-gradient(circle, rgba(255,179,71,.4), transparent 70%);
-}
+  animation:heroShift 12s ease-in-out infinite}
+@keyframes heroShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.hero-card::before{content:''; position:absolute; right:-70px; top:-70px; width:230px; height:230px;
+  border-radius:50%; background:radial-gradient(circle, rgba(255,255,255,.28), transparent 70%)}
+.hero-card::after{content:''; position:absolute; left:-50px; bottom:-80px; width:190px; height:190px;
+  border-radius:50%; background:radial-gradient(circle, rgba(255,179,71,.4), transparent 70%)}
 .hero-content{position:relative; z-index:2}
-.presenter-strip{
-  display:inline-flex; align-items:center; gap:.7rem;
-  background:rgba(255,255,255,.96);
-  padding:.4rem .9rem .4rem .7rem;
-  border-radius:14px; box-shadow:0 8px 22px rgba(0,0,0,.16);
-  margin-bottom:1rem;
-}
+.presenter-strip{display:inline-flex; align-items:center; gap:.7rem;
+  background:rgba(255,255,255,.96); padding:.4rem .9rem .4rem .7rem;
+  border-radius:14px; box-shadow:0 8px 22px rgba(0,0,0,.16); margin-bottom:1rem}
 .presenter-strip img{height:34px; width:auto; object-fit:contain}
-.presenter-strip .p-text{
-  font-size:.7rem; font-weight:700; color:var(--primary-dark);
-  line-height:1.25; border-left:1.5px solid var(--border);
-  padding-left:.65rem;
-}
-.presenter-strip .p-text span{
-  display:block; color:var(--accent); font-size:.65rem;
-  text-transform:uppercase; letter-spacing:.5px;
-}
-.hero-title{
-  font-size:2.5rem; font-weight:800; line-height:1.1;
-  margin:0 0 .5rem; text-shadow:0 6px 22px rgba(0,0,0,.22);
-}
-.hero-title .accent{
-  background:linear-gradient(120deg,#FFD93D,#FFF3C4,#FFB347);
-  background-size:200% auto;
-  -webkit-background-clip:text; background-clip:text;
-  -webkit-text-fill-color:transparent; color:transparent;
-  animation:shine 3.5s linear infinite;
-}
+.presenter-strip .p-text{font-size:.7rem; font-weight:700; color:var(--primary-dark);
+  line-height:1.25; border-left:1.5px solid var(--border); padding-left:.65rem}
+.presenter-strip .p-text span{display:block; color:var(--accent); font-size:.65rem;
+  text-transform:uppercase; letter-spacing:.5px}
+.hero-title{font-size:2.5rem; font-weight:800; line-height:1.1; margin:0 0 .5rem;
+  text-shadow:0 6px 22px rgba(0,0,0,.22)}
+.hero-title .accent{background:linear-gradient(120deg,#FFD93D,#FFF3C4,#FFB347);
+  background-size:200% auto; -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent; color:transparent; animation:shine 3.5s linear infinite}
 @keyframes shine{to{background-position:200% center}}
 .hero-sub{font-size:.98rem; opacity:.96; margin:0 0 1.2rem; max-width:640px}
 .hero-meta{display:flex; flex-wrap:wrap; gap:.55rem}
-.meta-chip{
-  display:flex; align-items:center; gap:.5rem;
-  background:rgba(255,255,255,.96); color:var(--primary-dark);
-  padding:.55rem .9rem; border-radius:12px;
-  font-size:.8rem; font-weight:700;
-  box-shadow:0 8px 18px rgba(0,0,0,.14);
-  transition:var(--transition);
-}
+.meta-chip{display:flex; align-items:center; gap:.5rem; background:rgba(255,255,255,.96);
+  color:var(--primary-dark); padding:.55rem .9rem; border-radius:12px; font-size:.8rem; font-weight:700;
+  box-shadow:0 8px 18px rgba(0,0,0,.14); transition:var(--transition)}
 .meta-chip:hover{transform:translateY(-3px); box-shadow:0 12px 24px rgba(0,0,0,.2)}
-.meta-chip i{
-  color:#fff; width:24px; height:24px; border-radius:7px;
-  display:flex; align-items:center; justify-content:center;
-  font-size:.78rem; flex-shrink:0;
-}
+.meta-chip i{color:#fff; width:24px; height:24px; border-radius:7px;
+  display:flex; align-items:center; justify-content:center; font-size:.78rem; flex-shrink:0}
 .meta-chip:nth-child(1) i{background:linear-gradient(135deg,var(--primary),var(--primary-light))}
 .meta-chip:nth-child(2) i{background:linear-gradient(135deg,var(--accent),var(--accent-2))}
 .meta-chip:nth-child(3) i{background:linear-gradient(135deg,var(--mint),var(--mint-light))}
 .meta-chip:nth-child(4) i{background:linear-gradient(135deg,#FF6B6B,#FF9F43)}
 
-/* ═══ ANNOUNCEMENT ═══ */
-.announcement-banner{
-  max-width:1140px; margin:1rem auto 0;
-  padding:0 1.2rem; animation:fadeSlide .5s ease;
-}
-@keyframes fadeSlide{
-  from{opacity:0; transform:translateY(-10px)}
-  to{opacity:1; transform:translateY(0)}
-}
-.announcement-inner{
-  border-radius:16px; padding:1rem 1.1rem;
+/* Announcement */
+.announcement-banner{max-width:1140px; margin:1rem auto 0; padding:0 1.2rem; animation:fadeSlide .5s ease}
+@keyframes fadeSlide{from{opacity:0; transform:translateY(-10px)}to{opacity:1; transform:translateY(0)}}
+.announcement-inner{border-radius:16px; padding:1rem 1.1rem;
   display:flex; align-items:flex-start; gap:.8rem;
-  box-shadow:var(--shadow-soft); border:2px solid; position:relative;
-}
-.announcement-banner.info .announcement-inner{
-  background:linear-gradient(135deg,#E6F6F9,#F2FBFD);
-  border-color:#7DD3E0; color:#005A69;
-}
-.announcement-banner.warning .announcement-inner{
-  background:linear-gradient(135deg,#FFF4E0,#FFF9EE);
-  border-color:#FFD79A; color:#8A6D3B;
-}
-.announcement-banner.success .announcement-inner{
-  background:linear-gradient(135deg,#E6FBF3,#F0FFF9);
-  border-color:#B8F0DC; color:#007A5E;
-}
-.announcement-banner.urgent .announcement-inner{
-  background:linear-gradient(135deg,#FFEAEA,#FFF5F5);
-  border-color:#FF9B9B; color:#C0392B;
-  animation:annPulse 2s ease-in-out infinite;
-}
-@keyframes annPulse{
-  0%,100%{box-shadow:0 4px 14px rgba(192,57,43,.15)}
-  50%{box-shadow:0 8px 24px rgba(192,57,43,.35)}
-}
+  box-shadow:var(--shadow-soft); border:2px solid; position:relative}
+.announcement-banner.info .announcement-inner{background:linear-gradient(135deg,#E6F6F9,#F2FBFD); border-color:#7DD3E0; color:#005A69}
+.announcement-banner.warning .announcement-inner{background:linear-gradient(135deg,#FFF4E0,#FFF9EE); border-color:#FFD79A; color:#8A6D3B}
+.announcement-banner.success .announcement-inner{background:linear-gradient(135deg,#E6FBF3,#F0FFF9); border-color:#B8F0DC; color:#007A5E}
+.announcement-banner.urgent .announcement-inner{background:linear-gradient(135deg,#FFEAEA,#FFF5F5); border-color:#FF9B9B; color:#C0392B;
+  animation:annPulse 2s ease-in-out infinite}
+@keyframes annPulse{0%,100%{box-shadow:0 4px 14px rgba(192,57,43,.15)}50%{box-shadow:0 8px 24px rgba(192,57,43,.35)}}
 .announcement-icon{font-size:1.4rem; flex-shrink:0; line-height:1.2}
-.announcement-text{
-  flex:1; font-size:.9rem; font-weight:600; line-height:1.65;
-  white-space:pre-line; font-family:'Anek Malayalam','Poppins',sans-serif;
-}
-.announcement-close{
-  background:none; border:none; color:inherit;
-  font-size:1.05rem; cursor:pointer; padding:.25rem;
-  opacity:.65; flex-shrink:0; transition:var(--transition); line-height:1;
-}
+.announcement-text{flex:1; font-size:.9rem; font-weight:600; line-height:1.65;
+  white-space:pre-line; font-family:'Anek Malayalam','Poppins',sans-serif}
+.announcement-close{background:none; border:none; color:inherit; font-size:1.05rem;
+  cursor:pointer; padding:.25rem; opacity:.65; flex-shrink:0; transition:var(--transition); line-height:1}
 .announcement-close:hover{opacity:1; transform:scale(1.15)}
 
-/* ═══ PORTAL ═══ */
+/* Portal */
 .portal{max-width:1140px; margin:0 auto; padding:1rem 1.2rem 2rem}
 .portal-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:1rem}
 @media (max-width:900px){.portal-grid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:520px){.portal-grid{grid-template-columns:1fr}}
-.portal-card{
-  background:#fff; border-radius:20px; padding:1.3rem 1.1rem;
+.portal-card{background:#fff; border-radius:20px; padding:1.3rem 1.1rem;
   border:2px solid var(--border); box-shadow:var(--shadow-soft);
-  text-align:center; cursor:pointer;
-  transition:var(--transition); position:relative; overflow:hidden;
-}
-.portal-card::before{
-  content:''; position:absolute; inset:0 0 auto 0; height:4px;
-  background:linear-gradient(90deg,var(--primary),var(--accent));
-  opacity:0; transition:var(--transition);
-}
+  text-align:center; cursor:pointer; transition:var(--transition); position:relative; overflow:hidden}
+.portal-card::before{content:''; position:absolute; inset:0 0 auto 0; height:4px;
+  background:linear-gradient(90deg,var(--primary),var(--accent)); opacity:0; transition:var(--transition)}
 .portal-card:hover{
   transform:translateY(-6px);
   box-shadow:var(--shadow-hover), 0 0 0 3px rgba(56,182,201,.12);
@@ -393,14 +172,9 @@ header.scrolled{box-shadow:0 6px 24px rgba(0,122,142,.12)}
 }
 .portal-card:hover::before{opacity:1}
 .portal-card:active{transform:scale(.98)}
-.portal-icon{
-  width:56px; height:56px; border-radius:16px;
-  margin:0 auto .8rem; display:flex;
-  align-items:center; justify-content:center;
-  color:#fff; font-size:1.4rem;
-  box-shadow:0 8px 20px rgba(0,122,142,.28);
-  transition:var(--transition);
-}
+.portal-icon{width:56px; height:56px; border-radius:16px; margin:0 auto .8rem;
+  display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.4rem;
+  box-shadow:0 8px 20px rgba(0,122,142,.28); transition:var(--transition)}
 .portal-card:hover .portal-icon{transform:rotate(-8deg) scale(1.1)}
 .pi-apply{background:linear-gradient(135deg,#007A8E,#38B6C9)}
 .pi-recover{background:linear-gradient(135deg,#FF6600,#FFB347)}
@@ -409,212 +183,150 @@ header.scrolled{box-shadow:0 6px 24px rgba(0,122,142,.12)}
 .portal-title{font-size:1rem; font-weight:800; color:var(--primary-dark); margin-bottom:.2rem}
 .portal-sub{font-size:.76rem; color:var(--muted); line-height:1.4}
 
-/* ═══ SECTIONS ═══ */
+/* Sections */
 .section{max-width:820px; margin:0 auto; padding:1.2rem 1.2rem 3rem}
 .section.hidden{display:none}
 .section:not(.hidden){animation:fadeUp .45s cubic-bezier(.4,0,.2,1)}
-@keyframes fadeUp{
-  from{opacity:0; transform:translateY(14px)}
-  to{opacity:1; transform:translateY(0)}
-}
+@keyframes fadeUp{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:translateY(0)}}
 .back-row{margin-bottom:1rem}
-.back-btn{
-  display:inline-flex; align-items:center; gap:.5rem;
-  padding:.55rem 1rem; border-radius:12px;
-  background:#E6F6F9; color:var(--primary-dark);
-  font-weight:700; font-size:.85rem;
-  border:none; transition:var(--transition); min-height:44px;
-}
+.back-btn{display:inline-flex; align-items:center; gap:.5rem; padding:.55rem 1rem;
+  border-radius:12px; background:#E6F6F9; color:var(--primary-dark); font-weight:700;
+  font-size:.85rem; border:none; transition:var(--transition); min-height:44px}
 .back-btn:hover{background:#D2EFF4; transform:translateY(-2px)}
 .back-btn i{transition:transform .35s cubic-bezier(.4,0,.2,1)}
 .back-btn:hover i{transform:translateX(-4px)}
 
-/* ═══ CARD ═══ */
-.card{
-  position:relative; background:var(--card);
-  border-radius:var(--radius); box-shadow:var(--shadow);
-  border:2px solid var(--border);
-  padding:1.7rem 1.5rem; margin-bottom:1.3rem;
-  transition:var(--transition); overflow:hidden;
-}
-.card::before{
-  content:''; position:absolute; top:0; left:0; right:0; height:5px;
+.card{position:relative; background:var(--card); border-radius:var(--radius);
+  box-shadow:var(--shadow); border:2px solid var(--border); padding:1.7rem 1.5rem;
+  margin-bottom:1.3rem; transition:var(--transition); overflow:hidden}
+.card::before{content:''; position:absolute; top:0; left:0; right:0; height:5px;
   background:linear-gradient(90deg,var(--primary),var(--primary-light),var(--accent));
-  opacity:0; transition:var(--transition);
-}
+  opacity:0; transition:var(--transition)}
 .card:hover{
   box-shadow:var(--shadow-hover), 0 0 0 3px rgba(56,182,201,.1);
-  transform:translateY(-4px); border-color:var(--primary-light);
+  transform:translateY(-4px);
+  border-color:var(--primary-light);
 }
 .card:hover::before{opacity:1}
 .card-head{display:flex; align-items:center; gap:.85rem; margin-bottom:1.1rem}
-.card-icon{
-  width:48px; height:48px; border-radius:14px;
-  flex-shrink:0; display:flex;
-  align-items:center; justify-content:center;
-  font-size:1.2rem; color:#fff;
-  box-shadow:0 8px 20px rgba(0,122,142,.28);
-  transition:var(--transition);
-}
+.card-icon{width:48px; height:48px; border-radius:14px; flex-shrink:0; display:flex;
+  align-items:center; justify-content:center; font-size:1.2rem; color:#fff;
+  box-shadow:0 8px 20px rgba(0,122,142,.28); transition:var(--transition)}
 .card:hover .card-icon{transform:rotate(-6deg) scale(1.06)}
 .ic-child{background:linear-gradient(135deg,#007A8E,#38B6C9)}
 .ic-parent{background:linear-gradient(135deg,#FF6600,#FFB347)}
 .ic-photo{background:linear-gradient(135deg,#FF6B6B,#FF9F43)}
 .ic-declare{background:linear-gradient(135deg,#00B894,#55EFC4)}
-.card-title{
-  font-size:1.1rem; font-weight:800;
-  color:var(--primary-dark); margin:0; line-height:1.3;
-}
-.card-title small{
-  display:block; font-weight:600; font-size:.68rem;
-  color:var(--muted); letter-spacing:.6px; margin-top:2px;
-}
+.card-title{font-size:1.1rem; font-weight:800; color:var(--primary-dark); margin:0; line-height:1.3}
+.card-title small{display:block; font-weight:600; font-size:.68rem; color:var(--muted);
+  letter-spacing:.6px; margin-top:2px}
 .row{display:grid; grid-template-columns:1fr 1fr; gap:.9rem}
 @media (max-width:640px){.row{grid-template-columns:1fr; gap:.2rem}}
 .field{margin-bottom:.9rem}
-.field label{
-  display:block; font-size:.82rem; font-weight:700;
-  color:var(--primary-dark); margin-bottom:.4rem;
-}
+.field label{display:block; font-size:.82rem; font-weight:700; color:var(--primary-dark); margin-bottom:.4rem}
 .field label .req{color:var(--coral); margin-left:3px; font-weight:800}
 .field label .en{font-weight:500; color:var(--muted); font-size:.72rem; margin-left:.3rem}
-
-.input, select, textarea{
-  width:100%; padding:.75rem .95rem;
-  font-size:.95rem;
-  font-family:'Anek Malayalam','Poppins',sans-serif;
-  border:2px solid var(--border); border-radius:14px;
-  background:#F9FDFE; color:var(--text);
-  transition:var(--transition); outline:none;
-}
+.input, select, textarea{width:100%; padding:.75rem .95rem; font-size:.95rem;
+  font-family:'Anek Malayalam','Poppins',sans-serif; border:2px solid var(--border);
+  border-radius:14px; background:#F9FDFE; color:var(--text); transition:var(--transition); outline:none}
 .input:focus, textarea:focus, select:focus{
-  border-color:var(--primary); background:#fff;
+  border-color:var(--primary);
+  background:#fff;
   box-shadow:0 0 0 5px rgba(0,122,142,.14), 0 4px 12px rgba(0,122,142,.08);
 }
 textarea{resize:vertical; min-height:65px}
 .input::placeholder{color:#A5BBC2}
 
-/* ═══ GENDER ═══ */
 .gender-row{display:flex; gap:.5rem; flex-wrap:wrap}
 .gender-pill{flex:1; min-width:110px; position:relative; cursor:pointer}
 .gender-pill input{position:absolute; opacity:0; pointer-events:none}
-.gender-pill .pill-body{
-  display:flex; align-items:center; justify-content:center; gap:.5rem;
-  padding:.7rem .8rem; border-radius:14px;
-  border:2px solid var(--border); background:#F9FDFE;
-  font-weight:700; font-size:.9rem; color:var(--muted);
-  transition:var(--transition); min-height:48px;
-}
-.gender-pill input:checked + .pill-body{
-  border-color:var(--primary);
-  background:linear-gradient(135deg,#E6F6F9,#F2FBFD);
-  color:var(--primary-dark);
-  box-shadow:0 6px 16px rgba(0,122,142,.2);
-  transform:translateY(-2px);
-}
+.gender-pill .pill-body{display:flex; align-items:center; justify-content:center; gap:.5rem;
+  padding:.7rem .8rem; border-radius:14px; border:2px solid var(--border); background:#F9FDFE;
+  font-weight:700; font-size:.9rem; color:var(--muted); transition:var(--transition); min-height:48px}
+.gender-pill input:checked + .pill-body{border-color:var(--primary);
+  background:linear-gradient(135deg,#E6F6F9,#F2FBFD); color:var(--primary-dark);
+  box-shadow:0 6px 16px rgba(0,122,142,.2); transform:translateY(-2px)}
 .gender-pill input:focus-visible + .pill-body{box-shadow:0 0 0 4px rgba(0,122,142,.25)}
 .gender-pill:hover .pill-body{border-color:var(--primary-light)}
 
-/* ═══ AGE HINT ═══ */
-.age-hint{
-  margin-top:.5rem; font-size:.8rem; font-weight:600;
-  padding:.5rem .8rem; border-radius:12px;
-  display:none; border:1.5px solid transparent;
-}
+.age-hint{margin-top:.5rem; font-size:.8rem; font-weight:600; padding:.5rem .8rem;
+  border-radius:12px; display:none; border:1.5px solid transparent}
 .age-hint.ok{display:block; background:#E6FBF3; color:#007A5E; border-color:#B8F0DC}
 .age-hint.err{display:block; background:#FFEAEA; color:#C0392B; border-color:#FFC9C9}
 
-/* ═══ UPLOAD ZONE ═══ */
-.upload-zone{
-  border:2.5px dashed var(--primary); border-radius:20px;
-  padding:1.8rem 1rem; text-align:center; cursor:pointer;
-  background:linear-gradient(135deg,#F9FDFE,#EEF8FA);
-  transition:var(--transition);
-}
-.upload-zone:hover, .upload-zone.dragover{
-  background:linear-gradient(135deg,#E6F6F9,#FFF2E6);
+.upload-zone{border:2.5px dashed var(--primary); border-radius:20px; padding:1.8rem 1rem;
+  text-align:center; cursor:pointer; background:linear-gradient(135deg,#F9FDFE,#EEF8FA);
+  transition:var(--transition)}
+.upload-zone:hover, .upload-zone.dragover{background:linear-gradient(135deg,#E6F6F9,#FFF2E6);
   border-color:var(--accent); transform:translateY(-3px);
-  box-shadow:0 12px 28px rgba(255,102,0,.15);
-}
-.upload-zone i.upload-icon{
-  font-size:2.6rem; color:var(--primary); margin-bottom:.5rem;
-  animation:uploadBounce 2.4s ease-in-out infinite;
-}
-@keyframes uploadBounce{
-  0%,100%{transform:translateY(0)}
-  50%{transform:translateY(-8px)}
-}
+  box-shadow:0 12px 28px rgba(255,102,0,.15)}
+.upload-zone i.upload-icon{font-size:2.6rem; color:var(--primary); margin-bottom:.5rem;
+  animation:uploadBounce 2.4s ease-in-out infinite}
+@keyframes uploadBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 .upload-zone .u-title{font-weight:800; color:var(--primary-dark); font-size:1rem}
 .upload-zone .u-sub{font-size:.78rem; color:var(--muted); margin-top:.3rem}
 .preview-wrap{margin-top:.9rem; display:none; text-align:center}
-.preview-wrap img{
-  max-width:150px; max-height:190px; border-radius:16px;
-  border:3px solid var(--accent);
-  box-shadow:0 10px 26px rgba(0,0,0,.16);
-  object-fit:cover; margin:0 auto;
-  animation:pop .4s cubic-bezier(.34,1.56,.64,1);
-}
-@keyframes pop{
-  0%{transform:scale(.7); opacity:0}
-  100%{transform:scale(1); opacity:1}
-}
-.remove-btn{
-  margin-top:.6rem; background:#FFEAEA; color:#C0392B;
-  border:none; padding:.55rem 1rem; border-radius:12px;
-  font-weight:700; font-size:.82rem;
-  min-height:44px; transition:var(--transition);
-}
+.preview-wrap img{max-width:150px; max-height:190px; border-radius:16px;
+  border:3px solid var(--accent); box-shadow:0 10px 26px rgba(0,0,0,.16);
+  object-fit:cover; margin:0 auto; animation:pop .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{0%{transform:scale(.7); opacity:0}100%{transform:scale(1); opacity:1}}
+.remove-btn{margin-top:.6rem; background:#FFEAEA; color:#C0392B; border:none;
+  padding:.55rem 1rem; border-radius:12px; font-weight:700; font-size:.82rem;
+  min-height:44px; transition:var(--transition)}
 .remove-btn:hover{background:#FFD6D6; transform:translateY(-2px)}
 
-/* ═══ DECLARATION ═══ */
-.declare-box{
-  background:linear-gradient(135deg,#F0FFF9,#E6FBF3);
-  border:2px solid #B8F0DC; border-radius:18px;
-  padding:1rem 1.1rem; font-size:.88rem;
-  line-height:1.75; color:#1A5C48;
-}
-.check-row{
-  display:flex; align-items:flex-start; gap:.7rem;
-  margin-top:1rem; padding:.85rem 1rem;
-  background:#F9FDFE; border-radius:14px;
-  border:1.5px solid var(--border); transition:var(--transition);
-}
+.declare-box{background:linear-gradient(135deg,#F0FFF9,#E6FBF3); border:2px solid #B8F0DC;
+  border-radius:18px; padding:1rem 1.1rem; font-size:.88rem; line-height:1.75; color:#1A5C48}
+.check-row{display:flex; align-items:flex-start; gap:.7rem; margin-top:1rem;
+  padding:.85rem 1rem; background:#F9FDFE; border-radius:14px;
+  border:1.5px solid var(--border); transition:var(--transition)}
 .check-row:hover{border-color:var(--primary-light); background:#F2FBFD}
-.check-row input{
-  width:22px; height:22px; margin-top:1px;
-  accent-color:var(--primary); flex-shrink:0; cursor:pointer;
-}
-.check-row label{
-  font-size:.86rem; line-height:1.55; cursor:pointer;
-  font-family:'Anek Malayalam','Poppins',sans-serif;
-}
+.check-row input{width:22px; height:22px; margin-top:1px; accent-color:var(--primary);
+  flex-shrink:0; cursor:pointer}
+.check-row label{font-size:.86rem; line-height:1.55; cursor:pointer;
+  font-family:'Anek Malayalam','Poppins',sans-serif}
 
-/* ═══ SUBMIT BUTTON ═══ */
+/* Enhanced Submit Button — centered with max-width + shimmer */
 .submit-btn{
-  width:100%; max-width:460px; margin:0 auto;
+  width:100%;
+  max-width:460px;
+  margin:0 auto;
   padding:1.05rem 1.5rem;
-  font-size:1.05rem; font-weight:800;
+  font-size:1.05rem;
+  font-weight:800;
   font-family:'Baloo 2','Anek Malayalam',sans-serif;
-  color:#fff; border:none; border-radius:20px;
+  color:#fff;
+  border:none;
+  border-radius:20px;
   background:linear-gradient(135deg,var(--primary) 0%, #009FB7 45%, var(--accent) 100%);
   background-size:200% auto;
   box-shadow:0 9px 0 var(--primary-dark), 0 18px 30px rgba(0,122,142,.35);
   transition:var(--transition);
-  position:relative; top:0;
-  display:flex; align-items:center; justify-content:center;
-  gap:.6rem; min-height:56px; overflow:hidden;
+  position:relative;
+  top:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.6rem;
+  min-height:56px;
+  overflow:hidden;
   letter-spacing:.3px;
 }
 .submit-btn::before{
-  content:''; position:absolute;
-  top:0; left:-120%; width:120%; height:100%;
+  content:'';
+  position:absolute;
+  top:0;
+  left:-120%;
+  width:120%;
+  height:100%;
   background:linear-gradient(90deg, transparent 0%, rgba(255,255,255,.45) 50%, transparent 100%);
   transition:left .85s cubic-bezier(.4,0,.2,1);
   pointer-events:none;
 }
 .submit-btn:hover:not(:disabled)::before{left:120%}
 .submit-btn:hover:not(:disabled){
-  top:-3px; background-position:100% center;
+  top:-3px;
+  background-position:100% center;
   box-shadow:0 12px 0 var(--primary-dark), 0 22px 36px rgba(0,122,142,.42);
 }
 .submit-btn:active:not(:disabled){
@@ -622,111 +334,106 @@ textarea{resize:vertical; min-height:65px}
   box-shadow:0 4px 0 var(--primary-dark), 0 8px 16px rgba(0,122,142,.28);
 }
 .submit-btn:disabled{
-  opacity:.55; cursor:not-allowed; filter:grayscale(.35);
+  opacity:.55;
+  cursor:not-allowed;
+  filter:grayscale(.35);
   background:linear-gradient(135deg,#A5BBC2,#C7D6DA);
   box-shadow:0 6px 0 #8CA4AC, 0 10px 18px rgba(0,0,0,.14);
 }
-.submit-btn i{transition:transform .4s cubic-bezier(.4,0,.2,1)}
-.submit-btn:hover:not(:disabled) i{transform:translateX(5px) scale(1.1)}
+.submit-btn i{
+  transition:transform .4s cubic-bezier(.4,0,.2,1);
+}
+.submit-btn:hover:not(:disabled) i{
+  transform:translateX(5px) scale(1.1);
+}
 
-/* ═══ LOOKUP CARD ═══ */
-.lookup-card{
-  background:#fff; border-radius:24px;
-  box-shadow:var(--shadow);
-  border:2px solid var(--border);
-  padding:1.7rem 1.5rem; margin-bottom:1.3rem;
-  transition:var(--transition);
-}
+.lookup-card{background:#fff; border-radius:24px; box-shadow:var(--shadow);
+  border:2px solid var(--border); padding:1.7rem 1.5rem; margin-bottom:1.3rem;
+  transition:var(--transition)}
 .lookup-card:hover{box-shadow:var(--shadow-hover)}
-.lookup-title{
-  font-size:1.3rem; font-weight:800;
-  color:var(--primary-dark);
-  margin:0 0 .5rem;
-  display:flex; align-items:center; gap:.6rem;
-}
+.lookup-title{font-size:1.3rem; font-weight:800; color:var(--primary-dark);
+  margin:0 0 .5rem; display:flex; align-items:center; gap:.6rem}
 .lookup-title i{color:var(--accent)}
 .lookup-desc{font-size:.88rem; color:var(--muted); margin-bottom:1.2rem; line-height:1.6}
 
-/* ═══ DOC OUTPUT ═══ */
 .doc-output{margin-top:1.5rem; display:none}
-.doc-container{
-  background:#fff; border-radius:16px; overflow:hidden;
-  box-shadow:0 10px 30px rgba(0,0,0,.12);
-  border:1px solid var(--border);
-  max-width:800px; margin:0 auto;
-}
-.doc-header{
-  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
-  color:#fff; padding:1rem 1.2rem;
-  display:flex; align-items:center; gap:.9rem;
-  border-bottom:4px solid var(--accent);
-}
+.doc-container{background:#fff; border-radius:16px; overflow:hidden;
+  box-shadow:0 10px 30px rgba(0,0,0,.12); border:1px solid var(--border);
+  max-width:800px; margin:0 auto}
+.doc-header{background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  color:#fff; padding:1rem 1.2rem; display:flex; align-items:center; gap:.9rem;
+  border-bottom:4px solid var(--accent)}
 .doc-header-logo{background:#fff; padding:.35rem .6rem; border-radius:10px; flex-shrink:0}
 .doc-header-logo img{height:42px; width:auto; object-fit:contain}
 .doc-header-text{flex:1}
 .doc-header-title{font-size:1.05rem; font-weight:800; margin:0}
 .doc-header-sub{font-size:.75rem; opacity:.9; margin-top:2px}
 
+/* ═══ Result header — centered with big school name ═══ */
 .doc-header-center{
-  flex-direction:column; text-align:center;
-  padding:1.1rem 1rem .95rem; gap:.4rem;
+  flex-direction: column;
+  text-align: center;
+  padding: 1.1rem 1rem .95rem;
+  gap: .4rem;
 }
-.doc-header-center .doc-header-logo{margin-bottom:.5rem}
-.doc-header-center .doc-header-text{width:100%; text-align:center; flex:none}
+.doc-header-center .doc-header-logo{
+  margin-bottom: .5rem;
+}
+.doc-header-center .doc-header-text{
+  width: 100%;
+  text-align: center;
+  flex: none;
+}
 .doc-school-name{
   font-family:'Anek Malayalam','Baloo 2',sans-serif;
-  font-size:clamp(1.15rem, 4.8vw, 1.65rem);
-  font-weight:900; color:#ffffff; letter-spacing:.1px;
-  line-height:1.18; margin:0 0 .15rem;
-  text-shadow:0 3px 14px rgba(0,0,0,.35);
-  word-break:break-word; overflow-wrap:break-word;
+  font-size: clamp(1.15rem, 4.8vw, 1.65rem);
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: .1px;
+  line-height: 1.18;
+  margin: 0 0 .15rem;
+  text-shadow: 0 3px 14px rgba(0,0,0,.35);
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 .doc-school-name-underline{
-  width:68px; height:3px;
-  background:linear-gradient(90deg, var(--accent), var(--accent-2));
-  border-radius:2px; margin:.45rem auto .55rem;
-  box-shadow:0 2px 8px rgba(255,102,0,.4);
+  width: 68px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  border-radius: 2px;
+  margin: .45rem auto .55rem;
+  box-shadow: 0 2px 8px rgba(255,102,0,.4);
 }
-.doc-header-center .doc-header-title{font-size:1rem; margin-bottom:.15rem}
-.doc-header-center .doc-header-sub{font-size:.76rem; opacity:.92; margin-top:0}
+.doc-header-center .doc-header-title{
+  font-size: 1rem;
+  margin-bottom: .15rem;
+}
+.doc-header-center .doc-header-sub{
+  font-size: .76rem;
+  opacity: .92;
+  margin-top: 0;
+}
 .doc-body{padding:1.4rem 1.2rem}
 .doc-photo-row{display:flex; gap:1.2rem; align-items:flex-start; margin-bottom:1rem}
 .doc-info-grid{flex:1; display:grid; grid-template-columns:1fr 1fr; gap:.6rem}
 .doc-info-item{padding:.45rem 0; border-bottom:1px dashed var(--border)}
-.doc-info-label{
-  font-size:.68rem; color:var(--muted); font-weight:600;
-  text-transform:uppercase; letter-spacing:.4px;
-}
+.doc-info-label{font-size:.68rem; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.4px}
 .doc-info-value{font-size:.9rem; font-weight:700; color:var(--text); margin-top:2px}
-.doc-photo{
-  width:110px; height:140px; flex-shrink:0;
-  border-radius:10px; border:2px solid var(--border);
-  overflow:hidden; background:#F9FDFE;
-  display:flex; align-items:center; justify-content:center;
-}
+.doc-photo{width:110px; height:140px; flex-shrink:0; border-radius:10px;
+  border:2px solid var(--border); overflow:hidden; background:#F9FDFE;
+  display:flex; align-items:center; justify-content:center}
 .doc-photo img{width:100%; height:100%; object-fit:cover}
-.doc-section-title{
-  font-size:.85rem; font-weight:800; color:var(--primary-dark);
-  margin:1rem 0 .5rem; padding-bottom:.3rem;
-  border-bottom:2px solid var(--border);
-}
-.exam-box{
-  background:linear-gradient(135deg,#F0FFF9,#E6FBF9);
-  border:2px solid #B8F0DC; border-radius:14px;
-  padding:.9rem 1rem; margin:1rem 0;
-  display:grid; grid-template-columns:1fr 1fr; gap:.6rem;
-}
+.doc-section-title{font-size:.85rem; font-weight:800; color:var(--primary-dark);
+  margin:1rem 0 .5rem; padding-bottom:.3rem; border-bottom:2px solid var(--border)}
+
+.exam-box{background:linear-gradient(135deg,#F0FFF9,#E6FBF9); border:2px solid #B8F0DC;
+  border-radius:14px; padding:.9rem 1rem; margin:1rem 0; display:grid;
+  grid-template-columns:1fr 1fr; gap:.6rem}
 .exam-item{padding:.3rem 0}
-.exam-label{
-  font-size:.68rem; color:#007A5E; font-weight:700;
-  text-transform:uppercase; letter-spacing:.4px;
-}
+.exam-label{font-size:.68rem; color:#007A5E; font-weight:700; text-transform:uppercase; letter-spacing:.4px}
 .exam-value{font-size:.95rem; font-weight:800; color:#005A69; margin-top:2px}
 
-.result-banner{
-  border-radius:16px; padding:1.4rem 1rem;
-  margin:1rem 0; text-align:center; border:2px solid;
-}
+.result-banner{border-radius:16px; padding:1.4rem 1rem; margin:1rem 0; text-align:center; border:2px solid}
 .result-banner.qualified{background:linear-gradient(135deg,#E6FBF3,#F0FFF9); border-color:#00B894}
 .result-banner.waiting{background:linear-gradient(135deg,#FFF4E0,#FFF9EE); border-color:#FFB347}
 .result-banner.not-qualified{background:linear-gradient(135deg,#FFEAEA,#FFF5F5); border-color:#FF6B6B}
@@ -736,285 +443,163 @@ textarea{resize:vertical; min-height:65px}
 .result-banner.not-qualified .result-status{color:#C0392B}
 .result-rank{font-size:.9rem; font-weight:700; color:var(--muted)}
 
-.doc-note{
-  background:#FFF9EE; border-left:4px solid var(--accent);
-  border-radius:10px; padding:.9rem 1rem;
-  margin:1rem 0; font-size:.85rem;
-  line-height:1.7; color:#7A5A00;
-}
-.doc-actions{
-  display:flex; gap:.6rem; justify-content:center;
-  margin-top:1.2rem; flex-wrap:wrap;
-}
+.doc-note{background:#FFF9EE; border-left:4px solid var(--accent); border-radius:10px;
+  padding:.9rem 1rem; margin:1rem 0; font-size:.85rem; line-height:1.7; color:#7A5A00}
+.doc-actions{display:flex; gap:.6rem; justify-content:center; margin-top:1.2rem; flex-wrap:wrap}
 
-/* ═══ DOC BUTTONS ═══ */
+/* Enhanced Doc Buttons */
 .doc-btn{
-  padding:.8rem 1.4rem; border-radius:14px;
-  font-weight:700; font-size:.9rem;
-  display:inline-flex; align-items:center; gap:.5rem;
-  border:none; min-height:48px;
+  padding:.8rem 1.4rem;
+  border-radius:14px;
+  font-weight:700;
+  font-size:.9rem;
+  display:inline-flex;
+  align-items:center;
+  gap:.5rem;
+  border:none;
+  min-height:48px;
   transition:var(--transition);
-  position:relative; overflow:hidden;
+  position:relative;
+  overflow:hidden;
 }
 .doc-btn::before{
-  content:''; position:absolute; inset:0;
+  content:'';
+  position:absolute;
+  inset:0;
   background:radial-gradient(circle at 50% 50%, rgba(255,255,255,.4), transparent 70%);
-  opacity:0; transition:opacity .35s;
+  opacity:0;
+  transition:opacity .35s;
   pointer-events:none;
 }
 .doc-btn:hover::before{opacity:1}
-.doc-btn i{transition:transform .35s cubic-bezier(.4,0,.2,1)}
+.doc-btn i{
+  transition:transform .35s cubic-bezier(.4,0,.2,1);
+}
 .doc-btn:hover i{transform:scale(1.15)}
-.doc-btn-print{
-  background:linear-gradient(135deg,var(--primary),#009FB7);
-  color:#fff; box-shadow:0 6px 16px rgba(0,122,142,.3);
-}
+.doc-btn-print{background:linear-gradient(135deg,var(--primary),#009FB7); color:#fff;
+  box-shadow:0 6px 16px rgba(0,122,142,.3)}
 .doc-btn-print:hover{transform:translateY(-3px); box-shadow:0 10px 24px rgba(0,122,142,.42)}
-.doc-btn-pdf{
-  background:linear-gradient(135deg,var(--accent),#FFB347);
-  color:#fff; box-shadow:0 6px 16px rgba(255,102,0,.3);
-}
+.doc-btn-pdf{background:linear-gradient(135deg,var(--accent),#FFB347); color:#fff;
+  box-shadow:0 6px 16px rgba(255,102,0,.3)}
 .doc-btn-pdf:hover{transform:translateY(-3px); box-shadow:0 10px 24px rgba(255,102,0,.42)}
 .doc-btn-cancel{background:#F0F4F6; color:var(--primary-dark)}
 .doc-btn-cancel:hover{background:#E0E8EB; transform:translateY(-3px)}
 
 .or-divider{
-  display:flex; align-items:center; gap:.7rem;
-  margin:.9rem 0 .7rem; color:var(--muted);
-  font-size:.78rem; font-weight:700;
+  display:flex; align-items:center; gap:.7rem; margin:.9rem 0 .7rem;
+  color:var(--muted); font-size:.78rem; font-weight:700;
   font-family:'Anek Malayalam','Poppins',sans-serif;
   text-transform:none; letter-spacing:.2px;
 }
-.or-divider::before,
-.or-divider::after{
+.or-divider::before, .or-divider::after{
   content:''; flex:1; height:2px; border-radius:2px;
   background:linear-gradient(90deg, transparent, var(--border), transparent);
 }
 .or-divider span{
-  background:#fff; padding:.25rem .7rem;
-  border-radius:999px; border:1.5px solid var(--border);
-  color:var(--primary-dark); font-size:.72rem;
-  box-shadow:0 2px 6px rgba(0,122,142,.06);
+  background:#fff; padding:.25rem .7rem; border-radius:999px;
+  border:1.5px solid var(--border); color:var(--primary-dark);
+  font-size:.72rem; box-shadow:0 2px 6px rgba(0,122,142,.06);
 }
-
-.info-msg{
-  border-radius:14px; padding:1rem 1.1rem;
-  font-size:.88rem; line-height:1.7;
-  margin-top:1rem; display:none;
-}
+  
+.info-msg{border-radius:14px; padding:1rem 1.1rem; font-size:.88rem; line-height:1.7;
+  margin-top:1rem; display:none}
 .info-msg.show{display:block; animation:fadeSlide .4s ease}
 .info-msg.error{background:#FFEAEA; color:#C0392B; border:1.5px solid #FFC9C9}
 .info-msg.warn{background:#FFF4E0; color:#8A6D3B; border:1.5px solid #FFE0A3}
 .info-msg.success{background:#E6FBF3; color:#007A5E; border:1.5px solid #B8F0DC}
 
-/* ═══ SUCCESS CARD ═══ */
-.success-card{
-  background:#fff; border-radius:30px;
-  padding:2.2rem 1.6rem;
-  box-shadow:0 24px 60px rgba(0,122,142,.18);
-  border:2px solid var(--border);
-  text-align:center; position:relative;
-  overflow:hidden; margin-bottom:1.3rem;
-}
-.success-card::before{
-  content:''; position:absolute; inset:0 0 auto 0; height:8px;
+.success-card{background:#fff; border-radius:30px; padding:2.2rem 1.6rem;
+  box-shadow:0 24px 60px rgba(0,122,142,.18); border:2px solid var(--border);
+  text-align:center; position:relative; overflow:hidden; margin-bottom:1.3rem}
+.success-card::before{content:''; position:absolute; inset:0 0 auto 0; height:8px;
   background:linear-gradient(90deg,var(--primary),var(--accent),var(--mint),var(--primary));
-  background-size:200% auto;
-  animation:shine 3s linear infinite;
-}
-.check-circle{
-  width:82px; height:82px; border-radius:50%;
-  margin:0 auto 1rem;
+  background-size:200% auto; animation:shine 3s linear infinite}
+.check-circle{width:82px; height:82px; border-radius:50%; margin:0 auto 1rem;
   background:linear-gradient(135deg,var(--mint),var(--mint-light));
-  display:flex; align-items:center; justify-content:center;
-  color:#fff; font-size:2.2rem;
-  box-shadow:0 12px 28px rgba(0,184,148,.4);
-  position:relative;
-}
-.check-circle::after{
-  content:''; position:absolute; inset:-8px;
-  border-radius:50%; border:3px solid var(--mint-light);
-  opacity:.4; animation:pulseRing 2s ease-out infinite;
-}
-@keyframes pulseRing{
-  0%{transform:scale(1); opacity:.6}
-  100%{transform:scale(1.4); opacity:0}
-}
+  display:flex; align-items:center; justify-content:center; color:#fff; font-size:2.2rem;
+  box-shadow:0 12px 28px rgba(0,184,148,.4); position:relative}
+.check-circle::after{content:''; position:absolute; inset:-8px; border-radius:50%;
+  border:3px solid var(--mint-light); opacity:.4; animation:pulseRing 2s ease-out infinite}
+@keyframes pulseRing{0%{transform:scale(1); opacity:.6}100%{transform:scale(1.4); opacity:0}}
 .success-title{font-size:1.5rem; color:var(--primary-dark); margin:.3rem 0}
 .success-sub{color:var(--muted); font-size:.88rem; margin-bottom:1.2rem; line-height:1.6}
-.app-id-box{
-  background:linear-gradient(135deg,#E6F6F9,#FFF2E6);
-  border:2px dashed var(--primary);
-  border-radius:18px; padding:1.1rem; margin-bottom:1.1rem;
-}
-.app-id-label{
-  font-size:.76rem; font-weight:700;
-  color:var(--muted); letter-spacing:1.2px;
-}
-.app-id-value{
-  font-family:'Baloo 2',monospace;
-  font-size:1.7rem; font-weight:800;
-  color:var(--primary-dark); margin-top:.2rem;
-  letter-spacing:1.5px;
-}
-.wa-status{
-  display:inline-flex; align-items:center; gap:.5rem;
-  padding:.55rem 1rem; border-radius:999px;
-  font-size:.82rem; font-weight:700;
-  margin-bottom:1rem;
-  background:#E6FBF3; color:#007A5E;
-  border:1.5px solid #B8F0DC;
-}
-.wa-status.pending{
-  background:#FFF4E0; color:#8A6D3B; border-color:#FFE0A3;
-}
+.app-id-box{background:linear-gradient(135deg,#E6F6F9,#FFF2E6);
+  border:2px dashed var(--primary); border-radius:18px; padding:1.1rem; margin-bottom:1.1rem}
+.app-id-label{font-size:.76rem; font-weight:700; color:var(--muted); letter-spacing:1.2px}
+.app-id-value{font-family:'Baloo 2',monospace; font-size:1.7rem; font-weight:800;
+  color:var(--primary-dark); margin-top:.2rem; letter-spacing:1.5px}
+.wa-status{display:inline-flex; align-items:center; gap:.5rem; padding:.55rem 1rem;
+  border-radius:999px; font-size:.82rem; font-weight:700; margin-bottom:1rem;
+  background:#E6FBF3; color:#007A5E; border:1.5px solid #B8F0DC}
+.wa-status.pending{background:#FFF4E0; color:#8A6D3B; border-color:#FFE0A3}
 
-/* ═══ LOADING ═══ */
-.loading{
-  position:fixed; inset:0; z-index:9999;
-  display:none;
+.loading{position:fixed; inset:0; z-index:9999; display:none;
   background:linear-gradient(135deg,rgba(0,122,142,.97),rgba(0,90,105,.97));
-  backdrop-filter:blur(10px);
-  align-items:center; justify-content:center;
-  text-align:center; color:#fff;
-}
+  backdrop-filter:blur(10px); align-items:center; justify-content:center;
+  text-align:center; color:#fff}
 .loading.show{display:flex}
 .loading-inner{padding:1.5rem; max-width:400px}
-.loading-logo{
-  background:#fff; padding:.7rem 1.2rem;
-  border-radius:18px; display:inline-flex;
-  align-items:center; justify-content:center;
-  margin-bottom:1.1rem;
-  box-shadow:0 12px 30px rgba(0,0,0,.25);
-  animation:logoPulse 2s ease-in-out infinite;
-}
+.loading-logo{background:#fff; padding:.7rem 1.2rem; border-radius:18px;
+  display:inline-flex; align-items:center; justify-content:center; margin-bottom:1.1rem;
+  box-shadow:0 12px 30px rgba(0,0,0,.25); animation:logoPulse 2s ease-in-out infinite}
 .loading-logo img{height:44px; width:auto; object-fit:contain}
-@keyframes logoPulse{
-  0%,100%{transform:scale(1)}
-  50%{transform:scale(1.06)}
-}
-.loading-dots{
-  display:flex; gap:.5rem;
-  justify-content:center; margin-bottom:1rem;
-}
-.loading-dots span{
-  width:14px; height:14px; border-radius:50%;
-  animation:bounce 1s ease-in-out infinite;
-}
+@keyframes logoPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.loading-dots{display:flex; gap:.5rem; justify-content:center; margin-bottom:1rem}
+.loading-dots span{width:14px; height:14px; border-radius:50%; animation:bounce 1s ease-in-out infinite}
 .loading-dots span:nth-child(1){background:var(--accent-2)}
 .loading-dots span:nth-child(2){background:var(--accent); animation-delay:.15s}
 .loading-dots span:nth-child(3){background:#fff; animation-delay:.3s}
 .loading-dots span:nth-child(4){background:var(--mint-light); animation-delay:.45s}
-@keyframes bounce{
-  0%,100%{transform:translateY(0) scale(1)}
-  50%{transform:translateY(-14px) scale(1.1)}
-}
-.loading-title{
-  font-family:'Baloo 2','Anek Malayalam',sans-serif;
-  font-size:1.3rem; font-weight:800; margin-bottom:.3rem;
-}
+@keyframes bounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-14px) scale(1.1)}}
+.loading-title{font-family:'Baloo 2','Anek Malayalam',sans-serif; font-size:1.3rem;
+  font-weight:800; margin-bottom:.3rem}
 .loading-sub{font-size:.88rem; opacity:.92}
 
-/* ═══ FOOTER ═══ */
-footer{
-  position:relative; text-align:center;
-  padding:2rem 1rem 1.6rem;
-  color:var(--muted); font-size:.8rem;
-  border-top:2px solid var(--border);
-  margin-top:1rem;
-  background:rgba(255,255,255,.65);
-  padding-bottom:max(1.6rem, env(safe-area-inset-bottom));
-}
-footer::before{
-  content:''; position:absolute; top:-2px; left:0; right:0; height:3px;
-  background:linear-gradient(90deg,transparent,var(--primary),var(--accent),transparent);
-}
-.footer-logo{
-  height:40px; width:auto; object-fit:contain;
-  margin:0 auto .6rem;
-  background:#fff; padding:.3rem .7rem;
-  border-radius:10px; border:1.5px solid var(--border);
-  box-shadow:var(--shadow-soft);
-}
-footer .brand-mini{
-  color:var(--primary-dark); font-weight:800;
-  font-family:'Baloo 2','Anek Malayalam',sans-serif;
-  font-size:.9rem;
-}
+footer{position:relative; text-align:center; padding:2rem 1rem 1.6rem;
+  color:var(--muted); font-size:.8rem; border-top:2px solid var(--border);
+  margin-top:1rem; background:rgba(255,255,255,.65);
+  padding-bottom:max(1.6rem, env(safe-area-inset-bottom))}
+footer::before{content:''; position:absolute; top:-2px; left:0; right:0; height:3px;
+  background:linear-gradient(90deg,transparent,var(--primary),var(--accent),transparent)}
+.footer-logo{height:40px; width:auto; object-fit:contain; margin:0 auto .6rem;
+  background:#fff; padding:.3rem .7rem; border-radius:10px;
+  border:1.5px solid var(--border); box-shadow:var(--shadow-soft)}
+footer .brand-mini{color:var(--primary-dark); font-weight:800;
+  font-family:'Baloo 2','Anek Malayalam',sans-serif; font-size:.9rem}
 footer a{color:var(--accent); font-weight:700}
 
-/* ═══ PDF MODE ═══ */
+/* PDF capture mode */
 .pdf-mode{box-shadow:none !important; border-radius:0 !important; border:none !important}
 
-/* ═══ CROP MODAL ═══ */
-.crop-modal{
-  position:fixed; inset:0; z-index:99998;
-  display:none; align-items:center; justify-content:center;
-  padding:1rem;
-  background:rgba(0,20,26,.72);
-  backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
-}
+/* Crop modal */
+.crop-modal{position:fixed; inset:0; z-index:99998; display:none; align-items:center; justify-content:center;
+  padding:1rem; background:rgba(0,20,26,.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px)}
 .crop-modal.show{display:flex}
-.crop-dialog{
-  background:#fff; border-radius:22px;
-  width:100%; max-width:480px;
-  padding:1.1rem;
-  box-shadow:0 24px 60px rgba(0,0,0,.4);
-  animation:pop .3s cubic-bezier(.34,1.56,.64,1);
-}
-.crop-head{
-  display:flex; align-items:center; gap:.5rem;
-  font-weight:800; color:var(--primary-dark);
-  margin-bottom:.7rem;
-  font-family:'Baloo 2','Anek Malayalam',sans-serif;
-  font-size:1rem;
-}
+.crop-dialog{background:#fff; border-radius:22px; width:100%; max-width:480px; padding:1.1rem;
+  box-shadow:0 24px 60px rgba(0,0,0,.4); animation:pop .3s cubic-bezier(.34,1.56,.64,1)}
+.crop-head{display:flex; align-items:center; gap:.5rem; font-weight:800; color:var(--primary-dark);
+  margin-bottom:.7rem; font-family:'Baloo 2','Anek Malayalam',sans-serif; font-size:1rem}
 .crop-head i{color:var(--accent)}
-.crop-stage{
-  position:relative; width:100%;
-  height:min(56vh, 400px);
-  background:#EEF8FA; border-radius:14px;
-  overflow:hidden; border:2px solid var(--border);
-}
+.crop-stage{position:relative; width:100%; height:min(56vh, 400px); background:#EEF8FA;
+  border-radius:14px; overflow:hidden; border:2px solid var(--border)}
 .crop-stage img{display:block; max-width:100%}
-.crop-tools{
-  display:flex; gap:.5rem; justify-content:center;
-  margin-top:.7rem; flex-wrap:wrap;
-}
-.crop-tool-btn{
-  padding:.55rem .9rem; border-radius:12px;
-  border:1.5px solid var(--border);
-  background:#F9FDFE; color:var(--primary-dark);
-  font-weight:700; font-size:.82rem;
-  min-height:42px; display:inline-flex;
-  align-items:center; gap:.4rem;
-  transition:var(--transition);
-}
-.crop-tool-btn:hover{
-  background:#E6F6F9; border-color:var(--primary-light);
-  transform:translateY(-2px);
-}
-.crop-hint{
-  text-align:center; font-size:.76rem;
-  color:var(--muted); margin-top:.5rem;
-}
-.crop-actions{
-  display:flex; gap:.6rem; justify-content:center;
-  margin-top:.8rem; flex-wrap:wrap;
-}
+.crop-tools{display:flex; gap:.5rem; justify-content:center; margin-top:.7rem; flex-wrap:wrap}
+.crop-tool-btn{padding:.55rem .9rem; border-radius:12px; border:1.5px solid var(--border);
+  background:#F9FDFE; color:var(--primary-dark); font-weight:700; font-size:.82rem;
+  min-height:42px; display:inline-flex; align-items:center; gap:.4rem; transition:var(--transition)}
+.crop-tool-btn:hover{background:#E6F6F9; border-color:var(--primary-light); transform:translateY(-2px)}
+.crop-hint{text-align:center; font-size:.76rem; color:var(--muted); margin-top:.5rem}
+.crop-actions{display:flex; gap:.6rem; justify-content:center; margin-top:.8rem; flex-wrap:wrap}
 
-/* ═══ RESPONSIVE ═══ */
 @media (max-width:768px){
   .input, select, textarea{font-size:16px !important}
   .remove-btn, .header-contact, .back-btn, .doc-btn{min-height:44px}
   .gender-pill .pill-body{min-height:48px}
   .header-inner, .hero, .portal, .section, .announcement-banner{
     padding-left:max(1rem, env(safe-area-inset-left));
-    padding-right:max(1rem, env(safe-area-inset-right));
-  }
+    padding-right:max(1rem, env(safe-area-inset-right))}
   .blob{filter:blur(35px)}
-  .decor .emoji{opacity:.35}
-  .decor .shape{opacity:.14}
+  .decor .emoji{opacity:.3}
   .hero-card::before, .hero-card::after{display:none}
   .doc-info-grid{grid-template-columns:1fr}
   .exam-box{grid-template-columns:1fr}
@@ -1025,98 +610,108 @@ footer a{color:var(--accent); font-weight:700}
   .announcement-text{font-size:.85rem}
   .submit-btn{max-width:100%}
 
+  /* Hide header/hero/announcement/footer when a section is open on mobile */
   body.section-active header,
   body.section-active .hero,
   body.section-active .announcement-banner,
   body.section-active footer{display:none !important}
   body.section-active .section{padding-top:1rem}
 }
-
 @media (prefers-reduced-motion: reduce){
-  *, *::before, *::after{
-    animation-duration:.01ms !important;
-    transition-duration:.01ms !important;
-  }
+  *, *::before, *::after{animation-duration:.01ms !important; transition-duration:.01ms !important}
   .decor, .blob{display:none}
   .hero-card{animation:none}
 }
 
-/* ═══ PRINT ═══ */
+/* PRINT — clean, no blank pages */
 @media print{
-  @page{size: A4 portrait; margin: 8mm 6mm}
+  @page{
+    size: A4 portrait;
+    margin: 8mm 6mm;
+  }
 
   html, body{
     background:#ffffff !important;
     background-color:#ffffff !important;
     background-image:none !important;
     background-attachment:scroll !important;
-    margin:0 !important; padding:0 !important;
-    width:100% !important; height:auto !important;
-    min-height:0 !important; overflow:visible !important;
+    margin:0 !important;
+    padding:0 !important;
+    width:100% !important;
+    height:auto !important;
+    min-height:0 !important;
+    overflow:visible !important;
     -webkit-print-color-adjust:exact !important;
     print-color-adjust:exact !important;
   }
-  *{
-    -webkit-print-color-adjust:exact !important;
-    print-color-adjust:exact !important;
-  }
+  *{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
 
-  body > *{display:none !important}
+  /* Hide everything except the visible section */
+  body > *{ display:none !important }
   body > .section:not(.hidden){
     display:block !important;
     padding:0 !important; margin:0 !important;
     max-width:none !important; width:100% !important;
   }
 
-  .section > *:not(.doc-output){display:none !important}
-  .doc-output{display:none !important}
-  .doc-output[style*="block"]{
-    display:block !important;
-    margin:0 !important; padding:0 !important;
-  }
-  .doc-output .doc-actions{display:none !important}
+  /* Only active doc-output visible */
+  .section > *:not(.doc-output){ display:none !important }
+  .doc-output{ display:none !important }
+  .doc-output[style*="block"]{ display:block !important; margin:0 !important; padding:0 !important }
+  .doc-output .doc-actions{ display:none !important }
 
   .doc-container{
-    box-shadow:none !important; border:none !important;
-    border-radius:0 !important; max-width:none !important;
-    width:100% !important; margin:0 !important;
-    padding:0 !important; overflow:visible !important;
+    box-shadow:none !important;
+    border:none !important;
+    border-radius:0 !important;
+    max-width:none !important;
+    width:100% !important;
+    margin:0 !important;
+    padding:0 !important;
+    overflow:visible !important;
   }
 
-  .doc-header{padding:5mm 6mm !important; border-bottom-width:3mm !important}
-  .doc-header-logo{padding:2mm 3mm !important}
-  .doc-header-logo img{height:10mm !important}
-  .doc-header-title{font-size:13pt !important}
-  .doc-header-sub{font-size:8pt !important}
+  .doc-header{ padding:5mm 6mm !important; border-bottom-width:3mm !important; }
+  .doc-header-logo{ padding:2mm 3mm !important; }
+  .doc-header-logo img{ height:10mm !important; }
+  .doc-header-title{ font-size:13pt !important; }
+  .doc-header-sub{ font-size:8pt !important; }
 
+  /* Result header print — school name prominent */
   .doc-header-center{
-    flex-direction:column !important;
-    text-align:center !important;
-    padding:4mm 4mm 3mm !important;
-    gap:1mm !important;
+    flex-direction: column !important;
+    text-align: center !important;
+    padding: 4mm 4mm 3mm !important;
+    gap: 1mm !important;
   }
   .doc-header-center .doc-header-logo{
-    padding:1.5mm 2mm !important;
-    margin:0 auto 1.5mm !important;
+    padding: 1.5mm 2mm !important;
+    margin: 0 auto 1.5mm !important;
   }
-  .doc-header-center .doc-header-logo img{height:12mm !important}
+  .doc-header-center .doc-header-logo img{
+    height: 12mm !important;
+  }
   .doc-school-name{
-    font-family:'Anek Malayalam', 'Baloo 2', sans-serif !important;
-    font-size:17pt !important;
-    margin-bottom:1mm !important;
-    letter-spacing:.1px !important;
-    line-height:1.15 !important;
-    word-break:break-word !important;
-    overflow-wrap:break-word !important;
+    font-family: 'Anek Malayalam', 'Baloo 2', sans-serif !important;
+    font-size: 17pt !important;
+    margin-bottom: 1mm !important;
+    letter-spacing: .1px !important;
+    line-height: 1.15 !important;
+    word-break: break-word !important;
+    overflow-wrap: break-word !important;
   }
   .doc-school-name-underline{
-    width:22mm !important; height:.8mm !important;
-    margin:.5mm auto 1.5mm !important;
+    width: 22mm !important;
+    height: .8mm !important;
+    margin: .5mm auto 1.5mm !important;
   }
   .doc-header-center .doc-header-title{
-    font-size:11pt !important; margin-bottom:.5mm !important;
+    font-size: 11pt !important;
+    margin-bottom: .5mm !important;
   }
-  .doc-header-center .doc-header-sub{font-size:8pt !important}
+  .doc-header-center .doc-header-sub{
+    font-size: 8pt !important;
+  }
 
   .doc-body{
     padding:5mm 6mm !important;
@@ -1125,25 +720,32 @@ footer a{color:var(--accent); font-weight:700}
     page-break-inside:auto !important;
   }
 
+  /* Force desktop layout even if viewport was mobile */
   .doc-photo-row{
-    display:flex !important; flex-direction:row !important;
+    display:flex !important;
+    flex-direction:row !important;
     align-items:flex-start !important;
-    gap:4mm !important; margin-bottom:3mm !important;
+    gap:4mm !important;
+    margin-bottom:3mm !important;
   }
   .doc-info-grid{
     display:grid !important;
     grid-template-columns:1fr 1fr !important;
-    gap:3mm !important; flex:1 !important;
+    gap:3mm !important;
+    flex:1 !important;
   }
   .exam-box{
     display:grid !important;
     grid-template-columns:1fr 1fr !important;
-    gap:3mm !important; padding:3mm !important;
+    gap:3mm !important;
+    padding:3mm !important;
     margin:3mm 0 !important;
   }
   .doc-photo{
-    width:30mm !important; height:40mm !important;
-    margin:0 !important; flex-shrink:0 !important;
+    width:30mm !important;
+    height:40mm !important;
+    margin:0 !important;
+    flex-shrink:0 !important;
   }
 
   .doc-section-title{
@@ -1151,13 +753,13 @@ footer a{color:var(--accent); font-weight:700}
     margin:3mm 0 1.5mm !important;
     padding-bottom:1mm !important;
   }
-  .doc-info-item{padding:1mm 0 !important}
-  .doc-info-label{font-size:6.5pt !important; letter-spacing:.3px !important}
-  .doc-info-value{font-size:8.5pt !important}
+  .doc-info-item{ padding:1mm 0 !important; }
+  .doc-info-label{ font-size:6.5pt !important; letter-spacing:.3px !important; }
+  .doc-info-value{ font-size:8.5pt !important; }
 
-  .exam-item{padding:.8mm 0 !important}
-  .exam-label{font-size:6.5pt !important}
-  .exam-value{font-size:9pt !important}
+  .exam-item{ padding:.8mm 0 !important; }
+  .exam-label{ font-size:6.5pt !important; }
+  .exam-value{ font-size:9pt !important; }
 
   .doc-note{
     padding:2.5mm 3mm !important;
@@ -1166,133 +768,119 @@ footer a{color:var(--accent); font-weight:700}
     line-height:1.5 !important;
   }
 
-  .result-banner{padding:4mm 3mm !important; margin:3mm 0 !important}
-  .result-status{font-size:15pt !important}
-  .result-rank{font-size:9pt !important}
+  .result-banner{ padding:4mm 3mm !important; margin:3mm 0 !important; }
+  .result-status{ font-size:15pt !important; }
+  .result-rank{ font-size:9pt !important; }
 
-  table{page-break-inside:auto !important}
+  table{ page-break-inside:auto !important; }
   tr, img, .exam-box, .doc-note, .doc-photo-row,
   .doc-section-title, .result-banner, .doc-info-item{
     page-break-inside:avoid !important;
     break-inside:avoid !important;
   }
 
-  .no-print, .doc-actions{display:none !important}
+  .no-print, .doc-actions{ display:none !important }
 }
-
+/* ═══ PDF MODE — off-screen clone-ൽ മാത്രം പ്രവർത്തിക്കും ═══ */
 .pdf-mode *{
-  animation:none !important; transition:none !important;
-  text-shadow:none !important;
-  -webkit-print-color-adjust:exact !important;
-  print-color-adjust:exact !important;
+  animation: none !important;
+  transition: none !important;
+  text-shadow: none !important;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
 }
 .pdf-mode .doc-container{
-  box-shadow:none !important; border-radius:0 !important;
-  border:none !important; max-width:none !important;
-  width:100% !important; overflow:visible !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  border: none !important;
+  max-width: none !important;
+  width: 100% !important;
+  overflow: visible !important;
 }
 .pdf-mode .doc-header{
-  background:#007A8E !important; color:#ffffff !important;
-  border-bottom:4px solid #FF6600 !important;
+  background: #007A8E !important;
+  color: #ffffff !important;
+  border-bottom: 4px solid #FF6600 !important;
 }
-.pdf-mode .doc-header-logo{background:#ffffff !important}
-.pdf-mode .doc-body{padding:14px 12px !important}
-.pdf-mode .doc-photo-row{display:flex !important}
-.pdf-mode .doc-photo{border:2px solid #DCEEF2 !important}
-.pdf-mode .exam-box{background:#F0FFF9 !important; border:2px solid #B8F0DC !important}
-.pdf-mode .doc-note{background:#FFF9EE !important; border-left:4px solid #FF6600 !important}
-.pdf-mode .app-id-box{background:#E6F6F9 !important; border:2px dashed #007A8E !important}
-.pdf-mode .result-banner.qualified{background:#E6FBF3 !important; border-color:#00B894 !important}
-.pdf-mode .result-banner.waiting{background:#FFF4E0 !important; border-color:#FFB347 !important}
-.pdf-mode .result-banner.not-qualified{background:#FFEAEA !important; border-color:#FF6B6B !important}
-.pdf-mode table{page-break-inside:avoid}
-.pdf-mode tr{page-break-inside:avoid}
-.pdf-mode .doc-actions{display:none !important}
-.pdf-mode .no-print{display:none !important}
+.pdf-mode .doc-header-logo{ background:#ffffff !important; }
+.pdf-mode .doc-body{ padding: 14px 12px !important; }
+.pdf-mode .doc-photo-row{ display: flex !important; }
+.pdf-mode .doc-photo{ border: 2px solid #DCEEF2 !important; }
+.pdf-mode .exam-box{
+  background: #F0FFF9 !important;
+  border: 2px solid #B8F0DC !important;
+}
+.pdf-mode .doc-note{
+  background: #FFF9EE !important;
+  border-left: 4px solid #FF6600 !important;
+}
+.pdf-mode .app-id-box{
+  background: #E6F6F9 !important;
+  border: 2px dashed #007A8E !important;
+}
+.pdf-mode .result-banner.qualified{
+  background: #E6FBF3 !important;
+  border-color: #00B894 !important;
+}
+.pdf-mode .result-banner.waiting{
+  background: #FFF4E0 !important;
+  border-color: #FFB347 !important;
+}
+.pdf-mode .result-banner.not-qualified{
+  background: #FFEAEA !important;
+  border-color: #FF6B6B !important;
+}
+.pdf-mode table{ page-break-inside: avoid; }
+.pdf-mode tr{ page-break-inside: avoid; }
+.pdf-mode .doc-actions{ display: none !important; }
+.pdf-mode .no-print{ display: none !important; }
 </style>
 </head>
 <body>
 
+<!-- Error overlay -->
 <div id="errorOverlay">
   <button class="err-close" onclick="this.parentElement.classList.remove('show')">✕</button>
   <div class="err-title">⚠ Script Error</div>
   <div id="errorText"></div>
 </div>
 
+<!-- Decorations -->
 <div class="decor" aria-hidden="true">
-  <div class="blob b1"></div>
-  <div class="blob b2"></div>
-  <div class="blob b3"></div>
-  <div class="blob b4"></div>
-  <div class="blob b5"></div>
-  <div class="emoji e1">⭐</div>
-  <div class="emoji e2">✏️</div>
-  <div class="emoji e3">🔢</div>
-  <div class="emoji e4">🎨</div>
-  <div class="emoji e5">🎓</div>
-  <div class="emoji e6">🧮</div>
-  <div class="shape ring r1"></div>
-  <div class="shape ring r2"></div>
-  <div class="shape ring r3"></div>
-  <div class="shape dot d1"></div>
-  <div class="shape dot d2"></div>
-  <div class="shape dot d3"></div>
-  <div class="shape tri t1"></div>
-  <div class="shape tri t2"></div>
-  <div class="shape cross c1"></div>
-  <div class="shape cross c2"></div>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="emoji e1">⭐</div><div class="emoji e2">✏️</div>
+  <div class="emoji e3">🔢</div><div class="emoji e4">🎨</div>
 </div>
 
+<!-- Loading -->
 <div class="loading" id="loadingOverlay">
   <div class="loading-inner">
-    <div class="loading-logo">
-      <img src="bsmart-logo.png" alt="b.smart" onerror="this.style.display='none'">
-    </div>
-    <div class="loading-dots">
-      <span></span><span></span><span></span><span></span>
-    </div>
+    <div class="loading-logo"><img src="bsmart-logo.png" alt="b.smart" onerror="this.style.display='none'"></div>
+    <div class="loading-dots"><span></span><span></span><span></span><span></span></div>
     <div class="loading-title" id="loadingTitle">Processing...</div>
     <div class="loading-sub ml" id="loadingSub">ദയവായി കാത്തിരിക്കുക</div>
   </div>
 </div>
 
-<div class="crop-modal" id="cropModal" role="dialog" aria-modal="true"
-     onclick="if(event.target===this) cancelCrop()">
+<!-- Crop modal -->
+<div class="crop-modal" id="cropModal" role="dialog" aria-modal="true" onclick="if(event.target===this) cancelCrop()">
   <div class="crop-dialog">
-    <div class="crop-head">
-      <i class="fas fa-crop-simple"></i>
-      <span class="ml">ഫോട്ടോ ക്രോപ്പ് ചെയ്യുക</span>
-    </div>
-    <div class="crop-stage">
-      <img id="cropImage" alt="Crop">
-    </div>
+    <div class="crop-head"><i class="fas fa-crop-simple"></i> <span class="ml">ഫോട്ടോ ക്രോപ്പ് ചെയ്യുക</span></div>
+    <div class="crop-stage"><img id="cropImage" alt="Crop"></div>
     <div class="crop-tools">
-      <button type="button" class="crop-tool-btn" onclick="cropZoom(0.12)">
-        <i class="fas fa-magnifying-glass-plus"></i> Zoom +
-      </button>
-      <button type="button" class="crop-tool-btn" onclick="cropZoom(-0.12)">
-        <i class="fas fa-magnifying-glass-minus"></i> Zoom −
-      </button>
-      <button type="button" class="crop-tool-btn" onclick="cropReset()">
-        <i class="fas fa-rotate-left"></i> Reset
-      </button>
+      <button type="button" class="crop-tool-btn" onclick="cropZoom(0.12)"><i class="fas fa-magnifying-glass-plus"></i> Zoom +</button>
+      <button type="button" class="crop-tool-btn" onclick="cropZoom(-0.12)"><i class="fas fa-magnifying-glass-minus"></i> Zoom −</button>
+      <button type="button" class="crop-tool-btn" onclick="cropReset()"><i class="fas fa-rotate-left"></i> Reset</button>
     </div>
-    <div class="crop-hint ml">
-      വലിച്ച് നീക്കി ക്രമീകരിക്കുക • പിഞ്ച് / ബട്ടൺ ഉപയോഗിച്ച് സൂം ചെയ്യുക
-    </div>
+    <div class="crop-hint ml">വലിച്ച് നീക്കി ക്രമീകരിക്കുക • പിഞ്ച് / ബട്ടൺ ഉപയോഗിച്ച് സൂം ചെയ്യുക</div>
     <div class="crop-actions">
-      <button type="button" class="doc-btn doc-btn-cancel" onclick="cancelCrop()">
-        <i class="fas fa-times"></i>
-        <span class="ml">റദ്ദാക്കുക</span>
-      </button>
-      <button type="button" class="doc-btn doc-btn-print" onclick="applyCrop()">
-        <i class="fas fa-check"></i>
-        <span class="ml">ഉപയോഗിക്കുക</span>
-      </button>
+      <button type="button" class="doc-btn doc-btn-cancel" onclick="cancelCrop()"><i class="fas fa-times"></i> <span class="ml">റദ്ദാക്കുക</span></button>
+      <button type="button" class="doc-btn doc-btn-print" onclick="applyCrop()"><i class="fas fa-check"></i> <span class="ml">ഉപയോഗിക്കുക</span></button>
     </div>
   </div>
 </div>
 
+<!-- Header -->
 <header id="siteHeader">
   <div class="header-inner">
     <div class="brand">
@@ -1307,21 +895,18 @@ footer a{color:var(--accent); font-weight:700}
       </div>
     </div>
     <a href="tel:9188940278" class="header-contact" id="headerPhone">
-      <i class="fas fa-phone"></i>
-      <span>9188940278</span>
+      <i class="fas fa-phone"></i><span>9188940278</span>
     </a>
   </div>
 </header>
 
+<!-- Hero -->
 <section class="hero">
   <div class="hero-card">
     <div class="hero-content">
       <div class="presenter-strip">
         <img src="bsmart-logo.png" alt="b.smart" onerror="this.style.display='none'">
-        <div class="p-text">
-          <span>Presented By</span>
-          <span id="presentedBy">b.smart™ abacus</span>
-        </div>
+        <div class="p-text"><span>Presented By</span><span id="presentedBy">b.smart™ abacus</span></div>
       </div>
       <h1 class="hero-title" id="heroTitle">
         Little Scholars<br>
@@ -1332,28 +917,19 @@ footer a{color:var(--accent); font-weight:700}
         താഴെയുള്ള ഫോം പൂരിപ്പിച്ച് ഓൺലൈനായി അപേക്ഷ സമർപ്പിക്കുക.
       </p>
       <div class="hero-meta">
-        <div class="meta-chip" id="chipDate">
-          <i class="fas fa-calendar-days"></i> 15 Jan 2027
-        </div>
-        <div class="meta-chip" id="chipDeadline">
-          <i class="fas fa-hourglass-half"></i> Last: 10 Jan 2027
-        </div>
-        <div class="meta-chip" id="chipCenter">
-          <i class="fas fa-location-dot"></i> ALP School Valambur W
-        </div>
-        <div class="meta-chip" id="chipAge">
-          <i class="fas fa-child-reaching"></i> Age 4–6 Years
-        </div>
+        <div class="meta-chip" id="chipDate"><i class="fas fa-calendar-days"></i> 15 Jan 2027</div>
+        <div class="meta-chip" id="chipDeadline"><i class="fas fa-hourglass-half"></i> Last: 10 Jan 2027</div>
+        <div class="meta-chip" id="chipCenter"><i class="fas fa-location-dot"></i> ALP School Valambur W</div>
+        <div class="meta-chip" id="chipAge"><i class="fas fa-child-reaching"></i> Age 4–6 Years</div>
       </div>
     </div>
   </div>
 </section>
 
+<!-- Announcement -->
 <section class="announcement-banner" id="announcementBanner" style="display:none">
   <div class="announcement-inner">
-    <div class="announcement-icon">
-      <i class="fas fa-bullhorn"></i>
-    </div>
+    <div class="announcement-icon"><i class="fas fa-bullhorn"></i></div>
     <div class="announcement-text" id="announcementText"></div>
     <button class="announcement-close" id="announcementClose" aria-label="Close">
       <i class="fas fa-times"></i>
@@ -1361,124 +937,78 @@ footer a{color:var(--accent); font-weight:700}
   </div>
 </section>
 
+<!-- Portal -->
 <section class="portal" id="dashboard">
   <div class="portal-grid">
     <div class="portal-card" id="applyCard" onclick="showSection('applySection')">
-      <div class="portal-icon pi-apply">
-        <i class="fas fa-pen-to-square"></i>
-      </div>
+      <div class="portal-icon pi-apply"><i class="fas fa-pen-to-square"></i></div>
       <div class="portal-title ml">പുതിയ അപേക്ഷ</div>
       <div class="portal-sub ml">New Application</div>
     </div>
     <div class="portal-card" id="recoverCard" onclick="showSection('recoverSection')">
-      <div class="portal-icon pi-recover">
-        <i class="fas fa-search"></i>
-      </div>
+      <div class="portal-icon pi-recover"><i class="fas fa-search"></i></div>
       <div class="portal-title ml">ID കണ്ടെത്തുക</div>
       <div class="portal-sub ml">Recover Application ID</div>
     </div>
     <div class="portal-card" id="ticketCard" onclick="showSection('ticketSection')">
-      <div class="portal-icon pi-ticket">
-        <i class="fas fa-ticket"></i>
-      </div>
+      <div class="portal-icon pi-ticket"><i class="fas fa-ticket"></i></div>
       <div class="portal-title ml">ഹാൾ ടിക്കറ്റ്</div>
       <div class="portal-sub ml">Hall Ticket</div>
     </div>
     <div class="portal-card" id="resultCard" onclick="showSection('resultSection')">
-      <div class="portal-icon pi-result">
-        <i class="fas fa-chart-line"></i>
-      </div>
+      <div class="portal-icon pi-result"><i class="fas fa-chart-line"></i></div>
       <div class="portal-title ml">റിസൾട്ട്</div>
       <div class="portal-sub ml">Check Result</div>
     </div>
   </div>
 </section>
 
+<!-- APPLY -->
 <section class="section hidden" id="applySection">
-  <div class="back-row">
-    <button class="back-btn" onclick="showSection(null)">
-      <i class="fas fa-arrow-left"></i>
-      <span class="ml">തിരികെ</span>
-    </button>
-  </div>
+  <div class="back-row"><button class="back-btn" onclick="showSection(null)">
+    <i class="fas fa-arrow-left"></i> <span class="ml">തിരികെ</span></button></div>
 
-  <form id="applicationForm" autocomplete="on" novalidate>
-
+  <form id="applicationForm" autocomplete="on">
     <div class="card">
       <div class="card-head">
-        <div class="card-icon ic-child">
-          <i class="fas fa-child"></i>
-        </div>
-        <div>
-          <h3 class="card-title ml">
-            കുട്ടിയുടെ വിവരങ്ങൾ
-            <small>CHILD DETAILS</small>
-          </h3>
-        </div>
+        <div class="card-icon ic-child"><i class="fas fa-child"></i></div>
+        <div><h3 class="card-title ml">കുട്ടിയുടെ വിവരങ്ങൾ <small>CHILD DETAILS</small></h3></div>
       </div>
-
       <div class="row">
         <div class="field">
-          <label for="childName">
-            1. കുട്ടിയുടെ പേര്
-            <span class="req">*</span>
-            <span class="en">Child's Name</span>
-          </label>
+          <label for="childName">1. കുട്ടിയുടെ പേര് <span class="req">*</span> <span class="en">Child's Name</span></label>
           <input class="input" type="text" id="childName" name="childName"
                  placeholder="പൂർണ്ണ പേര്" autocomplete="name" required>
         </div>
         <div class="field">
-          <label for="dobInput">
-            2. ജനന തീയ്യതി
-            <span class="req">*</span>
-            <span class="en">Date of Birth</span>
-          </label>
+          <label for="dobInput">2. ജനന തീയ്യതി <span class="req">*</span> <span class="en">Date of Birth</span></label>
           <input class="input" type="date" id="dobInput" name="dob" required>
           <div class="age-hint" id="ageHint"></div>
         </div>
       </div>
-
       <div class="row">
         <div class="field">
-          <label>
-            3. ലിംഗം
-            <span class="req">*</span>
-            <span class="en">Gender</span>
-          </label>
+          <label>3. ലിംഗം <span class="req">*</span> <span class="en">Gender</span></label>
           <div class="gender-row">
             <label class="gender-pill">
               <input type="radio" name="gender" value="male" required>
-              <span class="pill-body ml">
-                <i class="fas fa-mars"></i> ആൺ
-              </span>
+              <span class="pill-body ml"><i class="fas fa-mars"></i> ആൺ</span>
             </label>
             <label class="gender-pill">
               <input type="radio" name="gender" value="female">
-              <span class="pill-body ml">
-                <i class="fas fa-venus"></i> പെൺ
-              </span>
+              <span class="pill-body ml"><i class="fas fa-venus"></i> പെൺ</span>
             </label>
           </div>
         </div>
         <div class="field">
-          <label for="institution">
-            4. പഠിക്കുന്ന സ്ഥാപനം
-            <span class="req">*</span>
-            <span class="en">Institution</span>
-          </label>
-          <input class="input" type="text" id="institution" name="institution"
-                 placeholder="ഇപ്പോൾ പഠിക്കുന്ന സ്ഥാപനം" required>
+          <label for="institution">4. പഠിക്കുന്ന സ്ഥാപനം <span class="en">Institution (ഉണ്ടെങ്കിൽ)</span></label>
+          <input class="input" type="text" id="institution" name="institution" placeholder="ഇപ്പോൾ പഠിക്കുന്ന സ്ഥാപനം">
         </div>
       </div>
-
       <div class="field">
-        <label for="classInput">
-          5. ക്ലാസ്
-          <span class="req">*</span>
-          <span class="en">Class</span>
-        </label>
-        <select class="input" id="classInput" name="class_name" required>
-          <option value="">— ക്ലാസ് തിരഞ്ഞെടുക്കുക —</option>
+        <label for="classInput">5. ക്ലാസ് <span class="en">Class (ഉണ്ടെങ്കിൽ)</span></label>
+        <select class="input" id="classInput" name="class_name">
+          <option value="">—ക്ലാസ് —</option>
           <option value="Pre-KG">അങ്കണവാടി</option>
           <option value="LKG">LKG</option>
           <option value="UKG">UKG</option>
@@ -1489,108 +1019,55 @@ footer a{color:var(--accent); font-weight:700}
 
     <div class="card">
       <div class="card-head">
-        <div class="card-icon ic-parent">
-          <i class="fas fa-users"></i>
-        </div>
-        <div>
-          <h3 class="card-title ml">
-            മാതാപിതാക്കളുടെ വിവരങ്ങൾ
-            <small>PARENT DETAILS</small>
-          </h3>
-        </div>
+        <div class="card-icon ic-parent"><i class="fas fa-users"></i></div>
+        <div><h3 class="card-title ml">മാതാപിതാക്കളുടെ വിവരങ്ങൾ <small>PARENT DETAILS</small></h3></div>
       </div>
-
       <div class="row">
         <div class="field">
-          <label for="fatherName">
-            6. പിതാവിന്റെ പേര്
-            <span class="req">*</span>
-            <span class="en">Father's Name</span>
-          </label>
+          <label for="fatherName">6. പിതാവിന്റെ പേര് <span class="req">*</span> <span class="en">Father's Name</span></label>
           <input class="input" type="text" id="fatherName" name="fatherName" required>
         </div>
         <div class="field">
-          <label for="motherName">
-            7. മാതാവിന്റെ പേര്
-            <span class="req">*</span>
-            <span class="en">Mother's Name</span>
-          </label>
+          <label for="motherName">7. മാതാവിന്റെ പേര് <span class="req">*</span> <span class="en">Mother's Name</span></label>
           <input class="input" type="text" id="motherName" name="motherName" required>
         </div>
       </div>
-
       <div class="row">
         <div class="field">
-          <label for="mobileInput">
-            8. മൊബൈൽ നമ്പർ
-            <span class="req">*</span>
-            <span class="en">Mobile Number</span>
-          </label>
-          <input class="input" type="tel" id="mobileInput" name="mobile"
-                 pattern="\d{10}" maxlength="10" inputmode="numeric"
-                 autocomplete="tel-national" placeholder="10 അക്ക നമ്പർ" required
+          <label for="mobileInput">8. മൊബൈൽ നമ്പർ <span class="req">*</span> <span class="en">Mobile Number</span></label>
+          <input class="input" type="tel" id="mobileInput" name="mobile" pattern="\d{10}" maxlength="10"
+                 inputmode="numeric" autocomplete="tel-national" placeholder="10 അക്ക നമ്പർ" required
                  oninput="this.value=this.value.replace(/[^0-9]/g,'')">
         </div>
         <div class="field">
-          <label for="whatsappInput">
-            9. WhatsApp നമ്പർ
-            <span class="req">*</span>
-            <span class="en">WhatsApp Number</span>
-          </label>
-          <input class="input" type="tel" id="whatsappInput" name="whatsapp"
-                 pattern="\d{10}" maxlength="10" inputmode="numeric"
-                 autocomplete="tel-national" placeholder="10 അക്ക നമ്പർ" required
+          <label for="whatsappInput">9. WhatsApp നമ്പർ <span class="en">WhatsApp (if different)</span></label>
+          <input class="input" type="tel" id="whatsappInput" name="whatsapp" pattern="\d{10}" maxlength="10"
+                 inputmode="numeric" autocomplete="tel-national" placeholder="നൽകിയില്ലെങ്കിൽ മൊബൈൽ നമ്പർ"
                  oninput="this.value=this.value.replace(/[^0-9]/g,'')">
         </div>
       </div>
-
       <div class="field">
-        <label for="address">
-          10. പൂർണ്ണമായ വിലാസം
-          <span class="req">*</span>
-          <span class="en">Full Address</span>
-        </label>
-        <textarea class="input" id="address" name="address" rows="2"
-                  autocomplete="street-address"
-                  placeholder="വീട്ടു പേര്, സ്ഥലം, പോസ്റ്റ്..." required></textarea>
+        <label for="address">10. പൂർണ്ണമായ വിലാസം <span class="en">Full Address</span></label>
+        <textarea class="input" id="address" name="address" rows="2" autocomplete="street-address"
+                  placeholder="വീട്ടു പേര്, സ്ഥലം, പോസ്റ്റ്..."></textarea>
       </div>
-
       <div class="row">
         <div class="field">
-          <label for="panchayat">
-            11. പഞ്ചായത്ത്
-            <span class="req">*</span>
-            <span class="en">Panchayat</span>
-          </label>
-          <input class="input" type="text" id="panchayat" name="panchayat"
-                 placeholder="പഞ്ചായത്ത്" required>
+          <label for="panchayat">11. പഞ്ചായത്ത് <span class="en">Panchayat</span></label>
+          <input class="input" type="text" id="panchayat" name="panchayat" placeholder="പഞ്ചായത്ത്">
         </div>
         <div class="field">
-          <label for="ward">
-            12. വാർഡ്
-            <span class="req">*</span>
-            <span class="en">Ward</span>
-          </label>
-          <input class="input" type="text" id="ward" name="ward"
-                 placeholder="വാർഡ് നമ്പർ / പേര്" required>
+          <label for="ward">12. വാർഡ് <span class="en">Ward</span></label>
+          <input class="input" type="text" id="ward" name="ward" placeholder="വാർഡ് നമ്പർ / പേര്">
         </div>
       </div>
     </div>
 
     <div class="card">
       <div class="card-head">
-        <div class="card-icon ic-photo">
-          <i class="fas fa-camera"></i>
-        </div>
-        <div>
-          <h3 class="card-title ml">
-            കുട്ടിയുടെ ഫോട്ടോ
-            <span class="req" style="color:var(--coral)">*</span>
-            <small>STUDENT PHOTO (REQUIRED)</small>
-          </h3>
-        </div>
+        <div class="card-icon ic-photo"><i class="fas fa-camera"></i></div>
+        <div><h3 class="card-title ml">കുട്ടിയുടെ ഫോട്ടോ <small>STUDENT PHOTO</small></h3></div>
       </div>
-
       <div class="upload-zone" id="uploadZone"
            onclick="document.getElementById('photoInput').click()"
            ondragover="event.preventDefault(); this.classList.add('dragover')"
@@ -1598,41 +1075,25 @@ footer a{color:var(--accent); font-weight:700}
            ondrop="handleDrop(event)">
         <i class="fas fa-cloud-arrow-up upload-icon"></i>
         <div class="u-title ml">ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക</div>
-        <div class="u-sub ml">
-          Click അല്ലെങ്കിൽ drag &amp; drop • JPG / PNG • പരമാവധി 2MB • ക്രോപ്പ് ചെയ്യാം
-        </div>
-        <input type="file" id="photoInput" name="photo"
-               accept="image/jpeg,image/png" hidden
+        <div class="u-sub ml">Click അല്ലെങ്കിൽ drag &amp; drop • JPG / PNG • പരമാവധി 2MB • ക്രോപ്പ് ചെയ്യാം</div>
+        <input type="file" id="photoInput" name="photo" accept="image/jpeg,image/png" hidden
                onchange="handlePhotoUpload(event)">
       </div>
-
       <div class="preview-wrap" id="previewWrap">
         <img id="photoPreview" alt="Preview">
-        <div>
-          <button type="button" class="remove-btn" onclick="removePhoto()">
-            <i class="fas fa-trash"></i>
-            <span class="ml">നീക്കം ചെയ്യുക</span>
-          </button>
-        </div>
+        <div><button type="button" class="remove-btn" onclick="removePhoto()">
+          <i class="fas fa-trash"></i> <span class="ml">നീക്കം ചെയ്യുക</span>
+        </button></div>
       </div>
     </div>
 
     <div class="card">
       <div class="card-head">
-        <div class="card-icon ic-declare">
-          <i class="fas fa-file-signature"></i>
-        </div>
-        <div>
-          <h3 class="card-title ml">
-            പ്രഖ്യാപനം
-            <small>DECLARATION</small>
-          </h3>
-        </div>
+        <div class="card-icon ic-declare"><i class="fas fa-file-signature"></i></div>
+        <div><h3 class="card-title ml">പ്രഖ്യാപനം <small>DECLARATION</small></h3></div>
       </div>
-
       <div class="check-row" style="margin-top:0">
-        <input type="checkbox" id="declarationCheck"
-               onchange="toggleSubmit(this.checked)">
+        <input type="checkbox" id="declarationCheck" onchange="toggleSubmit(this.checked)">
         <label for="declarationCheck" class="ml">
           മുകളിൽ നൽകിയ വിവരങ്ങൾ ശരിയാണെന്നും എന്റെ കുട്ടിയെ
           <b id="examNameInDeclare">Little Scholars Scholarship Test 2027</b> ൽ
@@ -1642,43 +1103,32 @@ footer a{color:var(--accent); font-weight:700}
     </div>
 
     <button type="submit" class="submit-btn" id="submitBtn" disabled>
-      <i class="fas fa-paper-plane"></i>
-      <span class="ml">അപേക്ഷ സമർപ്പിക്കുക</span>
+      <i class="fas fa-paper-plane"></i> <span class="ml">അപേക്ഷ സമർപ്പിക്കുക</span>
     </button>
   </form>
 
   <div id="successBox" style="display:none; margin-top:1.3rem;">
     <div class="success-card">
-      <div class="check-circle">
-        <i class="fas fa-check"></i>
-      </div>
+      <div class="check-circle"><i class="fas fa-check"></i></div>
       <h2 class="success-title ml">അപേക്ഷ ലഭിച്ചു! 🎉</h2>
       <p class="success-sub ml">Application ID സൂക്ഷിച്ച് വയ്ക്കുക.</p>
-
       <div class="app-id-box">
-        <div class="app-id-label">APPLICATION ID (അവസാന 4 അക്കം)</div>
+        <div class="app-id-label">APPLICATION ID</div>
         <div class="app-id-value" id="appIdDisplay">—</div>
       </div>
-
       <div class="wa-status" id="waStatus">
         <i class="fas fa-circle-notch fa-spin"></i> WhatsApp അയയ്ക്കുന്നു...
       </div>
-
-      <div class="info-msg ml" id="successInfo"
-           style="display:none; text-align:left; margin-top:0"></div>
-
+      <div class="info-msg ml" id="successInfo" style="display:none; text-align:left; margin-top:0"></div>
       <div style="margin-top:1.2rem; display:flex; justify-content:center; gap:.7rem; flex-wrap:wrap">
         <button class="doc-btn doc-btn-pdf" onclick="showConfirmation()">
-          <i class="fas fa-file-arrow-down"></i>
-          <span class="ml">കൺഫർമേഷൻ ഡൗൺലോഡ്</span>
+          <i class="fas fa-file-arrow-down"></i> <span class="ml">കൺഫർമേഷൻ ഡൗൺലോഡ്</span>
         </button>
         <button class="doc-btn doc-btn-cancel" onclick="resetApply()">
-          <i class="fas fa-plus"></i>
-          <span class="ml">പുതിയ അപേക്ഷ</span>
+          <i class="fas fa-plus"></i> <span class="ml">പുതിയ അപേക്ഷ</span>
         </button>
         <button class="doc-btn doc-btn-print" onclick="showSection(null)">
-          <i class="fas fa-home"></i>
-          <span class="ml">Dashboard</span>
+          <i class="fas fa-home"></i> <span class="ml">Dashboard</span>
         </button>
       </div>
     </div>
@@ -1686,32 +1136,20 @@ footer a{color:var(--accent); font-weight:700}
 
   <div class="doc-output" id="confirmationOutput"></div>
 </section>
-
+<!-- RECOVER -->
 <section class="section hidden" id="recoverSection">
-  <div class="back-row">
-    <button class="back-btn" onclick="showSection(null)">
-      <i class="fas fa-arrow-left"></i>
-      <span class="ml">തിരികെ</span>
-    </button>
-  </div>
-
+  <div class="back-row"><button class="back-btn" onclick="showSection(null)">
+    <i class="fas fa-arrow-left"></i> <span class="ml">തിരികെ</span></button></div>
   <div class="lookup-card">
-    <h2 class="lookup-title ml">
-      <i class="fas fa-search"></i>
-      Application ID കണ്ടെത്തുക
-    </h2>
-    <p class="lookup-desc ml">
-      നിങ്ങളുടെ മൊബൈൽ നമ്പറും കുട്ടിയുടെ ജനന തീയ്യതിയും നൽകുക.
-      Application ID ഉടൻ കാണാം.
-    </p>
-
+    <h2 class="lookup-title ml"><i class="fas fa-search"></i> Application ID കണ്ടെത്തുക</h2>
+    <p class="lookup-desc ml">നിങ്ങളുടെ മൊബൈൽ നമ്പറും കുട്ടിയുടെ ജനന തീയ്യതിയും നൽകുക.
+      Application ID ഉടൻ കാണാം.</p>
     <form id="recoverForm" onsubmit="return handleRecover(event)">
       <div class="row">
         <div class="field">
           <label class="ml">മൊബൈൽ നമ്പർ <span class="req">*</span></label>
-          <input class="input" type="tel" id="recMobile"
-                 pattern="\d{10}" maxlength="10" inputmode="numeric"
-                 placeholder="10 അക്ക നമ്പർ" required
+          <input class="input" type="tel" id="recMobile" pattern="\d{10}" maxlength="10"
+                 inputmode="numeric" placeholder="10 അക്ക നമ്പർ" required
                  oninput="this.value=this.value.replace(/[^0-9]/g,'')">
         </div>
         <div class="field">
@@ -1719,54 +1157,38 @@ footer a{color:var(--accent); font-weight:700}
           <input class="input" type="date" id="recDob" required>
         </div>
       </div>
-      <button type="submit" class="submit-btn">
-        <i class="fas fa-search"></i>
-        <span class="ml">തിരയുക</span>
-      </button>
+      <button type="submit" class="submit-btn"><i class="fas fa-search"></i>
+        <span class="ml">തിരയുക</span></button>
     </form>
-
     <div class="info-msg" id="recMsg"></div>
-
     <div id="recResult" style="display:none; margin-top:1.3rem;">
       <div class="success-card" style="padding:1.6rem">
         <h3 class="success-title ml" style="font-size:1.2rem">കണ്ടെത്തി! ✅</h3>
         <div class="app-id-box">
-          <div class="app-id-label">APPLICATION ID (അവസാന 4 അക്കം)</div>
+          <div class="app-id-label">APPLICATION ID</div>
           <div class="app-id-value" id="recAppId">—</div>
         </div>
-        <div style="text-align:left; background:#F9FDFE; padding:1rem;
-                    border-radius:14px; border:1.5px solid var(--border);
-                    font-size:.88rem; line-height:1.9"
+        <div style="text-align:left; background:#F9FDFE; padding:1rem; border-radius:14px;
+                    border:1.5px solid var(--border); font-size:.88rem; line-height:1.9"
              class="ml" id="recDetails"></div>
       </div>
     </div>
   </div>
 </section>
 
+<!-- TICKET -->
 <section class="section hidden" id="ticketSection">
-  <div class="back-row">
-    <button class="back-btn" onclick="showSection(null)">
-      <i class="fas fa-arrow-left"></i>
-      <span class="ml">തിരികെ</span>
-    </button>
-  </div>
-
+  <div class="back-row"><button class="back-btn" onclick="showSection(null)">
+    <i class="fas fa-arrow-left"></i> <span class="ml">തിരികെ</span></button></div>
   <div class="lookup-card" id="ticketLookup">
-    <h2 class="lookup-title ml">
-      <i class="fas fa-ticket"></i>
-      ഹാൾ ടിക്കറ്റ് ഡൗൺലോഡ്
-    </h2>
-    <p class="lookup-desc ml">
-      മൊബൈൽ നമ്പറും ജനന തീയ്യതിയും നൽകി ഹാൾ ടിക്കറ്റ് ഡൗൺലോഡ് ചെയ്യുക.
-    </p>
-
+    <h2 class="lookup-title ml"><i class="fas fa-ticket"></i> ഹാൾ ടിക്കറ്റ് ഡൗൺലോഡ്</h2>
+    <p class="lookup-desc ml">മൊബൈൽ നമ്പറും ജനന തീയ്യതിയും നൽകി ഹാൾ ടിക്കറ്റ് ഡൗൺലോഡ് ചെയ്യുക.</p>
     <form id="ticketForm" onsubmit="return handleTicket(event)">
       <div class="row">
         <div class="field">
           <label class="ml">മൊബൈൽ നമ്പർ</label>
-          <input class="input" type="tel" id="tktMobile"
-                 pattern="\d{10}" maxlength="10" inputmode="numeric"
-                 placeholder="10 അക്ക നമ്പർ"
+          <input class="input" type="tel" id="tktMobile" pattern="\d{10}" maxlength="10"
+                 inputmode="numeric" placeholder="10 അക്ക നമ്പർ"
                  oninput="this.value=this.value.replace(/[^0-9]/g,'')">
         </div>
         <div class="field">
@@ -1774,54 +1196,34 @@ footer a{color:var(--accent); font-weight:700}
           <input class="input" type="date" id="tktDob">
         </div>
       </div>
-
-      <div class="or-divider">
-        <span class="ml">അല്ലെങ്കിൽ (OR)</span>
-      </div>
-
+      <div class="or-divider"><span class="ml">അല്ലെങ്കിൽ (OR)</span></div>
       <div class="field">
-        <label class="ml">Application ID (അവസാന 4 അക്കം)</label>
+        <label class="ml">Application ID</label>
         <input class="input" type="text" id="tktAppId"
-               placeholder="ഉദാ: 0083" maxlength="13" autocomplete="off"
-               style="text-transform:uppercase; letter-spacing:1px">
+               placeholder="ഉദാ: LSS-2027-0001" autocomplete="off"
+               style="text-transform:uppercase; letter-spacing:.5px">
       </div>
-
-      <button type="submit" class="submit-btn">
-        <i class="fas fa-download"></i>
-        <span class="ml">ഹാൾ ടിക്കറ്റ് കാണുക</span>
-      </button>
+      <button type="submit" class="submit-btn"><i class="fas fa-download"></i>
+        <span class="ml">ഹാൾ ടിക്കറ്റ് കാണുക</span></button>
     </form>
-
     <div class="info-msg" id="tktMsg"></div>
   </div>
-
   <div class="doc-output" id="ticketOutput"></div>
 </section>
 
+<!-- RESULT -->
 <section class="section hidden" id="resultSection">
-  <div class="back-row">
-    <button class="back-btn" onclick="showSection(null)">
-      <i class="fas fa-arrow-left"></i>
-      <span class="ml">തിരികെ</span>
-    </button>
-  </div>
-
+  <div class="back-row"><button class="back-btn" onclick="showSection(null)">
+    <i class="fas fa-arrow-left"></i> <span class="ml">തിരികെ</span></button></div>
   <div class="lookup-card" id="resultLookup">
-    <h2 class="lookup-title ml">
-      <i class="fas fa-chart-line"></i>
-      റിസൾട്ട് പരിശോധിക്കുക
-    </h2>
-    <p class="lookup-desc ml">
-      മൊബൈൽ നമ്പറും ജനന തീയ്യതിയും നൽകി റിസൾട്ട് കാണുക.
-    </p>
-
+    <h2 class="lookup-title ml"><i class="fas fa-chart-line"></i> റിസൾട്ട് പരിശോധിക്കുക</h2>
+    <p class="lookup-desc ml">മൊബൈൽ നമ്പറും ജനന തീയ്യതിയും നൽകി റിസൾട്ട് കാണുക.</p>
     <form id="resultForm" onsubmit="return handleResult(event)">
       <div class="row">
         <div class="field">
           <label class="ml">മൊബൈൽ നമ്പർ</label>
-          <input class="input" type="tel" id="resMobile"
-                 pattern="\d{10}" maxlength="10" inputmode="numeric"
-                 placeholder="10 അക്ക നമ്പർ"
+          <input class="input" type="tel" id="resMobile" pattern="\d{10}" maxlength="10"
+                 inputmode="numeric" placeholder="10 അക്ക നമ്പർ"
                  oninput="this.value=this.value.replace(/[^0-9]/g,'')">
         </div>
         <div class="field">
@@ -1829,36 +1231,24 @@ footer a{color:var(--accent); font-weight:700}
           <input class="input" type="date" id="resDob">
         </div>
       </div>
-
-      <div class="or-divider">
-        <span class="ml">അല്ലെങ്കിൽ (OR)</span>
-      </div>
-
+      <div class="or-divider"><span class="ml">അല്ലെങ്കിൽ (OR)</span></div>
       <div class="field">
-        <label class="ml">Application ID (അവസാന 4 അക്കം)</label>
+        <label class="ml">Application ID</label>
         <input class="input" type="text" id="resAppId"
-               placeholder="ഉദാ: 0083" maxlength="13" autocomplete="off"
-               style="text-transform:uppercase; letter-spacing:1px">
+               placeholder="ഉദാ: LSS-2027-0001" autocomplete="off"
+               style="text-transform:uppercase; letter-spacing:.5px">
       </div>
-
-      <button type="submit" class="submit-btn">
-        <i class="fas fa-search"></i>
-        <span class="ml">റിസൾട്ട് കാണുക</span>
-      </button>
+      <button type="submit" class="submit-btn"><i class="fas fa-search"></i>
+        <span class="ml">റിസൾട്ട് കാണുക</span></button>
     </form>
-
     <div class="info-msg" id="resMsg"></div>
   </div>
-
   <div class="doc-output" id="resultOutput"></div>
 </section>
 
 <footer>
-  <img class="footer-logo" src="bsmart-logo.png" alt="b.smart"
-       onerror="this.style.display='none'">
-  <div class="brand-mini" id="footerBrand">
-    Little Scholars Scholarship Talent Test 2027
-  </div>
+  <img class="footer-logo" src="bsmart-logo.png" alt="b.smart" onerror="this.style.display='none'">
+  <div class="brand-mini" id="footerBrand">Little Scholars Scholarship Talent Test 2027</div>
   <div style="margin-top:.4rem">
     Presented by <b id="footerPresentedBy">b.smart™ abacus</b> •
     <a href="tel:9188940278" id="footerPhone">9188940278</a>
@@ -1866,7 +1256,9 @@ footer a{color:var(--accent); font-weight:700}
 </footer>
 
 <script>
-/* ═══ ERROR HANDLER ═══ */
+/* ═══════════════════════════════════════════════════════════
+   ERROR HANDLER
+   ═══════════════════════════════════════════════════════════ */
 function showError(msg){
   const o = document.getElementById('errorOverlay');
   const t = document.getElementById('errorText');
@@ -1880,7 +1272,9 @@ window.addEventListener('error', e => {
   showError(e.message + ' @ ' + (e.filename||'').split('/').pop() + ':' + e.lineno);
 });
 
-/* ═══ CONFIG ═══ */
+/* ═══════════════════════════════════════════════════════════
+   CONFIG — fallback values (DB settings override ചെയ്യും)
+   ═══════════════════════════════════════════════════════════ */
 const CONFIG = {
   SUPABASE_URL: 'https://nxtjmwboqsthnktfrolt.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_gnv155eL0C2s_VCtTZ0MvQ_jpuP2n6z',
@@ -1901,127 +1295,44 @@ const CONFIG = {
   PHONE: '9188940278'
 };
 
+/* Dynamic data */
 let SUBJECTS = [];
 let SETTINGS = {};
 let portalSettings = {};
 
-/* ═══ SUPABASE CLIENT — ASYNC INIT WITH CDN FALLBACK ═══ */
+/* ═══════════════════════════════════════════════════════════
+   SUPABASE CLIENT — variable "sb" (NOT "supabase")
+   ═══════════════════════════════════════════════════════════ */
 let sb = null;
 let supabaseError = null;
-let supabaseReady = false;
 
-async function initSupabaseClient(){
-  /* 1. Wait for SDK to load (with CDN fallback) */
-  let sdkOk = false;
-  try {
-    if (window.__supabaseLoader && typeof window.__supabaseLoader.then === 'function'){
-      sdkOk = await window.__supabaseLoader;
-    } else if (window.supabase && window.supabase.createClient){
-      sdkOk = true;
-    }
-  } catch(e){
-    console.error('[LSS] SDK loader error:', e);
+try {
+  if (typeof window.supabase === 'undefined' || !window.supabase.createClient) {
+    supabaseError = 'Supabase SDK CDN did not load';
+  } else if (!CONFIG.SUPABASE_URL || CONFIG.SUPABASE_URL.includes('YOUR-PROJECT')) {
+    supabaseError = 'CONFIG.SUPABASE_URL not updated';
+  } else if (!CONFIG.SUPABASE_ANON_KEY) {
+    supabaseError = 'CONFIG.SUPABASE_ANON_KEY missing';
+  } else {
+    sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+    console.log('✅ Supabase initialized');
   }
-
-  if (!sdkOk || typeof window.supabase === 'undefined' || !window.supabase.createClient){
-    supabaseError = 'Supabase SDK CDN did not load. Internet connection പരിശോധിച്ച് page refresh ചെയ്യുക.';
-    showError('⚠ ' + supabaseError);
-    return;
-  }
-
-  /* 2. Validate config */
-  try {
-    if (!CONFIG.SUPABASE_URL || CONFIG.SUPABASE_URL.includes('YOUR-PROJECT')){
-      supabaseError = 'CONFIG.SUPABASE_URL not updated';
-    } else if (!CONFIG.SUPABASE_ANON_KEY){
-      supabaseError = 'CONFIG.SUPABASE_ANON_KEY missing';
-    } else {
-      sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
-      supabaseReady = true;
-      console.log('✅ Supabase initialized');
-    }
-  } catch(e){
-    supabaseError = 'Init failed: ' + e.message;
-  }
-
-  if (supabaseError) showError('⚠ ' + supabaseError);
+} catch(e){
+  supabaseError = 'Init failed: ' + e.message;
 }
+if (supabaseError) showError('⚠ ' + supabaseError);
 
-/* Kick off async init */
-initSupabaseClient();
-
-/* Retry helper — call before any sb usage */
-async function ensureSupabase(){
-  if (sb) return true;
-
-  if (supabaseReady) return false; /* already tried and failed config */
-
-  /* Wait for loader */
-  showLoading('Connecting...', 'Supabase-ലേക്ക് ബന്ധിപ്പിക്കുന്നു');
-  try {
-    const ok = await window.__supabaseLoader;
-    hideLoading();
-    if (ok && window.supabase && window.supabase.createClient){
-      sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
-      supabaseReady = true;
-      console.log('✅ Supabase initialized (lazy)');
-      return true;
-    }
-  } catch(e){
-    hideLoading();
-    console.error('[LSS] ensureSupabase error:', e);
-  }
-  return false;
-}
-
-/* ═══ UTIL ═══ */
+/* Local-date-safe ISO string */
 function todayISO(){
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 
-const ID_PREFIX = 'LSS-2027-';
-
-function shortId(id){
-  if(!id) return '—';
-  const s = String(id).trim();
-  const m = s.match(/(\d{4})\s*$/);
-  return m ? m[1] : s.slice(-4);
-}
-
-function fullId(input){
-  if(!input) return '';
-  const s = String(input).trim().toUpperCase();
-  if(/^\d{4}$/.test(s)) return ID_PREFIX + s;
-  if(/^LSS[- ]?2027[- ]?\d{4}$/.test(s)){
-    const m = s.match(/(\d{4})$/);
-    return m ? ID_PREFIX + m[1] : s;
-  }
-  return s;
-}
-
-function escapeHtml(s){
-  if (s === null || s === undefined) return '';
-  return String(s).replace(/[&<>"']/g, c => ({
-    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
-  })[c]);
-}
-
-function formatDate(s){
-  if(!s) return '—';
-  const d = parseDate(s);
-  if(!d) return escapeHtml(s);
-  return `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;
-}
-
-function isResultPublished(d){
-  if(!d) return false;
-  return !!(d.result_published || d.result || d.status === 'result_published');
-}
-
 const ALL_SECTIONS = ['applySection','recoverSection','ticketSection','resultSection'];
 
-/* ═══ DATE UTILITIES ═══ */
+/* ═══════════════════════════════════════════════════════════
+   DATE UTILITIES — timezone-safe
+   ═══════════════════════════════════════════════════════════ */
 function parseDate(s){
   if (!s) return null;
   const m = String(s).slice(0,10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -2029,13 +1340,14 @@ function parseDate(s){
   const d = new Date(+m[1], +m[2] - 1, +m[3]);
   return isNaN(d) ? null : d;
 }
-
 function toISODate(d){
   if (!d) return '';
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 
-/* ═══ NAVIGATION ═══ */
+/* ═══════════════════════════════════════════════════════════
+   NAVIGATION — always works
+   ═══════════════════════════════════════════════════════════ */
 function showSection(id){
   console.log('[NAV]', id);
   try {
@@ -2062,12 +1374,11 @@ function showLoading(t, s){
   document.getElementById('loadingSub').textContent = s || 'ദയവായി കാത്തിരിക്കുക';
   document.getElementById('loadingOverlay').classList.add('show');
 }
+function hideLoading(){ document.getElementById('loadingOverlay').classList.remove('show'); }
 
-function hideLoading(){
-  document.getElementById('loadingOverlay').classList.remove('show');
-}
-
-/* ═══ AGE CALCULATION ═══ */
+/* ═══════════════════════════════════════════════════════════
+   AGE CALCULATION
+   ═══════════════════════════════════════════════════════════ */
 function calcAge(dobStr){
   if(!dobStr) return null;
   const dob = parseDate(dobStr);
@@ -2076,14 +1387,8 @@ function calcAge(dobStr){
   let y = ref.getFullYear() - dob.getFullYear();
   let m = ref.getMonth() - dob.getMonth();
   let d = ref.getDate() - dob.getDate();
-  if(d < 0){
-    m--;
-    d += new Date(ref.getFullYear(), ref.getMonth(), 0).getDate();
-  }
-  if(m < 0){
-    y--;
-    m += 12;
-  }
+  if(d < 0){ m--; d += new Date(ref.getFullYear(), ref.getMonth(), 0).getDate(); }
+  if(m < 0){ y--; m += 12; }
   return { years:y, months:m, days:d };
 }
 
@@ -2095,11 +1400,12 @@ function updateDobBounds(){
   const exam = parseDate(CONFIG.EXAM_DATE);
   if (!exam) return;
 
+  // max DOB: exam - MIN_AGE years (also cap at today)
   const maxDate = new Date(exam.getFullYear() - CONFIG.MIN_AGE, exam.getMonth(), exam.getDate());
-  const today = new Date();
-  today.setHours(0,0,0,0);
+  const today = new Date(); today.setHours(0,0,0,0);
   const maxDob = maxDate > today ? today : maxDate;
 
+  // min DOB: exam - (MAX_AGE + 1) years + 1 day
   const minDate = new Date(exam.getFullYear() - CONFIG.MAX_AGE - 1, exam.getMonth(), exam.getDate());
   minDate.setDate(minDate.getDate() + 1);
 
@@ -2111,15 +1417,12 @@ if (dobInput) {
   updateDobBounds();
   dobInput.addEventListener('change', () => {
     const age = calcAge(dobInput.value);
-    ageHint.className = 'age-hint';
-    ageHint.textContent = '';
-
+    ageHint.className = 'age-hint'; ageHint.textContent = '';
     if(!age){
       ageHint.classList.add('err');
       ageHint.textContent = '⚠ സാധുവായ ജനന തീയ്യതി നൽകുക';
       return;
     }
-
     const valid = age.years >= CONFIG.MIN_AGE && age.years <= CONFIG.MAX_AGE;
     if(valid){
       ageHint.classList.add('ok');
@@ -2131,7 +1434,9 @@ if (dobInput) {
   });
 }
 
-/* ═══ PHOTO UPLOAD + CROP ═══ */
+/* ═══════════════════════════════════════════════════════════
+   PHOTO UPLOAD + CROP
+   ═══════════════════════════════════════════════════════════ */
 let photoDataUrl = null;
 let cropper = null;
 let lastApplicationData = null;
@@ -2143,7 +1448,6 @@ function handleDrop(e){
   const f = e.dataTransfer.files[0];
   if(f) processPhoto(f);
 }
-
 function handlePhotoUpload(e){
   const f = e.target.files[0];
   if(f) processPhoto(f);
@@ -2161,6 +1465,7 @@ function processPhoto(file){
   const reader = new FileReader();
   reader.onload = ev => {
     if(typeof Cropper === 'undefined'){
+      // Fallback if cropper library failed to load
       compressImage(file, 800).then(d => {
         photoDataUrl = d;
         document.getElementById('photoPreview').src = d;
@@ -2177,12 +1482,9 @@ function processPhoto(file){
 function openCropModal(dataUrl){
   const modal = document.getElementById('cropModal');
   const img = document.getElementById('cropImage');
-
   if(cropper){ try{ cropper.destroy(); }catch(e){} cropper = null; }
-
   modal.classList.add('show');
   document.body.style.overflow = 'hidden';
-
   img.onload = () => {
     if(cropper){ try{ cropper.destroy(); }catch(e){} }
     cropper = new Cropper(img, {
@@ -2206,7 +1508,6 @@ function openCropModal(dataUrl){
       scalable: false
     });
   };
-
   img.removeAttribute('src');
   img.src = dataUrl;
 }
@@ -2230,7 +1531,8 @@ function cancelCrop(){
 function applyCrop(){
   if(!cropper){ cancelCrop(); return; }
   const canvas = cropper.getCroppedCanvas({
-    width: 600, height: 800,
+    width: 600,
+    height: 800,
     imageSmoothingQuality: 'high',
     fillColor: '#ffffff'
   });
@@ -2260,18 +1562,12 @@ function compressImage(file, maxKB){
         let { width, height } = img;
         const maxDim = 1000;
         if(width > maxDim || height > maxDim){
-          if(width > height){
-            height = Math.round(height * maxDim / width);
-            width = maxDim;
-          } else {
-            width = Math.round(width * maxDim / height);
-            height = maxDim;
-          }
+          if(width > height){ height = Math.round(height * maxDim / width); width = maxDim; }
+          else { width = Math.round(width * maxDim / height); height = maxDim; }
         }
         canvas.width = width; canvas.height = height;
         canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-        let q = 0.85;
-        let data = canvas.toDataURL('image/jpeg', q);
+        let q = 0.85, data = canvas.toDataURL('image/jpeg', q);
         while((data.length*0.75/1024) > maxKB && q > 0.3){
           q -= 0.1;
           data = canvas.toDataURL('image/jpeg', q);
@@ -2290,27 +1586,15 @@ function toggleSubmit(enabled){
   document.getElementById('submitBtn').disabled = !enabled;
 }
 
-/* ═══ APPLY SUBMIT — FIXED (P0 + P2 + CDN retry) ═══ */
+/* ═══════════════════════════════════════════════════════════
+   APPLY SUBMIT
+   ═══════════════════════════════════════════════════════════ */
 const appForm = document.getElementById('applicationForm');
-
 if (appForm) {
   appForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!sb) { alert('⚠ Supabase connection ഇല്ല'); return; }
 
-    /* ── Retry Supabase connection if needed ── */
-    if (!sb) {
-      const ok = await ensureSupabase();
-      if (!ok || !sb) {
-        alert('⚠ Supabase connection ഇല്ല. Internet connection പരിശോധിച്ച് page refresh ചെയ്യുക.');
-        return;
-      }
-    }
-
-    /* ── P2 FIX: prevent double-submit ── */
-    const btn = document.getElementById('submitBtn');
-    if (btn.disabled) return;
-
-    /* Age validation */
     const age = calcAge(dobInput.value);
     if(!age || age.years < CONFIG.MIN_AGE || age.years > CONFIG.MAX_AGE){
       ageHint.className = 'age-hint err';
@@ -2318,8 +1602,6 @@ if (appForm) {
       ageHint.scrollIntoView({ behavior:'smooth', block:'center' });
       return;
     }
-
-    /* Photo validation */
     if(!photoDataUrl){
       alert('കുട്ടിയുടെ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യണം');
       document.getElementById('uploadZone').scrollIntoView({ behavior:'smooth', block:'center' });
@@ -2327,69 +1609,27 @@ if (appForm) {
     }
 
     const fd = new FormData(e.target);
-
-    /* ── P0 FIX: all-fields guard + 10-digit mobile/whatsapp validation ── */
-    const requiredMap = {
-      childName: 'കുട്ടിയുടെ പേര്',
-      dob: 'ജനന തീയ്യതി',
-      gender: 'ലിംഗം',
-      institution: 'സ്ഥാപനം',
-      class_name: 'ക്ലാസ്',
-      fatherName: 'പിതാവിന്റെ പേര്',
-      motherName: 'മാതാവിന്റെ പേര്',
-      mobile: 'മൊബൈൽ നമ്പർ',
-      whatsapp: 'WhatsApp നമ്പർ',
-      address: 'വിലാസം',
-      panchayat: 'പഞ്ചായത്ത്',
-      ward: 'വാർഡ്'
-    };
-
-    for (const key of Object.keys(requiredMap)) {
-      const v = (fd.get(key) || '').toString().trim();
-
-      if (!v) {
-        alert(`⚠ "${requiredMap[key]}" നിർബന്ധമായും പൂരിപ്പിക്കണം`);
-        const el = e.target.querySelector(`[name="${key}"]`);
-        if (el) el.focus();
-        return;
-      }
-
-      if ((key === 'mobile' || key === 'whatsapp') && !/^\d{10}$/.test(v)) {
-        alert(`⚠ "${requiredMap[key]}" കൃത്യം 10 അക്കമായിരിക്കണം`);
-        const el = e.target.querySelector(`[name="${key}"]`);
-        if (el) el.focus();
-        return;
-      }
-    }
-
     const payload = {
       child_name: (fd.get('childName')||'').trim(),
       date_of_birth: fd.get('dob'),
       gender: fd.get('gender'),
-      institution: (fd.get('institution')||'').trim(),
-      class_name: (fd.get('class_name')||'').trim(),
+      institution: (fd.get('institution')||'').trim() || null,
+      class_name: (fd.get('class_name')||'').trim() || null,
       father_name: (fd.get('fatherName')||'').trim(),
       mother_name: (fd.get('motherName')||'').trim(),
       mobile: (fd.get('mobile')||'').trim(),
-      whatsapp: (fd.get('whatsapp')||'').trim(),
-      address: (fd.get('address')||'').trim(),
-      panchayat: (fd.get('panchayat')||'').trim(),
-      ward: (fd.get('ward')||'').trim(),
+      whatsapp: (fd.get('whatsapp')||'').trim() || (fd.get('mobile')||'').trim(),
+      address: (fd.get('address')||'').trim() || null,
+      panchayat: (fd.get('panchayat')||'').trim() || null,
+      ward: (fd.get('ward')||'').trim() || null,
       declaration_accepted: true
     };
-
-    /* ── P2 FIX: lock button during submission ── */
-    btn.disabled = true;
 
     showLoading('Submitting...', 'അപേക്ഷ രജിസ്റ്റർ ചെയ്യുന്നു');
 
     try{
       const { data: inserted, error } = await sb
-        .from('applications')
-        .insert(payload)
-        .select('application_id')
-        .single();
-
+        .from('applications').insert(payload).select('application_id').single();
       if(error){
         if(error.code === '23505')
           throw new Error('ഈ മൊബൈൽ നമ്പർ / വിവരങ്ങൾ ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട് 🔁');
@@ -2397,53 +1637,35 @@ if (appForm) {
           throw new Error(`പ്രായം ${CONFIG.MIN_AGE}–${CONFIG.MAX_AGE} വയസ്സിനുള്ളിൽ ആയിരിക്കണം`);
         throw new Error(error.message || 'Submission failed');
       }
-
       const applicationId = inserted.application_id;
 
-      lastApplicationData = {
-        ...payload,
-        application_id: applicationId,
-        photo: photoDataUrl
-      };
-
-      /* Upload photo */
+      // Confirmation slip-നായി വിവരങ്ങൾ സൂക്ഷിക്കുക
+      lastApplicationData = { ...payload, application_id: applicationId, photo: photoDataUrl };
+      // Upload photo
       try{
         const blob = await (await fetch(photoDataUrl)).blob();
         const path = `${applicationId}.jpg`;
-        const { error: upErr } = await sb.storage
-          .from(CONFIG.BUCKET)
+        const { error: upErr } = await sb.storage.from(CONFIG.BUCKET)
           .upload(path, blob, { contentType:'image/jpeg', upsert:true });
-
         if(!upErr){
-          await sb.from('applications')
-            .update({ photo_path: path })
+          await sb.from('applications').update({ photo_path: path })
             .eq('application_id', applicationId);
         }
-      }catch(pe){
-        console.warn('photo:', pe);
-      }
+      }catch(pe){ console.warn('photo:', pe); }
 
-      /* WhatsApp */
+      // WhatsApp
       let waOk = false;
       try{
         const { data: waData } = await sb.functions.invoke('send-whatsapp', {
-          body: {
-            mobile: payload.whatsapp,
-            childName: payload.child_name,
-            applicationId
-          }
+          body: { mobile: payload.whatsapp, childName: payload.child_name, applicationId }
         });
         waOk = !!(waData && waData.ok);
-      }catch(we){
-        console.warn('whatsapp:', we);
-      }
+      }catch(we){ console.warn('whatsapp:', we); }
 
       hideLoading();
       appForm.style.display = 'none';
       document.getElementById('successBox').style.display = 'block';
-
-      /* Show last 4 digits */
-      document.getElementById('appIdDisplay').textContent = shortId(applicationId);
+      document.getElementById('appIdDisplay').textContent = applicationId;
 
       const waEl = document.getElementById('waStatus');
       if(waOk){
@@ -2451,9 +1673,10 @@ if (appForm) {
         waEl.innerHTML = '<i class="fas fa-check-circle"></i> WhatsApp സ്ഥിരീകരണം അയച്ചു';
       } else {
         waEl.classList.add('pending');
-        waEl.innerHTML = '<i class="fas fa-clock"></i> ദയവായി Application ID സൂക്ഷിക്കുക';
+        waEl.innerHTML = '<i class="fas fa-clock"></i>  ദയവായി Application ID സൂക്ഷിക്കുക';
       }
 
+      // Show dynamic exam info
       const infoEl = document.getElementById('successInfo');
       infoEl.style.display = 'block';
       infoEl.innerHTML =
@@ -2464,10 +1687,8 @@ if (appForm) {
         `<b>സംശയങ്ങൾക്ക്:</b> <a href="tel:${CONFIG.PHONE}" style="color:var(--primary);font-weight:700">${CONFIG.PHONE}</a>`;
 
       window.scrollTo({ top: 0, behavior:'smooth' });
-
     }catch(err){
       hideLoading();
-      btn.disabled = !document.getElementById('declarationCheck').checked;
       console.error(err);
       alert(err.message || 'അപേക്ഷ സമർപ്പിക്കാൻ കഴിഞ്ഞില്ല');
     }
@@ -2481,10 +1702,7 @@ function resetApply(){
   const si = document.getElementById('successInfo');
   if (si) { si.style.display = 'none'; si.innerHTML = ''; }
   const wa = document.getElementById('waStatus');
-  if (wa) {
-    wa.className = 'wa-status';
-    wa.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> WhatsApp അയയ്ക്കുന്നു...';
-  }
+  if (wa) { wa.className = 'wa-status'; wa.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> WhatsApp അയയ്ക്കുന്നു...'; }
   const co = document.getElementById('confirmationOutput');
   if (co) { co.style.display = 'none'; co.innerHTML = ''; }
   lastApplicationData = null;
@@ -2494,7 +1712,9 @@ function resetApply(){
   window.scrollTo({ top: 0, behavior:'smooth' });
 }
 
-/* ═══ CONFIRMATION SLIP ═══ */
+/* ═══════════════════════════════════════════════════════════
+   CONFIRMATION SLIP
+   ═══════════════════════════════════════════════════════════ */
 function showConfirmation(){
   if(!lastApplicationData){
     alert('അപേക്ഷ വിവരങ്ങൾ ലഭ്യമല്ല. ദയവായി വീണ്ടും അപേക്ഷ സമർപ്പിക്കുക.');
@@ -2511,7 +1731,6 @@ function buildConfirmationHtml(d){
   const ageStr = age ? `${age.years}y ${age.months}m` : '—';
   const genderStr = d.gender === 'male' ? 'ആൺ' : (d.gender === 'female' ? 'പെൺ' : '—');
   const photoUrl = d.photo || '';
-
   const qrPayload = [
     d.application_id, d.child_name, d.date_of_birth, d.mobile, CONFIG.EXAM_DATE
   ].join('|');
@@ -2520,9 +1739,7 @@ function buildConfirmationHtml(d){
   return `
   <div class="doc-container" id="confirmDoc">
     <div class="doc-header">
-      <div class="doc-header-logo">
-        <img src="bsmart-logo.png" alt="b.smart" onerror="this.style.display='none'">
-      </div>
+      <div class="doc-header-logo"><img src="bsmart-logo.png" alt="b.smart" onerror="this.style.display='none'"></div>
       <div class="doc-header-text">
         <div class="doc-header-title">${escapeHtml(CONFIG.EXAM_NAME)}</div>
         <div class="doc-header-sub">Application Confirmation • Presented by ${escapeHtml(CONFIG.PRESENTED_BY)}</div>
@@ -2540,103 +1757,57 @@ function buildConfirmationHtml(d){
       </div>
 
       <div class="app-id-box" style="text-align:center">
-        <div class="app-id-label">APPLICATION ID (അവസാന 4 അക്കം)</div>
-        <div class="app-id-value">${escapeHtml(shortId(d.application_id))}</div>
+        <div class="app-id-label">APPLICATION ID</div>
+        <div class="app-id-value">${escapeHtml(d.application_id)}</div>
       </div>
 
       <div class="doc-photo-row">
         <div class="doc-info-grid">
-          <div class="doc-info-item">
-            <div class="doc-info-label">Student Name</div>
-            <div class="doc-info-value">${escapeHtml(d.child_name)}</div>
-          </div>
-          <div class="doc-info-item">
-            <div class="doc-info-label">Date of Birth</div>
-            <div class="doc-info-value">${formatDate(d.date_of_birth)}</div>
-          </div>
-          <div class="doc-info-item">
-            <div class="doc-info-label">Age</div>
-            <div class="doc-info-value">${ageStr}</div>
-          </div>
-          <div class="doc-info-item">
-            <div class="doc-info-label">Gender</div>
-            <div class="doc-info-value">${genderStr}</div>
-          </div>
-          <div class="doc-info-item">
-            <div class="doc-info-label">Mobile</div>
-            <div class="doc-info-value">${escapeHtml(d.mobile)}</div>
-          </div>
-          <div class="doc-info-item">
-            <div class="doc-info-label">WhatsApp</div>
-            <div class="doc-info-value">${escapeHtml(d.whatsapp || d.mobile)}</div>
-          </div>
+          <div class="doc-info-item"><div class="doc-info-label">Student Name</div><div class="doc-info-value">${escapeHtml(d.child_name)}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Date of Birth</div><div class="doc-info-value">${formatDate(d.date_of_birth)}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Age</div><div class="doc-info-value">${ageStr}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Gender</div><div class="doc-info-value">${genderStr}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Mobile</div><div class="doc-info-value">${escapeHtml(d.mobile)}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">WhatsApp</div><div class="doc-info-value">${escapeHtml(d.whatsapp || d.mobile)}</div></div>
         </div>
         <div style="display:flex; flex-direction:column; align-items:center; gap:.5rem; flex-shrink:0">
           <div class="doc-photo">
             ${photoUrl ? `<img src="${escapeHtml(photoUrl)}" alt="Photo">` : '<i class="fas fa-user" style="font-size:2rem;color:#ccc"></i>'}
           </div>
           <div style="border:2px solid var(--border); border-radius:10px; padding:4px; background:#fff">
-            <img src="${qrUrl}" alt="QR" width="100" height="100"
-                 crossorigin="anonymous"
-                 style="display:block; border-radius:6px">
+            <img src="${qrUrl}" alt="QR" width="100" height="100" crossorigin="anonymous" style="display:block; border-radius:6px">
           </div>
-          <div style="font-size:.6rem; color:var(--muted); font-weight:700;
-                      text-align:center; letter-spacing:.3px">SCAN TO VERIFY</div>
+          <div style="font-size:.6rem; color:var(--muted); font-weight:700; text-align:center; letter-spacing:.3px">SCAN TO VERIFY</div>
         </div>
       </div>
 
       <div class="doc-section-title">Parent / Guardian Details</div>
       <div class="doc-info-grid">
-        <div class="doc-info-item">
-          <div class="doc-info-label">Father's Name</div>
-          <div class="doc-info-value">${escapeHtml(d.father_name || '—')}</div>
-        </div>
-        <div class="doc-info-item">
-          <div class="doc-info-label">Mother's Name</div>
-          <div class="doc-info-value">${escapeHtml(d.mother_name || '—')}</div>
-        </div>
-        <div class="doc-info-item">
-          <div class="doc-info-label">Institution</div>
-          <div class="doc-info-value">${escapeHtml(d.institution || '—')}</div>
-        </div>
+        <div class="doc-info-item"><div class="doc-info-label">Father's Name</div><div class="doc-info-value">${escapeHtml(d.father_name || '—')}</div></div>
+        <div class="doc-info-item"><div class="doc-info-label">Mother's Name</div><div class="doc-info-value">${escapeHtml(d.mother_name || '—')}</div></div>
+        <div class="doc-info-item"><div class="doc-info-label">Institution</div><div class="doc-info-value">${escapeHtml(d.institution || '—')}</div></div>
         ${d.class_name ? `<div class="doc-info-item"><div class="doc-info-label">Class</div><div class="doc-info-value">${escapeHtml(d.class_name)}</div></div>` : ''}
-        <div class="doc-info-item">
-          <div class="doc-info-label">Panchayat / Place</div>
-          <div class="doc-info-value">${escapeHtml(d.panchayat || '—')}</div>
-        </div>
+        <div class="doc-info-item"><div class="doc-info-label">Panchayat / Place</div><div class="doc-info-value">${escapeHtml(d.panchayat || '—')}</div></div>
         ${d.ward ? `<div class="doc-info-item"><div class="doc-info-label">Ward</div><div class="doc-info-value">${escapeHtml(d.ward)}</div></div>` : ''}
       </div>
       ${d.address ? `<div class="doc-info-item" style="border-bottom:none"><div class="doc-info-label">Address</div><div class="doc-info-value" style="font-weight:600; font-size:.85rem">${escapeHtml(d.address)}</div></div>` : ''}
 
       <div class="doc-section-title">Examination Details</div>
       <div class="exam-box">
-        <div class="exam-item">
-          <div class="exam-label">Date</div>
-          <div class="exam-value">${formatDate(CONFIG.EXAM_DATE)}</div>
-        </div>
-        <div class="exam-item">
-          <div class="exam-label">Reporting Time</div>
-          <div class="exam-value">${escapeHtml(CONFIG.REPORTING_TIME)}</div>
-        </div>
-        <div class="exam-item">
-          <div class="exam-label">Exam Time</div>
-          <div class="exam-value">${escapeHtml(CONFIG.EXAM_TIME)}</div>
-        </div>
-        <div class="exam-item">
-          <div class="exam-label">Center</div>
-          <div class="exam-value" style="font-size:.85rem">${escapeHtml(CONFIG.EXAM_CENTER)}</div>
-        </div>
+        <div class="exam-item"><div class="exam-label">Date</div><div class="exam-value">${formatDate(CONFIG.EXAM_DATE)}</div></div>
+        <div class="exam-item"><div class="exam-label">Reporting Time</div><div class="exam-value">${escapeHtml(CONFIG.REPORTING_TIME)}</div></div>
+        <div class="exam-item"><div class="exam-label">Exam Time</div><div class="exam-value">${escapeHtml(CONFIG.EXAM_TIME)}</div></div>
+        <div class="exam-item"><div class="exam-label">Center</div><div class="exam-value" style="font-size:.85rem">${escapeHtml(CONFIG.EXAM_CENTER)}</div></div>
       </div>
 
       <div class="doc-note ml">
         <b>📌 പ്രധാന കുറിപ്പുകൾ:</b><br>
         • ഈ കൺഫർമേഷൻ സ്ലിപ്പ് സൂക്ഷിച്ച് വയ്ക്കുക<br>
-        • പരീക്ഷാ ദിവസം ഹാൾ ടിക്കറ്റ് കൊണ്ടുവരിക<br>
+        • പരീക്ഷാ ദിവസം ഹാൾ ടിക്കറ്റ കൊണ്ടുവരിക<br>
         • സംശയങ്ങൾക്ക്: <b>${escapeHtml(CONFIG.PHONE)}</b>
       </div>
 
-      <div style="display:grid; grid-template-columns:1fr auto; gap:16px;
-                  margin-top:14px; align-items:end">
+      <div style="display:grid; grid-template-columns:1fr auto; gap:16px; margin-top:14px; align-items:end">
         <div style="text-align:left">
           <b style="font-size:.78rem; color:var(--primary-dark)">Parent / Guardian Signature</b>
           <div style="height:36px; border-bottom:1.5px solid var(--border); margin-top:4px"></div>
@@ -2645,14 +1816,10 @@ function buildConfirmationHtml(d){
           </p>
         </div>
         <div style="text-align:center">
-          <div style="display:inline-block; padding:4px; background:#fff;
-                      border:1px solid var(--border); border-radius:8px">
-            <img src="${qrUrl}" alt="QR" width="90" height="90"
-                 crossorigin="anonymous"
-                 style="display:block; border-radius:4px">
+          <div style="display:inline-block; padding:4px; background:#fff; border:1px solid var(--border); border-radius:8px">
+            <img src="${qrUrl}" alt="QR" width="90" height="90" style="display:block; border-radius:4px">
           </div>
-          <p style="font-size:.6rem; color:var(--muted); margin:4px 0 0;
-                    font-weight:700; letter-spacing:.3px">
+          <p style="font-size:.6rem; color:var(--muted); margin:4px 0 0; font-weight:700; letter-spacing:.3px">
             SCAN TO VERIFY
           </p>
         </div>
@@ -2660,24 +1827,17 @@ function buildConfirmationHtml(d){
     </div>
   </div>
   <div class="doc-actions no-print">
-    <button class="doc-btn doc-btn-pdf" onclick="downloadPdf('confirmDoc', 'Confirmation-${escapeHtml(shortId(d.application_id))}.pdf')">
-      <i class="fas fa-file-pdf"></i> PDF
-    </button>
-    <button class="doc-btn doc-btn-print" onclick="window.print()">
-      <i class="fas fa-print"></i> Print
-    </button>
-    <button class="doc-btn doc-btn-cancel" onclick="document.getElementById('confirmationOutput').style.display='none'">
-      <i class="fas fa-times"></i> Close
-    </button>
+    <button class="doc-btn doc-btn-pdf" onclick="downloadPdf('confirmDoc', 'Confirmation-${escapeHtml(d.application_id)}.pdf')"><i class="fas fa-file-pdf"></i> PDF</button>
+    <button class="doc-btn doc-btn-print" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
+    <button class="doc-btn doc-btn-cancel" onclick="document.getElementById('confirmationOutput').style.display='none'"><i class="fas fa-times"></i> Close</button>
   </div>`;
 }
 
-/* ═══ LOOKUP ═══ */
+/* ═══════════════════════════════════════════════════════════
+   LOOKUP (shared)
+   ═══════════════════════════════════════════════════════════ */
 async function lookupApplication(a, b){
-  if (!sb) {
-    const ok = await ensureSupabase();
-    if (!ok || !sb) throw new Error('Supabase not configured');
-  }
+  if (!sb) throw new Error('Supabase not configured');
   const body = (a && typeof a === 'object' && !Array.isArray(a))
     ? a
     : { mobile: a, dob: b };
@@ -2686,19 +1846,19 @@ async function lookupApplication(a, b){
   return data;
 }
 
-/* ═══ RECOVER ═══ */
+/* ═══════════════════════════════════════════════════════════
+   RECOVER
+   ═══════════════════════════════════════════════════════════ */
 async function handleRecover(e){
   e.preventDefault();
-
+  if(!sb){ alert('Supabase connection ഇല്ല'); return false; }
   const mobile = document.getElementById('recMobile').value.trim();
   const dob = document.getElementById('recDob').value;
   const msgEl = document.getElementById('recMsg');
-  msgEl.className = 'info-msg';
-  msgEl.textContent = '';
+  msgEl.className = 'info-msg'; msgEl.textContent = '';
   document.getElementById('recResult').style.display = 'none';
 
   showLoading('Searching...', 'നിങ്ങളുടെ അപേക്ഷ തിരയുന്നു');
-
   try{
     const res = await lookupApplication(mobile, dob);
     hideLoading();
@@ -2710,13 +1870,13 @@ async function handleRecover(e){
     }
 
     const d = res.data;
-    document.getElementById('recAppId').textContent = shortId(d.application_id);
+    document.getElementById('recAppId').textContent = d.application_id;
     document.getElementById('recDetails').innerHTML =
       '<b>കുട്ടിയുടെ പേര്:</b> ' + escapeHtml(d.child_name) + '<br>' +
       '<b>ജനന തീയ്യതി:</b> ' + formatDate(d.date_of_birth) + '<br>' +
       '<b>മൊബൈൽ:</b> ' + escapeHtml(d.mobile) + '<br>' +
       '<b>Status:</b> ' + escapeHtml(d.status || 'pending') + '<br>' +
-      '<b>റിസൾട്ട്:</b> ' + (isResultPublished(d) ? escapeHtml(d.result || '—') : 'ഇനി പ്രഖ്യാപിച്ചിട്ടില്ല');
+      '<b>റിസൾട്ട്:</b> ' + (isResultPublished(d) ? (d.result || '—') : 'ഇനി പ്രഖ്യാപിച്ചിട്ടില്ല');
     document.getElementById('recResult').style.display = 'block';
   }catch(err){
     hideLoading();
@@ -2724,56 +1884,52 @@ async function handleRecover(e){
     msgEl.className = 'info-msg error show';
     msgEl.textContent = 'Error: ' + (err.message || 'Please try again');
   }
-
   return false;
 }
 
-/* ═══ TICKET ═══ */
+/* ═══════════════════════════════════════════════════════════
+   TICKET
+   ═══════════════════════════════════════════════════════════ */
 async function handleTicket(e){
   e.preventDefault();
-
+  if(!sb){ alert('Supabase connection ഇല്ല'); return false; }
   const mobile = document.getElementById('tktMobile').value.trim();
   const dob = document.getElementById('tktDob').value;
-  const appIdInput = document.getElementById('tktAppId').value.trim();
+  const appId = document.getElementById('tktAppId').value.trim().toUpperCase();
   const msgEl = document.getElementById('tktMsg');
-  msgEl.className = 'info-msg';
-  msgEl.textContent = '';
+  msgEl.className = 'info-msg'; msgEl.textContent = '';
   const out = document.getElementById('ticketOutput');
-  out.style.display = 'none';
-  out.innerHTML = '';
+  out.style.display = 'none'; out.innerHTML = '';
 
-  if(!appIdInput && (!mobile || !dob)){
+  if(!appId && (!mobile || !dob)){
     msgEl.className = 'info-msg warn show';
-    msgEl.innerHTML = '<b>⚠ വിവരങ്ങൾ അപൂർണ്ണം.</b><br>Application ID (അവസാന 4 അക്കം) അല്ലെങ്കിൽ Mobile + DOB നൽകുക.';
+    msgEl.innerHTML = '<b>⚠ വിവരങ്ങൾ അപൂർണ്ണം.</b><br>Application ID അല്ലെങ്കിൽ Mobile + DOB നൽകുക.';
     return false;
   }
-
-  if(!appIdInput && mobile && dob && (mobile.length !== 10 || dob.length !== 10)){
+  if(!appId && mobile && dob && (mobile.length !== 10 || dob.length !== 10)){
     msgEl.className = 'info-msg warn show';
     msgEl.innerHTML = '<b>⚠ മൊബൈൽ നമ്പർ 10 അക്കവും ജനന തീയ്യതിയും ശരിയാണെന്ന് ഉറപ്പാക്കുക.</b>';
     return false;
   }
 
-  const query = appIdInput
-    ? { applicationId: fullId(appIdInput) }
+  const query = appId
+    ? { applicationId: appId }
     : { mobile, dob };
 
   showLoading('Generating...', 'ഹാൾ ടിക്കറ്റ് തയ്യാറാക്കുന്നു');
-
   try{
     const res = await lookupApplication(query);
     hideLoading();
 
     if(!res || !res.found){
       msgEl.className = 'info-msg error show';
-      msgEl.innerHTML = appIdInput
-        ? `<b>❌ Application ID "${escapeHtml(appIdInput)}" കണ്ടെത്തിയില്ല.</b> ID ശരിയാണെന്ന് ഉറപ്പാക്കുക.`
+      msgEl.innerHTML = appId
+        ? `<b>❌ Application ID "${escapeHtml(appId)}" കണ്ടെത്തിയില്ല.</b> ID ശരിയാണെന്ന് ഉറപ്പാക്കുക.`
         : '<b>❌ അപേക്ഷ കണ്ടെത്തിയില്ല.</b> മൊബൈൽ നമ്പർ / ജനന തീയ്യതി പരിശോധിക്കുക.';
       return false;
     }
-
     const d = res.data;
-    out.innerHTML = buildHallTicketHtml(d, d.photoUrl || d.photo_url);
+    out.innerHTML = buildHallTicketHtml(d, d.photoUrl);
     out.style.display = 'block';
     setTimeout(() => out.scrollIntoView({ behavior:'smooth', block:'start' }), 100);
   }catch(err){
@@ -2782,164 +1938,157 @@ async function handleTicket(e){
     msgEl.className = 'info-msg error show';
     msgEl.textContent = 'Error: ' + (err.message || 'Please try again');
   }
-
   return false;
 }
 
-/* ═══ HALL TICKET ═══ */
 function buildHallTicketHtml(d, photoUrl){
   const age = calcAge(d.date_of_birth);
   const ageStr = age ? `${age.years}y ${age.months}m` : '—';
   const genderStr = d.gender === 'male' ? 'ആൺ' : (d.gender === 'female' ? 'പെൺ' : '—');
-  const photo = photoUrl || '';
 
   const qrPayload = [
-    d.application_id, d.child_name, d.date_of_birth, d.mobile, CONFIG.EXAM_DATE
+    d.application_id, d.child_name, d.date_of_birth, d.mobile,
+    CONFIG.EXAM_DATE, CONFIG.EXAM_CENTER
   ].join('|');
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&margin=2&data=${encodeURIComponent(qrPayload)}`;
 
+  // Dynamic subjects (fallback defaults if none loaded)
+  const subs = SUBJECTS.length ? SUBJECTS : [
+    { name:"Qira'ath", max_marks:20 }, { name:'Hifz', max_marks:20 },
+    { name:'Spot', max_marks:20 }, { name:'GK', max_marks:20 },
+    { name:'Memory Test', max_marks:20 }
+  ];
+
+  const subjectHeaders = subs.map(s =>
+    `<th style="background:var(--primary); color:#fff; padding:.5rem; text-align:center; font-weight:700; font-size:.72rem">${escapeHtml(s.name)}</th>`
+  ).join('');
+
+  const subjectCells = subs.map(s =>
+    `<td style="border:1px solid var(--border); height:40px; text-align:center; font-size:.75rem">___ / ${s.max_marks}</td>`
+  ).join('');
+
   return `
   <div class="doc-container" id="ticketDoc">
-    <div class="doc-header doc-header-center">
-      <div class="doc-header-logo">
-        <img src="bsmart-logo.png" alt="b.smart" onerror="this.style.display='none'">
-      </div>
+    <div class="doc-header">
+      <div class="doc-header-logo"><img src="bsmart-logo.png" alt="b.smart" onerror="this.style.display='none'"></div>
       <div class="doc-header-text">
-        <div class="doc-school-name">${escapeHtml(CONFIG.EXAM_NAME_ML)}</div>
-        <div class="doc-school-name-underline"></div>
-        <div class="doc-header-title">HALL TICKET / ഹാൾ ടിക്കറ്റ്</div>
-        <div class="doc-header-sub">${escapeHtml(CONFIG.EXAM_DATE_DISPLAY)} • ${escapeHtml(CONFIG.EXAM_TIME)}</div>
+        <div class="doc-header-title">${escapeHtml(CONFIG.EXAM_NAME)}</div>
+        <div class="doc-header-sub">Hall Ticket • Presented by ${escapeHtml(CONFIG.PRESENTED_BY)}</div>
       </div>
     </div>
     <div class="doc-body">
-
-      <div class="app-id-box" style="text-align:center">
-        <div class="app-id-label">APPLICATION ID (അവസാന 4 അക്കം)</div>
-        <div class="app-id-value">${escapeHtml(shortId(d.application_id))}</div>
-      </div>
-
       <div class="doc-photo-row">
         <div class="doc-info-grid">
-          <div class="doc-info-item">
-            <div class="doc-info-label">Student Name</div>
-            <div class="doc-info-value">${escapeHtml(d.child_name)}</div>
-          </div>
-          <div class="doc-info-item">
-            <div class="doc-info-label">Date of Birth</div>
-            <div class="doc-info-value">${formatDate(d.date_of_birth)}</div>
-          </div>
-          <div class="doc-info-item">
-            <div class="doc-info-label">Age</div>
-            <div class="doc-info-value">${ageStr}</div>
-          </div>
-          <div class="doc-info-item">
-            <div class="doc-info-label">Gender</div>
-            <div class="doc-info-value">${genderStr}</div>
-          </div>
-          <div class="doc-info-item">
-            <div class="doc-info-label">Class</div>
-            <div class="doc-info-value">${escapeHtml(d.class_name || '—')}</div>
-          </div>
-          <div class="doc-info-item">
-            <div class="doc-info-label">Institution</div>
-            <div class="doc-info-value">${escapeHtml(d.institution || '—')}</div>
-          </div>
+          <div class="doc-info-item"><div class="doc-info-label">Application ID</div><div class="doc-info-value">${escapeHtml(d.application_id)}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Student Name</div><div class="doc-info-value">${escapeHtml(d.child_name)}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Date of Birth</div><div class="doc-info-value">${formatDate(d.date_of_birth)}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Age</div><div class="doc-info-value">${ageStr}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Gender</div><div class="doc-info-value">${genderStr}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Mobile</div><div class="doc-info-value">${escapeHtml(d.mobile)}</div></div>
+          ${d.class_name ? `<div class="doc-info-item"><div class="doc-info-label">Class</div><div class="doc-info-value">${escapeHtml(d.class_name)}</div></div>` : ''}
+          ${d.ward ? `<div class="doc-info-item"><div class="doc-info-label">Ward</div><div class="doc-info-value">${escapeHtml(d.ward)}</div></div>` : ''}
         </div>
         <div style="display:flex; flex-direction:column; align-items:center; gap:.5rem; flex-shrink:0">
           <div class="doc-photo">
-            ${photo ? `<img src="${escapeHtml(photo)}" alt="Photo">` : '<i class="fas fa-user" style="font-size:2rem;color:#ccc"></i>'}
+            ${photoUrl ? `<img src="${escapeHtml(photoUrl)}" alt="Photo">` : '<i class="fas fa-user" style="font-size:2rem;color:#ccc"></i>'}
           </div>
           <div style="border:2px solid var(--border); border-radius:10px; padding:4px; background:#fff">
-            <img src="${qrUrl}" alt="QR" width="100" height="100"
-                 crossorigin="anonymous"
-                 style="display:block; border-radius:6px">
+            <img src="${qrUrl}" alt="QR" width="100" height="100" crossorigin="anonymous" style="display:block; border-radius:6px">
           </div>
-          <div style="font-size:.6rem; color:var(--muted); font-weight:700;
-                      text-align:center; letter-spacing:.3px">SCAN TO VERIFY</div>
+          <div style="font-size:.6rem; color:var(--muted); font-weight:700; text-align:center; letter-spacing:.3px">SCAN TO VERIFY</div>
         </div>
       </div>
 
       <div class="doc-section-title">Examination Details</div>
       <div class="exam-box">
-        <div class="exam-item">
-          <div class="exam-label">Date</div>
-          <div class="exam-value">${formatDate(CONFIG.EXAM_DATE)} ${escapeHtml(CONFIG.EXAM_DAY)}</div>
-        </div>
-        <div class="exam-item">
-          <div class="exam-label">Reporting Time</div>
-          <div class="exam-value">${escapeHtml(CONFIG.REPORTING_TIME)}</div>
-        </div>
-        <div class="exam-item">
-          <div class="exam-label">Exam Time</div>
-          <div class="exam-value">${escapeHtml(CONFIG.EXAM_TIME)}</div>
-        </div>
-        <div class="exam-item">
-          <div class="exam-label">Center</div>
-          <div class="exam-value" style="font-size:.85rem">${escapeHtml(CONFIG.EXAM_CENTER)}</div>
-        </div>
+        <div class="exam-item"><div class="exam-label">Date</div><div class="exam-value">${formatDate(CONFIG.EXAM_DATE)}</div></div>
+        <div class="exam-item"><div class="exam-label">Reporting Time</div><div class="exam-value">${escapeHtml(CONFIG.REPORTING_TIME)}</div></div>
+        <div class="exam-item"><div class="exam-label">Exam Time</div><div class="exam-value">${escapeHtml(CONFIG.EXAM_TIME)}</div></div>
+        <div class="exam-item"><div class="exam-label">Center</div><div class="exam-value" style="font-size:.85rem">${escapeHtml(CONFIG.EXAM_CENTER)}</div></div>
+      </div>
+
+      <div class="doc-section-title" style="margin-top:1.2rem">For Examiner Use Only</div>
+      <table style="width:100%; border-collapse:collapse; margin:.4rem 0 1rem; border:2px solid var(--primary); border-radius:10px; overflow:hidden">
+        <thead><tr>${subjectHeaders}</tr></thead>
+        <tbody><tr>${subjectCells}</tr></tbody>
+      </table>
+
+      <div style="display:flex; justify-content:space-between; gap:1rem; margin:1rem 0; font-size:.78rem; color:var(--muted)">
+        <div style="flex:1; border-bottom:1.5px solid var(--border); padding-bottom:1.4rem"><b>Examiner Signature</b></div>
+        <div style="flex:1; border-bottom:1.5px solid var(--border); padding-bottom:1.4rem"><b>Invigilator Signature</b></div>
       </div>
 
       <div class="doc-note ml">
-        <b>📌 പ്രധാന കുറിപ്പുകൾ:</b><br>
-        • പരീക്ഷയ്ക്ക് ഹാൾ ടിക്കറ്റ് നിർബന്ധമായും കൊണ്ടുവരണം<br>
-        • റിപ്പോർട്ടിംഗ് സമയത്തിന് മുൻപ് കേന്ദ്രത്തിൽ എത്തണം<br>
-        • സംശയങ്ങൾക്ക്: <b>${escapeHtml(CONFIG.PHONE)}</b>
+        <b>📌 നിർദ്ദേശങ്ങൾ:</b><br>
+        • ഹാൾ ടിക്കറ്റ് പരീക്ഷാ ഹാളിലേക്ക് കൊണ്ടുവരിക<br>
+        • ആധാർ കാർഡിന്റെ ഒരു പകർപ്പ് കൊണ്ടുവരിക<br>
+        • പരീക്ഷയ്ക്ക് 30 മിനിറ്റ് മുമ്പ് റിപ്പോർട്ട് ചെയ്യുക<br>
+        • ഇലക്ട്രോണിക് ഉപകരണങ്ങൾ അനുവദനീയമല്ല<br>
+        • ബ്ലൂ/ബ്ലാക്ക് പേന മാത്രം ഉപയോഗിക്കുക<br>
+        • QR കോഡ് സ്കാൻ ചെയ്ത് വിവരങ്ങൾ ഉറപ്പാക്കുക
+      </div>
+      <div style="margin-top:1rem; padding:.6rem .8rem; background:#F9FDFE; border-radius:10px;
+                  border:1px dashed var(--border); font-size:.68rem; color:var(--muted);
+                  font-family:monospace; word-break:break-all">
+        <b style="color:var(--primary-dark)">QR Data:</b> ${escapeHtml(qrPayload)}
       </div>
     </div>
   </div>
   <div class="doc-actions no-print">
-    <button class="doc-btn doc-btn-pdf" onclick="downloadPdf('ticketDoc', 'HallTicket-${escapeHtml(shortId(d.application_id))}.pdf')">
-      <i class="fas fa-file-pdf"></i> PDF
-    </button>
-    <button class="doc-btn doc-btn-print" onclick="window.print()">
-      <i class="fas fa-print"></i> Print
-    </button>
-    <button class="doc-btn doc-btn-cancel" onclick="document.getElementById('ticketOutput').style.display='none'">
-      <i class="fas fa-times"></i> Close
-    </button>
+    <button class="doc-btn doc-btn-print" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
+    <button class="doc-btn doc-btn-pdf" onclick="downloadPdf('ticketDoc', 'HallTicket-${escapeHtml(d.application_id)}.pdf')"><i class="fas fa-file-pdf"></i> PDF</button>
+    <button class="doc-btn doc-btn-cancel" onclick="document.getElementById('ticketOutput').style.display='none'"><i class="fas fa-times"></i> Close</button>
   </div>`;
 }
 
-/* ═══ RESULT ═══ */
+/* ═══════════════════════════════════════════════════════════
+   RESULT
+   ═══════════════════════════════════════════════════════════ */
 async function handleResult(e){
   e.preventDefault();
-
+  if(!sb){ alert('Supabase connection ഇല്ല'); return false; }
   const mobile = document.getElementById('resMobile').value.trim();
   const dob = document.getElementById('resDob').value;
-  const appIdInput = document.getElementById('resAppId').value.trim();
+  const appId = document.getElementById('resAppId').value.trim().toUpperCase();
   const msgEl = document.getElementById('resMsg');
-  msgEl.className = 'info-msg';
-  msgEl.textContent = '';
+  msgEl.className = 'info-msg'; msgEl.textContent = '';
   const out = document.getElementById('resultOutput');
-  out.style.display = 'none';
-  out.innerHTML = '';
+  out.style.display = 'none'; out.innerHTML = '';
 
-  if(!appIdInput && (!mobile || !dob)){
+  if(!appId && (!mobile || !dob)){
     msgEl.className = 'info-msg warn show';
-    msgEl.innerHTML = '<b>⚠ വിവരങ്ങൾ അപൂർണ്ണം.</b><br>Application ID (അവസാന 4 അക്കം) അല്ലെങ്കിൽ Mobile + DOB നൽകുക.';
+    msgEl.innerHTML = '<b>⚠ വിവരങ്ങൾ അപൂർണ്ണം.</b><br>Application ID അല്ലെങ്കിൽ Mobile + DOB നൽകുക.';
+    return false;
+  }
+  if(!appId && mobile && dob && (mobile.length !== 10 || dob.length !== 10)){
+    msgEl.className = 'info-msg warn show';
+    msgEl.innerHTML = '<b>⚠ മൊബൈൽ നമ്പർ 10 അക്കവും ജനന തീയ്യതിയും ശരിയാണെന്ന് ഉറപ്പാക്കുക.</b>';
     return false;
   }
 
-  const query = appIdInput
-    ? { applicationId: fullId(appIdInput) }
+  const query = appId
+    ? { applicationId: appId }
     : { mobile, dob };
 
-  showLoading('Searching...', 'റിസൾട്ട് തിരയുന്നു');
-
+  showLoading('Checking...', 'റിസൾട്ട് പരിശോധിക്കുന്നു');
   try{
     const res = await lookupApplication(query);
     hideLoading();
 
     if(!res || !res.found){
       msgEl.className = 'info-msg error show';
-      msgEl.innerHTML = appIdInput
-        ? `<b>❌ Application ID "${escapeHtml(appIdInput)}" കണ്ടെത്തിയില്ല.</b> ID ശരിയാണെന്ന് ഉറപ്പാക്കുക.`
-        : '<b>❌ അപേക്ഷ കണ്ടെത്തിയില്ല.</b> മൊബൈൽ നമ്പർ / ജനന തീയ്യതി പരിശോധിക്കുക.';
+      msgEl.innerHTML = appId
+        ? `<b>❌ Application ID "${escapeHtml(appId)}" കണ്ടെത്തിയില്ല.</b> ID ശരിയാണെന്ന് ഉറപ്പാക്കുക.`
+        : '<b>❌ അപേക്ഷ കണ്ടെത്തിയില്ല.</b>';
       return false;
     }
-
     const d = res.data;
-    out.innerHTML = buildResultHtml(d, d.photoUrl || d.photo_url);
+    if(!isResultPublished(d)){
+      msgEl.className = 'info-msg warn show';
+      msgEl.innerHTML = '<b>⏰ റിസൾട്ട് ഇനി പ്രഖ്യാപിച്ചിട്ടില്ല.</b><br>റിസൾട്ട് പ്രഖ്യാപിച്ച ശേഷം വീണ്ടും പരിശോധിക്കുക.';
+      return false;
+    }
+    out.innerHTML = buildResultHtml(d, d.photoUrl);
     out.style.display = 'block';
     setTimeout(() => out.scrollIntoView({ behavior:'smooth', block:'start' }), 100);
   }catch(err){
@@ -2948,184 +2097,453 @@ async function handleResult(e){
     msgEl.className = 'info-msg error show';
     msgEl.textContent = 'Error: ' + (err.message || 'Please try again');
   }
-
   return false;
 }
 
 function buildResultHtml(d, photoUrl){
-  const age = calcAge(d.date_of_birth);
-  const ageStr = age ? `${age.years}y ${age.months}m` : '—';
-  const genderStr = d.gender === 'male' ? 'ആൺ' : (d.gender === 'female' ? 'പെൺ' : '—');
-  const photo = photoUrl || '';
-  const published = isResultPublished(d);
+  const statusMap = {
+    'QUALIFIED':     { cls:'qualified',     text:'QUALIFIED 🎉',  note:'അഭിനന്ദനങ്ങൾ! സ്കോളർഷിപ്പിന് അർഹത നേടിയിരിക്കുന്നു.' },
+    'WAITING LIST':  { cls:'waiting',       text:'WAITING LIST',  note:'വെയിറ്റിംഗ് ലിസ്റ്റിൽ ആണ്.' },
+    'NOT QUALIFIED': { cls:'not-qualified', text:'NOT QUALIFIED', note:'ക്ഷമിക്കണം, സ്കോളർഷിപ്പിന് അർഹത നേടിയില്ല. പിന്നീട് ശ്രമിക്കാം.' }
+  };
+  const st = statusMap[d.result] || { cls:'waiting', text:d.result || '—', note:'' };
 
-  const qrPayload = [
-    d.application_id, d.child_name, d.result || '', CONFIG.EXAM_DATE
-  ].join('|');
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&margin=2&data=${encodeURIComponent(qrPayload)}`;
-
-  let bannerClass = 'waiting';
-  let bannerText = 'റിസൾട്ട് ഇനി പ്രഖ്യാപിച്ചിട്ടില്ല';
-  let bannerIcon = '⏳';
-
-  if(published){
-    const r = String(d.result || '').toLowerCase();
-    if(r.includes('qualified') || r.includes('pass') || r.includes('selected') || r.includes('win')){
-      bannerClass = 'qualified';
-      bannerText = 'അഭിനന്ദനങ്ങൾ! യോഗ്യത നേടി 🎉';
-      bannerIcon = '🏆';
-    } else if(r.includes('not') || r.includes('fail') || r.includes('reject')){
-      bannerClass = 'not-qualified';
-      bannerText = 'യോഗ്യത നേടിയില്ല';
-      bannerIcon = '📋';
-    } else if(d.result){
-      bannerClass = 'qualified';
-      bannerText = d.result;
-      bannerIcon = '🏆';
+  // Show subject-wise scores if available
+  let scoresHtml = '';
+  if(d.scores && Object.keys(d.scores).length && SUBJECTS.length){
+    const rows = SUBJECTS.map(s => {
+      const v = d.scores[s.id];
+      if(v === undefined || v === null) return '';
+      return `<tr>
+        <td style="padding:.5rem .8rem; border:1px solid var(--border)">${escapeHtml(s.name)}</td>
+        <td style="padding:.5rem .8rem; border:1px solid var(--border); text-align:center; font-weight:800; color:var(--primary-dark)">${v} / ${s.max_marks}</td>
+      </tr>`;
+    }).join('');
+    if(rows){
+      scoresHtml = `
+        <div class="doc-section-title">Score Details</div>
+        <table style="width:100%; border-collapse:collapse; margin:.4rem 0; font-size:.85rem; border-radius:10px; overflow:hidden">
+          <thead><tr>
+            <th style="background:var(--primary); color:#fff; padding:.55rem; text-align:left; font-weight:700">Subject</th>
+            <th style="background:var(--primary); color:#fff; padding:.55rem; text-align:center; font-weight:700">Marks</th>
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
     }
   }
-
-  const marks = (d.marks != null ? d.marks : (d.score != null ? d.score : null));
-  const rank = (d.rank != null ? d.rank : null);
 
   return `
   <div class="doc-container" id="resultDoc">
     <div class="doc-header doc-header-center">
-      <div class="doc-header-logo">
-        <img src="bsmart-logo.png" alt="b.smart" onerror="this.style.display='none'">
-      </div>
+      <div class="doc-header-logo"><img src="bsmart-logo.png" alt="b.smart" onerror="this.style.display='none'"></div>
       <div class="doc-header-text">
-        <div class="doc-school-name">${escapeHtml(CONFIG.EXAM_NAME_ML)}</div>
+        <div class="doc-school-name">${escapeHtml(CONFIG.EXAM_CENTER)}</div>
         <div class="doc-school-name-underline"></div>
-        <div class="doc-header-title">RESULT / റിസൾട്ട്</div>
-        <div class="doc-header-sub">${escapeHtml(CONFIG.EXAM_DATE_DISPLAY)}</div>
+        <div class="doc-header-title">${escapeHtml(CONFIG.EXAM_NAME)}</div>
+        <div class="doc-header-sub">Result • Presented by ${escapeHtml(CONFIG.PRESENTED_BY)}</div>
       </div>
     </div>
     <div class="doc-body">
-
-      <div class="app-id-box" style="text-align:center">
-        <div class="app-id-label">APPLICATION ID (അവസാന 4 അക്കം)</div>
-        <div class="app-id-value">${escapeHtml(shortId(d.application_id))}</div>
-      </div>
-
       <div class="doc-photo-row">
         <div class="doc-info-grid">
-          <div class="doc-info-item">
-            <div class="doc-info-label">Student Name</div>
-            <div class="doc-info-value">${escapeHtml(d.child_name)}</div>
-          </div>
-          <div class="doc-info-item">
-            <div class="doc-info-label">Date of Birth</div>
-            <div class="doc-info-value">${formatDate(d.date_of_birth)}</div>
-          </div>
-          <div class="doc-info-item">
-            <div class="doc-info-label">Age</div>
-            <div class="doc-info-value">${ageStr}</div>
-          </div>
-          <div class="doc-info-item">
-            <div class="doc-info-label">Gender</div>
-            <div class="doc-info-value">${genderStr}</div>
-          </div>
+          <div class="doc-info-item"><div class="doc-info-label">Application ID</div><div class="doc-info-value">${escapeHtml(d.application_id)}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Student Name</div><div class="doc-info-value">${escapeHtml(d.child_name)}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Date of Birth</div><div class="doc-info-value">${formatDate(d.date_of_birth)}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Date of Birth</div><div class="doc-info-value">${formatDate(d.date_of_birth)}</div></div>
+          <div class="doc-info-item"><div class="doc-info-label">Mobile</div><div class="doc-info-value">${escapeHtml(d.mobile)}</div></div>
+          ${d.class_name ? `<div class="doc-info-item"><div class="doc-info-label">Class</div><div class="doc-info-value">${escapeHtml(d.class_name)}</div></div>` : ''}
+          ${d.ward ? `<div class="doc-info-item"><div class="doc-info-label">Ward</div><div class="doc-info-value">${escapeHtml(d.ward)}</div></div>` : ''}
+          ${d.total_marks != null ? `<div class="doc-info-item"><div class="doc-info-label">Total Score</div><div class="doc-info-value" style="color:var(--accent);font-size:1rem">${escapeHtml(d.total_marks)}</div></div>` : ''}
+          ${d.rank ? `<div class="doc-info-item"><div class="doc-info-label">Rank</div><div class="doc-info-value" style="color:var(--primary);font-size:1rem">#${escapeHtml(d.rank)}</div></div>` : ''}
         </div>
         <div class="doc-photo">
-          ${photo ? `<img src="${escapeHtml(photo)}" alt="Photo">` : '<i class="fas fa-user" style="font-size:2rem;color:#ccc"></i>'}
+          ${photoUrl ? `<img src="${escapeHtml(photoUrl)}" alt="Photo">` : '<i class="fas fa-user" style="font-size:2rem;color:#ccc"></i>'}
         </div>
       </div>
 
-      ${(marks !== null || rank !== null) ? `
-      <div class="doc-section-title">Score Summary</div>
-      <div class="exam-box">
-        ${marks !== null ? `<div class="exam-item"><div class="exam-label">Marks</div><div class="exam-value">${escapeHtml(marks)}</div></div>` : ''}
-        ${rank !== null ? `<div class="exam-item"><div class="exam-label">Rank</div><div class="exam-value">${escapeHtml(rank)}</div></div>` : ''}
-      </div>` : ''}
-
-      <div class="result-banner ${bannerClass}">
-        <div class="result-status">${bannerIcon} ${escapeHtml(bannerText)}</div>
-        ${rank !== null ? `<div class="result-rank">റാങ്ക്: ${escapeHtml(rank)}</div>` : ''}
+      <div class="result-banner ${st.cls}">
+        <div class="result-status">${escapeHtml(st.text)}</div>
+        ${d.rank ? `<div class="result-rank">Rank: #${escapeHtml(d.rank)}</div>` : ''}
       </div>
 
-      <div style="display:grid; grid-template-columns:1fr auto; gap:14px;
-                  margin-top:12px; align-items:end">
-        <div class="doc-note" style="margin:0">
-          <b>📌 കുറിപ്പ്:</b> റിസൾട്ട് സംബന്ധിച്ച സംശയങ്ങൾക്ക് <b>${escapeHtml(CONFIG.PHONE)}</b>.
-        </div>
-        <div style="text-align:center">
-          <div style="display:inline-block; padding:4px; background:#fff;
-                      border:1px solid var(--border); border-radius:8px">
-            <img src="${qrUrl}" alt="QR" width="90" height="90"
-                 crossorigin="anonymous"
-                 style="display:block; border-radius:4px">
-          </div>
-          <p style="font-size:.6rem; color:var(--muted); margin:4px 0 0;
-                    font-weight:700; letter-spacing:.3px">SCAN TO VERIFY</p>
-        </div>
-      </div>
+      ${scoresHtml}
+
+      <div class="doc-note ml"><b>📌 കുറിപ്പ്:</b><br>${escapeHtml(st.note)}</div>
     </div>
   </div>
   <div class="doc-actions no-print">
-    <button class="doc-btn doc-btn-pdf" onclick="downloadPdf('resultDoc', 'Result-${escapeHtml(shortId(d.application_id))}.pdf')">
-      <i class="fas fa-file-pdf"></i> PDF
-    </button>
-    <button class="doc-btn doc-btn-print" onclick="window.print()">
-      <i class="fas fa-print"></i> Print
-    </button>
-    <button class="doc-btn doc-btn-cancel" onclick="document.getElementById('resultOutput').style.display='none'">
-      <i class="fas fa-times"></i> Close
-    </button>
+    <button class="doc-btn doc-btn-print" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
+    <button class="doc-btn doc-btn-pdf" onclick="downloadPdf('resultDoc', 'Result-${escapeHtml(d.application_id)}.pdf')"><i class="fas fa-file-pdf"></i> PDF</button>
+    <button class="doc-btn doc-btn-cancel" onclick="document.getElementById('resultOutput').style.display='none'"><i class="fas fa-times"></i> Close</button>
   </div>`;
 }
-
-/* ═══ PDF DOWNLOAD ═══ */
-function downloadPdf(elementId, filename){
-  const el = document.getElementById(elementId);
-  if(!el){ alert('Document not found'); return; }
-  if(typeof html2pdf === 'undefined'){ alert('PDF library not loaded'); return; }
-
-  showLoading('Generating PDF...', 'PDF തയ്യാറാക്കുന്നു');
-
-  const clone = el.cloneNode(true);
-  clone.classList.add('pdf-mode');
-
-  const wrap = document.createElement('div');
-  wrap.style.cssText = 'position:fixed; left:-9999px; top:0; width:800px; background:#ffffff;';
-  wrap.appendChild(clone);
-  document.body.appendChild(wrap);
-
-  const opt = {
-    margin: [6, 4, 6, 4],
-    filename: filename || 'document.pdf',
-    image: { type: 'jpeg', quality: 0.98 },
-    html2canvas: {
-      scale: 2,
-      useCORS: true,
-      backgroundColor: '#ffffff',
-      logging: false,
-      windowWidth: 800
-    },
-    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-    pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
-  };
-
-  setTimeout(() => {
-    html2pdf().set(opt).from(clone).save()
-      .then(() => { wrap.remove(); hideLoading(); })
-      .catch(err => {
-        wrap.remove();
-        hideLoading();
-        console.error(err);
-        alert('PDF ഉണ്ടാക്കാൻ കഴിഞ്ഞില്ല. Print ഉപയോഗിക്കുക.');
-      });
-  }, 250);
+function isResultPublished(d){
+  if(!d) return false;
+  if(d.result_published) return true;
+  if(d.result_publish_at){
+    const t = new Date(d.result_publish_at);
+    if(!isNaN(t) && t <= new Date()) return true;
+  }
+  return false;
+}
+/* ═══════════════════════════════════════════════════════════
+   UTILITIES
+   ═══════════════════════════════════════════════════════════ */
+function escapeHtml(t){
+  if(t === null || t === undefined) return '';
+  return String(t).replace(/[&<>"']/g, m => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'
+  })[m]);
 }
 
-/* ═══ ANNOUNCEMENT ═══ */
-(function initAnnouncement(){
-  const banner = document.getElementById('announcementBanner');
-  const close  = document.getElementById('announcementClose');
-  if (close && banner) {
-    close.addEventListener('click', () => { banner.style.display = 'none'; });
+/* Exam name-ൽ നിന്ന് brand prefix സ്വയം നീക്കും —
+   ഉദാ: "Little Scholars Scholarship Test 2027" → "Scholarship Test 2027"
+   (header-ൽ school name-ഉം exam name-ഉം duplicate ആകാതിരിക്കാൻ) */
+function stripBrandPrefix(fullName, brand){
+  if(!fullName || !brand) return fullName || '';
+  const esc = brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp('^' + esc + '\\s*', 'i');
+  const stripped = String(fullName).replace(re, '').trim();
+  return stripped || fullName;
+}
+function formatDate(s){
+  if(!s) return '—';
+  const d = parseDate(s);
+  if(!d) return String(s);
+  return `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PDF EXPORT — Noorussalam-style
+   • Off-screen clone @ 794px (A4 @ 96dpi) — no visible flicker
+   • All images → base64 (CORS-safe)
+   • html2pdf → blob → Web Share (mobile) → fallback download
+   ═══════════════════════════════════════════════════════════ */
+async function urlToDataUrl(url){
+  if(!url) return null;
+  if(url.startsWith('data:')) return url;
+  const res = await fetch(url, { mode:'cors', credentials:'omit' });
+  if(!res.ok) throw new Error('Image fetch failed: ' + res.status);
+  const blob = await res.blob();
+  return await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function prepareImagesInRoot(root){
+  const imgs = Array.from(root.querySelectorAll('img'));
+  for(const img of imgs){
+    const orig = img.getAttribute('src') || '';
+    if(!orig || orig.startsWith('data:')) continue;
+    try{
+      const dataUrl = await urlToDataUrl(orig);
+      if(dataUrl){
+        img.removeAttribute('crossorigin');
+        img.src = dataUrl;
+      }
+      await new Promise(res => {
+        if(img.complete && img.naturalWidth > 0) return res();
+        img.onload = img.onerror = () => res();
+      });
+    }catch(e){
+      console.warn('[PDF image]', e.message, orig);
+    }
   }
-})();
+}
+
+function downloadBlob(blob, fileName){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+async function downloadPdf(elementId, filename){
+  const src = document.getElementById(elementId);
+  if(!src){ alert('Document not found'); return; }
+  if(typeof html2pdf === 'undefined'){ alert('PDF library not loaded'); return; }
+
+  showLoading('PDF തയ്യാറാക്കുന്നു...', 'ദയവായി കാത്തിരിക്കുക');
+
+  let tempContainer = null;
+  try{
+    /* 1) ഫോണ്ടുകൾ തയ്യാറാകുന്നതുവരെ കാത്തിരിക്കുക */
+    if(document.fonts && document.fonts.ready) await document.fonts.ready;
+
+    /* 2) Off-screen A4-width clone */
+    const clone = src.cloneNode(true);
+    clone.removeAttribute('id');   // duplicate ID ഒഴിവാക്കുക
+
+    tempContainer = document.createElement('div');
+    tempContainer.className = 'pdf-mode';
+    tempContainer.style.cssText =
+      'position:fixed; left:-9999px; top:0; width:794px; ' +
+      'background:#ffffff; color:#000000; padding:0; ' +
+      'font-family:"Anek Malayalam","Poppins",Arial,sans-serif; ' +
+      'box-sizing:border-box; z-index:-1;';
+    tempContainer.appendChild(clone);
+    document.body.appendChild(tempContainer);
+
+    /* 3) ഇമേജുകൾ (photo, QR) → base64 */
+    await prepareImagesInRoot(tempContainer);
+
+    /* 4) ലേഔട്ട് settle ആകാൻ ഒരു frame */
+    await new Promise(r => requestAnimationFrame(r));
+
+    /* 5) html2pdf options — avoid-all ഇല്ല (ബ്ലാങ്ക് പേജ് ഒഴിവാക്കാൻ) */
+    const fileName = filename || 'Document.pdf';
+    const opt = {
+      margin: [6, 7, 6, 7],
+      filename: fileName,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: {
+        scale: 2,
+        useCORS: true,
+        allowTaint: false,
+        backgroundColor: '#ffffff',
+        logging: false,
+        imageTimeout: 20000,
+        scrollX: 0,
+        scrollY: 0,
+        windowWidth: 794
+      },
+      jsPDF: { unit:'mm', format:'a4', orientation:'portrait' },
+      pagebreak: {
+        mode: ['css', 'legacy'],
+        avoid: ['tr', 'img', '.exam-box', '.doc-note', '.doc-photo-row']
+      }
+    };
+
+    /* 6) PDF blob */
+    const worker = html2pdf().set(opt).from(tempContainer).toPdf();
+    const pdf = await worker.get('pdf');
+    const pdfBlob = pdf.output('blob');
+
+    /* 7) cleanup */
+    document.body.removeChild(tempContainer);
+    tempContainer = null;
+    hideLoading();
+
+    /* 8) Web Share → fallback download */
+    const file = new File([pdfBlob], fileName, { type: 'application/pdf' });
+    if(navigator.canShare && navigator.canShare({ files: [file] })){
+      try{
+        await navigator.share({
+          files: [file],
+          title: fileName.replace(/\.pdf$/i, ''),
+          text: 'Little Scholars Scholarship Test 2027'
+        });
+        return;
+      }catch(shareErr){
+        if(shareErr.name === 'AbortError') return;
+        /* മറ്റ് error → download-ലേക്ക് fall through */
+      }
+    }
+    downloadBlob(pdfBlob, fileName);
+
+  }catch(err){
+    console.error('[PDF]', err);
+    if(tempContainer && tempContainer.parentNode) tempContainer.remove();
+    hideLoading();
+    alert('PDF ഉണ്ടാക്കാൻ കഴിഞ്ഞില്ല: ' + (err.message || '') + '\nPrint ബട്ടൺ ഉപയോഗിക്കുക.');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PORTAL SETTINGS + SUBJECTS LOADER
+   ═══════════════════════════════════════════════════════════ */
+async function loadPortalSettings(){
+  if (!sb) return;
+  try{
+    const [setRes, subjRes] = await Promise.all([
+      sb.from('portal_settings').select('key, value'),
+      sb.from('subjects').select('*').eq('is_active', true).order('display_order')
+    ]);
+
+    portalSettings = {};
+    (setRes.data || []).forEach(row => {
+      portalSettings[row.key] = row.value;
+      SETTINGS[row.key] = row.value;
+    });
+    SUBJECTS = subjRes.data || [];
+
+    applySettingsToConfig();
+    applyButtonToggles();
+    applyAnnouncement();
+    updateDynamicText();
+    updateDobBounds();
+
+    console.log('✅ Settings:', Object.keys(portalSettings).length,
+                '• Subjects:', SUBJECTS.length);
+  }catch(err){
+    console.warn('Config load failed:', err.message);
+  }
+}
+
+function applySettingsToConfig(){
+  if(SETTINGS.exam_date){
+    CONFIG.EXAM_DATE = SETTINGS.exam_date;
+    CONFIG.EXAM_DATE_DISPLAY = formatDate(SETTINGS.exam_date);
+  }
+  if(SETTINGS.exam_day_ml)      CONFIG.EXAM_DAY = SETTINGS.exam_day_ml;
+  if(SETTINGS.exam_time)        CONFIG.EXAM_TIME = SETTINGS.exam_time;
+  if(SETTINGS.reporting_time)   CONFIG.REPORTING_TIME = SETTINGS.reporting_time;
+  if(SETTINGS.exam_center)      CONFIG.EXAM_CENTER = SETTINGS.exam_center;
+  if(SETTINGS.exam_name)        CONFIG.EXAM_NAME = SETTINGS.exam_name;
+  if(SETTINGS.exam_name_ml)     CONFIG.EXAM_NAME_ML = SETTINGS.exam_name_ml;
+  if(SETTINGS.portal_brand)     CONFIG.PORTAL_BRAND = SETTINGS.portal_brand;
+  if(SETTINGS.portal_tagline)   CONFIG.PORTAL_TAGLINE = SETTINGS.portal_tagline;
+  if(SETTINGS.presented_by)     CONFIG.PRESENTED_BY = SETTINGS.presented_by;
+  if(SETTINGS.min_age)          CONFIG.MIN_AGE = parseInt(SETTINGS.min_age) || 4;
+  if(SETTINGS.max_age)          CONFIG.MAX_AGE = parseInt(SETTINGS.max_age) || 6;
+  if(SETTINGS.contact_phone)    CONFIG.PHONE = SETTINGS.contact_phone;
+
+  document.title = `${CONFIG.PORTAL_BRAND} ${CONFIG.PORTAL_TAGLINE} | ${CONFIG.PRESENTED_BY}`;
+}
+
+function updateDynamicText(){
+  // Brand
+  const bt = document.getElementById('brandTitle');
+  const bg = document.getElementById('brandTagline');
+  if(bt) bt.textContent = CONFIG.PORTAL_BRAND;
+  if(bg) bg.textContent = CONFIG.PORTAL_TAGLINE;
+
+  // Hero title
+  const h1 = document.getElementById('heroTitle');
+  if(h1){
+    h1.innerHTML = `${escapeHtml(CONFIG.PORTAL_BRAND)}<br>
+      <span class="accent">${escapeHtml(CONFIG.PORTAL_TAGLINE)}</span>`;
+  }
+
+  // Hero sub
+  const sub = document.getElementById('heroSub');
+  if(sub){
+    sub.innerHTML = `പ്രായം ${CONFIG.MIN_AGE}–${CONFIG.MAX_AGE} വയസ്സുള്ള കുട്ടികൾക്കായുള്ള സ്കോളർഷിപ്പ് ടാലന്റ് ടെസ്റ്റ്.
+      താഴെയുള്ള ഫോം പൂരിപ്പിച്ച് ഓൺലൈനായി അപേക്ഷ സമർപ്പിക്കുക.`;
+  }
+
+  // Presented by
+  const pb = document.getElementById('presentedBy');
+  if(pb) pb.textContent = CONFIG.PRESENTED_BY;
+
+  // Meta chips
+  const chipDate = document.getElementById('chipDate');
+  const chipDeadline = document.getElementById('chipDeadline');
+  const chipCenter = document.getElementById('chipCenter');
+  const chipAge = document.getElementById('chipAge');
+  if(chipDate) chipDate.innerHTML = `<i class="fas fa-calendar-days"></i> ${formatDate(CONFIG.EXAM_DATE)}`;
+  if(chipDeadline) chipDeadline.innerHTML = `<i class="fas fa-hourglass-half"></i> Last: ${formatDate(SETTINGS.application_deadline || CONFIG.EXAM_DATE)}`;
+  if(chipCenter) chipCenter.innerHTML = `<i class="fas fa-location-dot"></i> ${escapeHtml(CONFIG.EXAM_CENTER)}`;
+  if(chipAge) chipAge.innerHTML = `<i class="fas fa-child-reaching"></i> Age ${CONFIG.MIN_AGE}–${CONFIG.MAX_AGE} Years`;
+
+  // Declaration exam name
+  const decl = document.getElementById('examNameInDeclare');
+  if(decl) decl.textContent = CONFIG.EXAM_NAME;
+
+  // Footer
+  const fb = document.getElementById('footerBrand');
+  const fp = document.getElementById('footerPresentedBy');
+  if(fb) fb.textContent = `${CONFIG.PORTAL_BRAND} ${CONFIG.PORTAL_TAGLINE}`;
+  if(fp) fp.textContent = CONFIG.PRESENTED_BY;
+
+  // Contact
+  const hp = document.getElementById('headerPhone');
+  const fph = document.getElementById('footerPhone');
+  if(hp){ hp.href = 'tel:' + CONFIG.PHONE; hp.querySelector('span').textContent = CONFIG.PHONE; }
+  if(fph){ fph.href = 'tel:' + CONFIG.PHONE; fph.textContent = CONFIG.PHONE; }
+
+  // Age hint refresh
+  if (dobInput && dobInput.value) {
+    dobInput.dispatchEvent(new Event('change'));
+  }
+}
+
+function applyButtonToggles(){
+  const map = {
+    applyCard:   'new_application_enabled',
+    recoverCard: 'recover_id_enabled',
+    ticketCard:  'hall_ticket_enabled',
+    resultCard:  'result_enabled'
+  };
+  Object.entries(map).forEach(([cardId, key]) => {
+    const card = document.getElementById(cardId);
+    if(!card) return;
+    const val = portalSettings[key];
+    const enabled = val !== false && String(val) !== 'false';
+    card.style.display = enabled ? '' : 'none';
+  });
+}
+
+function applyAnnouncement(){
+  const enabled = portalSettings.announcement_enabled;
+  if(enabled !== true && String(enabled) !== 'true') return;
+  const text = (portalSettings.announcement_text || '').trim();
+  if(!text) return;
+
+  const type = portalSettings.announcement_type || 'info';
+  const dismissedKey = 'ann_dismissed_' + simpleHash(text);
+  if(sessionStorage.getItem(dismissedKey)) return;
+
+  const banner = document.getElementById('announcementBanner');
+  const textEl = document.getElementById('announcementText');
+  if(!banner || !textEl) return;
+
+  banner.className = 'announcement-banner ' + type;
+  textEl.textContent = text;
+  banner.style.display = 'block';
+
+  const iconMap = {
+    info:'fa-bullhorn', warning:'fa-triangle-exclamation',
+    success:'fa-circle-check', urgent:'fa-bell'
+  };
+  banner.querySelector('.announcement-icon').innerHTML =
+    `<i class="fas ${iconMap[type] || 'fa-bullhorn'}"></i>`;
+
+  document.getElementById('announcementClose').onclick = () => {
+    banner.style.display = 'none';
+    sessionStorage.setItem(dismissedKey, '1');
+  };
+}
+
+function simpleHash(str){
+  let h = 0;
+  for(let i = 0; i < str.length; i++){
+    h = ((h << 5) - h) + str.charCodeAt(i);
+    h = h & h;
+  }
+  return Math.abs(h).toString(36);
+}
+
+function subscribeSettingsRealtime(){
+  if (!sb) return;
+  try{
+    sb.channel('portal_settings_changes')
+      .on('postgres_changes',
+        { event: '*', schema: 'public', table: 'portal_settings' },
+        () => { loadPortalSettings(); })
+      .subscribe();
+  }catch(e){ console.warn('[realtime]', e); }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BOOT
+   ═══════════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  console.log('🚀 Little Scholars booting...');
+  console.log('   Supabase:', sb ? '✅' : '❌ ' + supabaseError);
+  console.log('   Config URL:', CONFIG.SUPABASE_URL);
+  console.log('   Key present:', CONFIG.SUPABASE_ANON_KEY ? '✅' : '❌');
+  updateDobBounds();
+  loadPortalSettings();
+  subscribeSettingsRealtime();
+});
 </script>
 </body>
 </html>
