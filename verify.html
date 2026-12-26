@@ -70,6 +70,21 @@ button{font-family:var(--ml-font); cursor:pointer}
 .vh-mode.attendance{background:rgba(255,102,0,.35); border-color:rgba(255,102,0,.6)}
 .vh-mode i{font-size:.8rem}
 
+/* Logout button (header-ൽ) */
+.vh-logout{
+  display:none;
+  align-items:center; gap:.35rem;
+  background:rgba(255,255,255,.2); color:#fff;
+  border:1px solid rgba(255,255,255,.35);
+  border-radius:999px; padding:.4rem .8rem;
+  font-size:.72rem; font-weight:700; min-height:36px;
+  cursor:pointer; transition:var(--transition);
+  font-family:var(--ml-font);
+}
+.vh-logout.show{display:inline-flex}
+.vh-logout:hover{background:rgba(220,38,38,.5); border-color:rgba(220,38,38,.8)}
+.vh-logout:active{transform:scale(.96)}
+
 /* Screens */
 .screen{padding:1.2rem; max-width:600px; margin:0 auto; padding-bottom:3rem}
 .screen.hidden{display:none}
@@ -462,8 +477,14 @@ button{font-family:var(--ml-font); cursor:pointer}
       <small>Little Scholars 2027</small>
     </div>
   </div>
-  <div class="vh-mode" id="modeBadge">
-    <i class="fas fa-eye"></i> <span>Verify</span>
+  <div style="display:flex; align-items:center; gap:.4rem">
+    <div class="vh-mode" id="modeBadge">
+      <i class="fas fa-eye"></i> <span>Verify</span>
+    </div>
+    <button class="vh-logout" id="logoutBtn" onclick="doLogout()" title="Logout">
+      <i class="fas fa-sign-out-alt"></i>
+      <span>Logout</span>
+    </button>
   </div>
 </header>
 
@@ -681,10 +702,13 @@ function updateHallBanner(){
   const banner = document.getElementById('hallBanner');
   const nameEl = document.getElementById('hallBannerName');
   const selEl  = document.getElementById('hallSelect');
+  const modeHallInfo = document.getElementById('modeHallInfo');
+
   if (!banner) return;
 
   if (!currentUser){
     banner.style.display = 'none';
+    if (modeHallInfo) modeHallInfo.style.display = 'none';
     return;
   }
 
@@ -695,6 +719,7 @@ function updateHallBanner(){
     banner.style.color = '#C0392B';
     nameEl.textContent = 'നിങ്ങൾക്ക് ഹാൾ അസൈൻ ചെയ്തിട്ടില്ല';
     selEl.style.display = 'none';
+    if (modeHallInfo) modeHallInfo.style.display = 'none';
     return;
   }
 
@@ -717,29 +742,44 @@ function updateHallBanner(){
       const id = Number(selEl.value);
       currentHall = assignedHalls.find(h => h.id === id) || null;
       nameEl.textContent = currentHall ? currentHall.hall_name : '—';
+      // mode hall info-യും update ചെയ്യുക
+      if (modeHallInfo){
+        if (currentHall && assignedHalls.length){
+          modeHallInfo.style.display = 'block';
+          modeHallInfo.textContent = `🚪 നിങ്ങളുടെ ഹാൾ: ${currentHall.hall_name}`;
+        } else {
+          modeHallInfo.style.display = 'none';
+        }
+      }
       toast(`ഹാൾ മാറ്റി: ${currentHall?.hall_name || ''}`, 'success');
     };
   }
-}
+
   // mode screen-ൽ ഹാൾ പേര് കാണിക്കുക
-  const modeHallInfo = document.getElementById('modeHallInfo');
   if (modeHallInfo){
-    if (currentHall){
+    if (currentHall && assignedHalls.length){
       modeHallInfo.style.display = 'block';
       modeHallInfo.textContent = `🚪 നിങ്ങളുടെ ഹാൾ: ${currentHall.hall_name}`;
     } else {
       modeHallInfo.style.display = 'none';
     }
-  }  
+  }
+} 
 function updateAuthBadge(){
   const badge = document.getElementById('authBadge');
-  if(!badge) return;
-  if(currentUser){
-    badge.className = 'auth-badge';
-    badge.innerHTML = `<i class="fas fa-check-circle"></i> <span>${escapeHtml(currentUser.email)}</span>`;
-  } else {
-    badge.className = 'auth-badge off';
-    badge.innerHTML = `<i class="fas fa-lock"></i> <span>Not logged in</span>`;
+  if(badge){
+    if(currentUser){
+      badge.className = 'auth-badge';
+      badge.innerHTML = `<i class="fas fa-check-circle"></i> <span>${escapeHtml(currentUser.email)}</span>`;
+    } else {
+      badge.className = 'auth-badge off';
+      badge.innerHTML = `<i class="fas fa-lock"></i> <span>Not logged in</span>`;
+    }
+  }
+  // Header-ലെ logout button കാണിക്കുക/മറയ്ക്കുക
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (logoutBtn){
+    logoutBtn.classList.toggle('show', !!currentUser);
   }
 }
 
@@ -803,6 +843,42 @@ function closeLogin(){
   document.getElementById('loginModal').classList.remove('show');
   document.getElementById('loginErr').classList.remove('show');
   document.getElementById('loginPassword').value = '';
+}
+
+/* ═══ LOGOUT ═══ */
+async function doLogout(){
+  if(!currentUser){ toast('ഇതിനകം logout ചെയ്തു', 'error'); return; }
+  if(!confirm('Logout ചെയ്ത് പുറത്തുപോകണോ?')) return;
+  await doLogoutConfirm();
+}
+
+async function doLogoutConfirm(){
+  try {
+    await stopScanner();
+  } catch(e){}
+
+  if (sb){
+    try { await sb.auth.signOut(); } catch(e){ console.warn('Signout:', e); }
+  }
+
+  // State reset
+  currentUser = null;
+  currentHall = null;
+  assignedHalls = [];
+  currentMode = 'verify';
+  lastResult = null;
+  lastScannedText = '';
+  lastScanTime = 0;
+  scanLock = false;
+
+  // UI reset
+  updateAuthBadge();
+  updateHallBanner();
+  setMode('verify');
+  showScreen('screenMode');
+  closeLogin();
+
+  toast('✅ Logout ചെയ്തു', 'success');
 }
 
 /* ═══ SCREENS ═══ */
