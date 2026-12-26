@@ -460,6 +460,9 @@ tr.row-flash{ animation: rowFlash 5s ease-out forwards; }
     <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">
       <i class="fas fa-cog"></i> <span class="ml">Config</span>
     </button>
+    <button class="tab-btn" data-tab="halls" onclick="switchTab('halls')">
+      <i class="fas fa-door-open"></i> <span class="ml">ഹാളുകൾ / Invigilators</span>
+    </button>
     <button class="tab-btn" data-tab="results" onclick="switchTab('results')">
       <i class="fas fa-clipboard-check"></i> <span class="ml">Result Entry</span>
     </button>
@@ -519,6 +522,9 @@ tr.row-flash{ animation: rowFlash 5s ease-out forwards; }
           <option value="published">Published</option>
           <option value="unpublished">Not Published</option>
           <option value="scheduled">Scheduled</option>
+        </select>
+        <select class="input" id="hallFilter">
+          <option value="">Hall: All</option>
         </select>
         <button class="btn btn-accent" onclick="loadApplications()" title="Search"><i class="fas fa-search"></i></button>
         <button class="btn btn-ghost" onclick="printAllVerifiedSlips()" title="Verified എല്ലാവരുടെയും ഡെസ്ക് സ്ലിപ്പ്">
@@ -678,7 +684,37 @@ tr.row-flash{ animation: rowFlash 5s ease-out forwards; }
         <i class="fas fa-save"></i> <span class="ml">എല്ലാം Save ചെയ്യുക</span>
       </button>
     </div>
+    <!-- ═══ HALLS / INVIGILATORS TAB ═══ -->
+    <div class="tab-content hidden" id="tab-halls">
+      <div style="background:#fff; border-radius:14px; padding:1.2rem;
+                  border:2px solid var(--border); margin-bottom:1rem">
+        <div style="display:flex; justify-content:space-between; align-items:center;
+                    flex-wrap:wrap; gap:.5rem; margin-bottom:1rem">
+          <div>
+            <h3 style="margin:0; font-size:1.05rem; color:var(--primary-dark)" class="ml">
+              <i class="fas fa-door-open" style="color:var(--accent)"></i>
+              ഹാളുകളും ഇൻവിജിലേറ്റർമാരും
+            </h3>
+            <p style="margin:.25rem 0 0; font-size:.76rem; color:var(--muted)" class="ml">
+              ഓരോ ഹാളിലേക്കും ഇൻവിജിലേറ്ററുടെ Email അസൈൻ ചെയ്യുക.
+              അവർ <code>verify.html</code>-ൽ login ചെയ്ത് QR scan ചെയ്യുമ്പോൾ
+              ആ ഹാളിൽ അറ്റൻഡൻസ് രേഖപ്പെടുത്തും.
+            </p>
+          </div>
+          <button class="btn btn-primary" onclick="openHallModal()">
+            <i class="fas fa-plus"></i> <span class="ml">പുതിയ ഹാൾ</span>
+          </button>
+        </div>
 
+        <div id="hallStatsGrid" class="stats-grid" style="grid-template-columns:repeat(4,1fr)"></div>
+
+        <div id="hallsList" style="margin-top:.8rem"></div>
+        <div id="hallsEmpty" class="empty" style="display:none">
+          <i class="fas fa-door-open"></i>
+          <div class="ml">ഹാളുകൾ ഇല്ല — "പുതിയ ഹാൾ" ബട്ടൺ ഉപയോഗിക്കുക</div>
+        </div>
+      </div>
+    </div>
     <!-- Result Entry tab -->
     <div class="tab-content hidden" id="tab-results">
       <div class="result-bulk-header">
@@ -947,7 +983,7 @@ async function enterAdmin(user){
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('adminShell').classList.add('show');
   document.getElementById('adminEmail').textContent = user.email || '';
-  await Promise.all([loadSettings(), loadSubjects()]);
+  await Promise.all([loadSettings(), loadSubjects(), loadHalls()]);
   loadApplications();
   if(typeof setupRealtime === 'function') setupRealtime();
 }
@@ -1126,10 +1162,10 @@ function loadCurrentTab(){
   if(currentTab === 'applications') loadApplications();
   else if(currentTab === 'subjects') renderSubjects();
   else if(currentTab === 'settings') loadSettings();
+  else if(currentTab === 'halls') loadHalls();
   else if(currentTab === 'results') loadResultEntry();
   else if(currentTab === 'account') loadAccountInfo();
 }
-
 async function loadSettings(){
   if(!sb) return;
   try{
@@ -1356,8 +1392,10 @@ function applyFilters(list){
   const attend = document.getElementById('attendFilter').value;
   const result = document.getElementById('resultFilter').value;
   const publish = document.getElementById('publishFilter').value;
+  const hall = (document.getElementById('hallFilter')?.value || '');
 
   return list.filter(a => {
+    if (hall && a.exam_hall_name !== hall) return false;
     if(search){
       const hay = [a.application_id, a.child_name, a.mobile, a.father_name, a.mother_name]
         .join(' ').toLowerCase();
@@ -1401,7 +1439,17 @@ function sortBy(field){
   });
   renderTable();
 }
-
+  // hall filter populate
+  const hallFilter = document.getElementById('hallFilter');
+  if (hallFilter){
+    const current = hallFilter.value;
+    const names = [...new Set(allApplications
+      .filter(a => a.exam_hall_name)
+      .map(a => a.exam_hall_name))].sort();
+    hallFilter.innerHTML = '<option value="">Hall: All</option>' +
+      names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+    hallFilter.value = current;
+  }
 function renderTable(){
   const filtered = applyFilters(allApplications);
   const list = sortList(filtered);
@@ -1443,7 +1491,11 @@ function renderTable(){
       <td>${statusBadge(a.status)}</td>
       <td>${a.total_marks != null
         ? `<b style="color:var(--accent)">${a.total_marks}</b>`
-        : (a.exam_attended ? '<span style="font-size:.68rem;color:var(--muted)">Pending</span>' : '—')}</td>
+        : (a.exam_attended ? '<span style="font-size:.68rem;color:var(--muted)">Pending</span>' : '—')}
+        ${a.exam_attended && a.exam_hall_name
+          ? `<div style="font-size:.62rem; color:#007A8E; font-weight:700; margin-top:3px">🚪 ${escapeHtml(a.exam_hall_name)}</div>`
+          : ''}
+      </td>
       <td>${a.rank ? `<b style="color:var(--primary-dark)">#${a.rank}</b>` : '—'}</td>
       <td>
         <div>${resultBadge(a.result)}</div>
@@ -1574,7 +1626,325 @@ async function bulkDelete(){
   clearSelection();
   loadApplications();
 }
+/* ═══════════════════════════════════════════════════════════
+   HALLS / INVIGILATORS MANAGEMENT
+   ═══════════════════════════════════════════════════════════ */
+let HALLS = [];
 
+async function loadHalls(){
+  if (!sb) return;
+  try {
+    const { data, error } = await sb
+      .from('exam_halls')
+      .select('*')
+      .order('hall_name');
+    if (error){ console.warn('Halls load:', error); HALLS = []; }
+    else HALLS = data || [];
+    renderHalls();
+  } catch(e){ console.warn('loadHalls:', e); }
+}
+
+function renderHalls(){
+  const list = document.getElementById('hallsList');
+  const empty = document.getElementById('hallsEmpty');
+  const statsGrid = document.getElementById('hallStatsGrid');
+  if (!list) return;
+
+  // ഹാൾ വൈസ് അറ്റൻഡൻസ് കണക്കുകൾ
+  const byHall = {};
+  allApplications.forEach(a => {
+    if (a.exam_attended && a.exam_hall_name){
+      byHall[a.exam_hall_name] = (byHall[a.exam_hall_name] || 0) + 1;
+    }
+  });
+
+  if (statsGrid){
+    statsGrid.innerHTML = `
+      <div class="stat-card">
+        <div class="stat-value">${HALLS.length}</div>
+        <div class="stat-label ml">ആകെ ഹാളുകൾ</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">${allApplications.filter(a => a.exam_attended).length}</div>
+        <div class="stat-label ml">ആകെ ഹാജർ</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">${allApplications.filter(a => a.exam_attended && a.exam_hall_name).length}</div>
+        <div class="stat-label ml">ഹാൾ വിവരം ഉള്ളവർ</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">${allApplications.filter(a => a.status === 'verified' && !a.exam_attended).length}</div>
+        <div class="stat-label ml">Verified • ഹാജർ ഇല്ല</div>
+      </div>
+    `;
+  }
+
+  if (!HALLS.length){
+    list.innerHTML = '';
+    if (empty) empty.style.display = 'block';
+    return;
+  }
+  if (empty) empty.style.display = 'none';
+
+  list.innerHTML = HALLS.map(h => {
+    const count = byHall[h.hall_name] || 0;
+    const totalInHall = allApplications.filter(a =>
+      a.exam_attended && a.exam_hall_id === h.id
+    ).length;
+    const isActive = h.is_active !== false;
+
+    return `
+      <div class="subj-row" style="grid-template-columns:1.4fr 1.2fr 1fr auto auto auto;
+           align-items:center; gap:.6rem">
+        <div>
+          <div style="font-weight:800; color:var(--primary-dark); font-size:.9rem">
+            🚪 ${escapeHtml(h.hall_name)}
+          </div>
+          <div style="font-size:.68rem; color:var(--muted); margin-top:2px">
+            ID: #${h.id}
+          </div>
+        </div>
+        <div>
+          <div style="font-size:.78rem; font-weight:700; color:var(--primary-dark)">
+            ${escapeHtml(h.invigilator_name || '—')}
+          </div>
+          <div style="font-size:.68rem; color:var(--muted); font-family:monospace">
+            ${escapeHtml(h.invigilator_email || 'ഇമെയിൽ ഇല്ല')}
+          </div>
+        </div>
+        <div>
+          <span class="badge ${count > 0 ? 'badge-verified' : 'badge-pending'}">
+            ${count} ഹാജർ
+          </span>
+        </div>
+        <button class="btn ${isActive ? 'btn-success' : 'btn-ghost'}"
+                style="padding:.4rem .6rem; font-size:.7rem; min-height:32px"
+                onclick="toggleHallActive(${h.id}, ${!isActive})">
+          ${isActive ? 'Active' : 'Inactive'}
+        </button>
+        <button class="btn btn-ghost" style="padding:.4rem .6rem; min-height:32px"
+                onclick="viewHallStudents(${h.id})" title="ഈ ഹാളിലെ കുട്ടികൾ">
+          <i class="fas fa-users"></i>
+        </button>
+        <div style="display:flex; gap:.25rem">
+          <button class="btn btn-accent" style="padding:.4rem .6rem; min-height:32px"
+                  onclick="openHallModal(${h.id})" title="Edit">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="btn btn-danger" style="padding:.4rem .6rem; min-height:32px"
+                  onclick="deleteHall(${h.id})" title="Delete">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openHallModal(id){
+  const existing = id ? HALLS.find(h => h.id === id) : null;
+  const isEdit = !!existing;
+
+  // പുതിയ മോഡൽ HTML
+  const modal = document.createElement('div');
+  modal.className = 'modal-backdrop show';
+  modal.id = 'hallEditModal';
+  modal.innerHTML = `
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title ml">${isEdit ? 'ഹാൾ മാറ്റുക' : 'പുതിയ ഹാൾ'}</h2>
+        <button class="modal-close" onclick="document.getElementById('hallEditModal').remove()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field" style="margin-bottom:.7rem">
+          <label class="ml">ഹാൾ / ക്ലാസ്സ് പേര് *</label>
+          <input class="input" type="text" id="hallNameInput"
+                 placeholder="ഉദാ: Hall 1 (LKG), Class UKG" value="${escapeHtml(existing?.hall_name || '')}">
+        </div>
+        <div class="field" style="margin-bottom:.7rem">
+          <label class="ml">ഇൻവിജിലേറ്ററുടെ പേര്</label>
+          <input class="input" type="text" id="hallInvName"
+                 placeholder="ഉദാ: ശ്രീ. രാജേഷ് കുമാർ"
+                 value="${escapeHtml(existing?.invigilator_name || '')}">
+        </div>
+        <div class="field" style="margin-bottom:.7rem">
+          <label class="ml">ഇൻവിജിലേറ്ററുടെ Email * <small style="color:var(--muted);font-weight:500">
+            (verify.html-ൽ ലോഗിൻ ചെയ്യേണ്ട ഇമെയിൽ)</small>
+          </label>
+          <input class="input" type="email" id="hallInvEmail"
+                 placeholder="invigilator@example.com"
+                 value="${escapeHtml(existing?.invigilator_email || '')}">
+        </div>
+        <div style="padding:.7rem .85rem; background:#FFF4E0; border-radius:10px;
+                    font-size:.76rem; color:#8A6D3B; border:1.5px solid #FFE0A3" class="ml">
+          💡 ഈ ഇമെയിൽ Supabase Auth-ൽ ഉള്ള ഒരു staff അക്കൗണ്ടായിരിക്കണം.
+          അവർ <b>verify.html</b>-ൽ login ചെയ്യുമ്പോൾ ഈ ഹാൾ ഓട്ടോ-സെലക്ട് ആകും.
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" onclick="document.getElementById('hallEditModal').remove()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveHall(${id || 'null'})">
+          <i class="fas fa-save"></i> <span class="ml">Save</span>
+        </button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+}
+
+async function saveHall(id){
+  const name = document.getElementById('hallNameInput').value.trim();
+  const invName = document.getElementById('hallInvName').value.trim();
+  const invEmail = document.getElementById('hallInvEmail').value.trim();
+
+  if (!name){ toast('ഹാൾ പേര് നൽകുക', 'error'); return; }
+  if (!invEmail){ toast('ഇൻവിജിലേറ്റർ Email നൽകുക', 'error'); return; }
+
+  const payload = {
+    hall_name: name,
+    invigilator_name: invName || null,
+    invigilator_email: invEmail,
+    updated_at: new Date().toISOString()
+  };
+
+  try {
+    let error;
+    if (id){
+      const res = await sb.from('exam_halls').update(payload).eq('id', id);
+      error = res.error;
+    } else {
+      const res = await sb.from('exam_halls').insert(payload);
+      error = res.error;
+    }
+    if (error) throw error;
+
+    toast(id ? '✅ ഹാൾ അപ്ഡേറ്റ് ചെയ്തു' : '✅ ഹാൾ ചേർത്തു', 'success');
+    document.getElementById('hallEditModal').remove();
+    await loadHalls();
+  } catch(err){
+    console.error(err);
+    if (String(err.message || '').includes('duplicate'))
+      toast('ഈ ഹാൾ പേര് നിലവിലുണ്ട്', 'error');
+    else
+      toast('Save failed: ' + (err.message || 'error'), 'error');
+  }
+}
+
+async function toggleHallActive(id, active){
+  const { error } = await sb.from('exam_halls')
+    .update({ is_active: active }).eq('id', id);
+  if (error){ toast(error.message, 'error'); return; }
+  toast(active ? '✅ Active' : '⏸ Inactive', 'success');
+  await loadHalls();
+}
+
+async function deleteHall(id){
+  const hall = HALLS.find(h => h.id === id);
+  if (!hall) return;
+  if (!confirm(`ഹാൾ "${hall.hall_name}" നീക്കം ചെയ്യുക?`)) return;
+  const { error } = await sb.from('exam_halls').delete().eq('id', id);
+  if (error){ toast(error.message, 'error'); return; }
+  toast('🗑 Removed', 'success');
+  await loadHalls();
+}
+
+/* ഹാൾ വൈസ് കുട്ടികളുടെ ലിസ്റ്റ് കാണുക */
+async function viewHallStudents(hallId){
+  const hall = HALLS.find(h => h.id === hallId);
+  if (!hall) return;
+
+  const students = allApplications.filter(a =>
+    a.exam_attended && a.exam_hall_id === hallId
+  ).sort((a,b) => String(a.application_id).localeCompare(String(b.application_id)));
+
+  const rowsHTML = students.length
+    ? students.map((s, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td style="font-family:monospace; font-weight:700; color:var(--primary-dark)">
+            ${escapeHtml(s.application_id)}
+          </td>
+          <td style="font-weight:700">${escapeHtml(s.child_name)}</td>
+          <td>${escapeHtml(s.class_name || '—')}</td>
+          <td>${s.attendance_marked_at ? formatDateTime(s.attendance_marked_at) : '—'}</td>
+        </tr>
+      `).join('')
+    : `<tr><td colspan="5" style="text-align:center; padding:1.5rem; color:var(--muted)">
+        ഈ ഹാളിൽ ഇതുവരെ ഹാജർ രേഖപ്പെടുത്തിയിട്ടില്ല
+      </td></tr>`;
+
+  const modal = document.createElement('div');
+  modal.className = 'modal-backdrop show';
+  modal.id = 'hallStudentsModal';
+  modal.innerHTML = `
+    <div class="modal wide">
+      <div class="modal-head">
+        <h2 class="modal-title ml">🚪 ${escapeHtml(hall.hall_name)} — ഹാജർ ലിസ്റ്റ്</h2>
+        <button class="modal-close"
+                onclick="document.getElementById('hallStudentsModal').remove()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-banner" style="margin-bottom:.8rem">
+          <i class="fas fa-user-shield"></i>
+          <span class="ml">
+            ഇൻവിജിലേറ്റർ: <b>${escapeHtml(hall.invigilator_name || '—')}</b>
+            • ${escapeHtml(hall.invigilator_email || '')}
+          </span>
+        </div>
+        <div class="info-banner" style="background:#E6FBF3; border-color:#B8F0DC;
+             color:#007A5E; margin-bottom:.8rem">
+          <i class="fas fa-users"></i>
+          <span class="ml">ആകെ ഹാജർ: <b>${students.length}</b> കുട്ടികൾ</span>
+        </div>
+        <div class="table-scroll" style="border:1px solid var(--border); border-radius:10px; overflow:hidden">
+          <table style="width:100%; min-width:auto">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Application ID</th>
+                <th>Student</th>
+                <th>Class</th>
+                <th>Marked At</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHTML}</tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-accent" onclick="exportHallCSV(${hallId})">
+          <i class="fas fa-download"></i> <span class="ml">CSV Export</span>
+        </button>
+        <button class="btn btn-primary"
+                onclick="document.getElementById('hallStudentsModal').remove()">Close</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+}
+
+function exportHallCSV(hallId){
+  const hall = HALLS.find(h => h.id === hallId);
+  if (!hall) return;
+  const students = allApplications.filter(a =>
+    a.exam_attended && a.exam_hall_id === hallId
+  );
+  const header = ['#','Application ID','Student Name','DOB','Class','Mobile','Marked At','Marked By'];
+  const rows = students.map((s, i) => [
+    i + 1, s.application_id, s.child_name, s.date_of_birth,
+    s.class_name || '', s.mobile || '',
+    s.attendance_marked_at || '', s.attendance_marked_by || ''
+  ]);
+  const csv = [header, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Hall-${hall.hall_name.replace(/\s+/g, '_')}-Attendance.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('📥 CSV downloaded', 'success');
+}
 /* ═══ Individual Actions ═══ */
 function waLink(number){
   if(!number){ toast('No number', 'error'); return; }
@@ -1703,6 +2073,14 @@ async function openDetails(appId){
       <div class="field"><label>Result Published</label>
         <div class="readonly">${app.result_published ? '✅ Yes' : '⏳ No'}</div></div>
     </div>
+    ${app.exam_attended ? `
+    <div class="field-row">
+      <div class="field"><label>Exam Hall</label>
+        <div class="readonly">${app.exam_hall_name
+          ? `🚪 ${escapeHtml(app.exam_hall_name)}` : '—'}</div></div>
+      <div class="field"><label>Marked By</label>
+        <div class="readonly">${escapeHtml(app.attendance_marked_by || '—')}</div></div>
+    </div>` : ''}
     ${app.result_publish_at
       ? `<div class="field" style="margin-bottom:.6rem"><label>Publish Time</label>
          <div class="readonly">${formatDateTime(app.result_publish_at)}</div></div>` : ''}
