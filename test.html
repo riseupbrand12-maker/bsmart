@@ -1124,7 +1124,7 @@ footer a{color:var(--accent); font-weight:700}
            ondrop="handleDrop(event)">
         <i class="fas fa-cloud-arrow-up upload-icon"></i>
         <div class="u-title ml">ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക</div>
-        <div class="u-sub ml">Click അല്ലെങ്കിൽ drag &amp; drop • JPG / PNG • പരമാവധി 2MB • ക്രോപ്പ് ചെയ്യാം</div>
+        <div class="u-sub ml">Click അല്ലെങ്കിൽ drag &amp; drop • JPG / PNG • പരമാവധി 20MB • ക്രോപ്പ് ചെയ്യാം</div>
         <input type="file" id="photoInput" name="photo" accept="image/jpeg,image/png" hidden
                onchange="handlePhotoUpload(event)">
       </div>
@@ -1146,7 +1146,7 @@ footer a{color:var(--accent); font-weight:700}
         <label for="declarationCheck" class="ml">
           മുകളിൽ നൽകിയ വിവരങ്ങൾ ശരിയാണെന്നും എന്റെ കുട്ടിയെ
           <b id="examNameInDeclare">Little Scholars Scholarship Test 2027</b> ൽ
-          പങ്കെടുപ്പിക്കുന്നതിന് സമ്മതമാണെന്നും അറിയിക്കുന്നു.
+          പങ്കെടുപ്പിക്കണമെന്നും അറിയിക്കുന്നു.
         </label>
       </div>
     </div>
@@ -1627,8 +1627,8 @@ function processPhoto(file){
     alert('JPG അല്ലെങ്കിൽ PNG ഫോട്ടോ മാത്രം');
     return;
   }
-  if(file.size > 2*1024*1024){
-    alert('ഫോട്ടോ 2MB-ൽ കവിയരുത്');
+  if(file.size > 20*1024*1024){
+    alert('ഫോട്ടോ 20MB-ൽ കവിയരുത്');
     return;
   }
   const reader = new FileReader();
