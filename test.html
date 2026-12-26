@@ -1684,7 +1684,6 @@ if (appForm) {
         .from('applications').insert(payload).select('application_id').single();
 
       if (error){
-      if (error){
         if (error.code === '23505')
           throw new Error('ഈ മൊബൈൽ നമ്പർ ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട് 🔁');
         if (error.code === '23514')
