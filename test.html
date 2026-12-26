@@ -1409,7 +1409,7 @@ async function loadSettings(){
       }
     }
 
-    // 3) JSON value ഉദാ: {"min":4,"max":6} അല്ലെങ്കിൽ {"min_age":4,"max_age":6}
+    // 3) JSON value ഉദാ: {"min":4,"max":7} അല്ലെങ്കിൽ {"min_age":4,"max_age":7}
     if (isNaN(minAge) || isNaN(maxAge)){
       const jsonVal = pick('age_range','age_limit','age','config','settings','data','json','value');
       if (jsonVal){
