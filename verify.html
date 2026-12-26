@@ -467,6 +467,17 @@ button{font-family:var(--ml-font); cursor:pointer}
   </div>
 </header>
 
+<!-- ═══ Assigned Hall Banner (staff login-ഉം ഹാൾ അസൈൻ ചെയ്തിട്ടുണ്ടെങ്കിൽ മാത്രം) ═══ -->
+<div id="hallBanner" style="display:none; background:#FFF4E0; border-bottom:2px solid #FFE0A3;
+     padding:.65rem 1rem; font-size:.82rem; font-weight:700; color:#8A6D3B;
+     display:flex; align-items:center; gap:.6rem; justify-content:center; flex-wrap:wrap">
+  <i class="fas fa-door-open"></i>
+  <span>ഹാൾ: <b id="hallBannerName">—</b></span>
+  <select id="hallSelect" style="display:none; padding:.3rem .5rem; border-radius:8px;
+          border:1.5px solid #FFD79A; background:#fff; font-family:inherit;
+          font-weight:700; color:#8A6D3B; font-size:.8rem"></select>
+</div>
+
 <!-- SCREEN 1: Mode select -->
 <div class="screen" id="screenMode">
   <div class="mode-card" onclick="startScanner('verify')">
@@ -478,10 +489,12 @@ button{font-family:var(--ml-font); cursor:pointer}
   <div class="mode-card" onclick="requestAttendanceMode()">
     <div class="mode-icon mi-attend"><i class="fas fa-clipboard-check"></i></div>
     <div class="mode-title">ഹാജർ രേഖപ്പെടുത്തുക</div>
-    <div class="mode-desc">Staff login ആവശ്യമാണ് • പരീക്ഷാ ഹാളിലേക്ക്</div>
+    <div class="mode-desc">Staff login ആവശ്യമാണ്</div>
     <div class="auth-badge" id="authBadge">
       <i class="fas fa-lock"></i> <span>Not logged in</span>
     </div>
+    <div id="modeHallInfo" style="margin-top:.6rem; font-size:.78rem; font-weight:700;
+         color:#007A8E; display:none"></div>
   </div>
 </div>
 
@@ -612,6 +625,10 @@ let currentUser = null;
 let lastResult = null;
 let manualFallbackOpen = false;
 
+/* ═══ Hall state ═══ */
+let currentHall = null;          // { id, hall_name, invigilator_email }
+let assignedHalls = [];          // ഈ ഇൻവിജിലേറ്റർക്ക് അസൈൻ ചെയ്ത ഹാളുകൾ
+
 let scanLock = false;
 let lastScannedText = '';
 let lastScanTime = 0;
@@ -626,10 +643,94 @@ let continuousMode = false;
       currentUser = session.user;
       console.log('✅ Session:', currentUser.email);
       updateAuthBadge();
+      await loadInvigilatorHalls(currentUser.email);
     }
   } catch(e){ console.warn('Session:', e); }
 })();
 
+/* ═══════════════════════════════════════════════════════════
+   HALL LOADING (ഇൻവിജിലേറ്ററുടെ ഹാൾ കണ്ടെത്തൽ)
+   ═══════════════════════════════════════════════════════════ */
+async function loadInvigilatorHalls(email){
+  if (!sb || !email) return;
+  assignedHalls = [];
+  currentHall = null;
+  try {
+    const { data, error } = await sb
+      .from('exam_halls')
+      .select('*')
+      .eq('is_active', true)
+      .ilike('invigilator_email', email)
+      .order('hall_name');
+
+    if (error) { console.warn('Hall load:', error); }
+    assignedHalls = data || [];
+
+    if (assignedHalls.length === 1){
+      currentHall = assignedHalls[0];
+    } else if (assignedHalls.length > 1){
+      currentHall = assignedHalls[0];   // default ആദ്യത്തേത്
+    }
+    updateHallBanner();
+  } catch(e){
+    console.warn('loadInvigilatorHalls:', e);
+  }
+}
+
+function updateHallBanner(){
+  const banner = document.getElementById('hallBanner');
+  const nameEl = document.getElementById('hallBannerName');
+  const selEl  = document.getElementById('hallSelect');
+  if (!banner) return;
+
+  if (!currentUser){
+    banner.style.display = 'none';
+    return;
+  }
+
+  if (!assignedHalls.length){
+    banner.style.display = 'flex';
+    banner.style.background = '#FFEAEA';
+    banner.style.borderColor = '#FFC9C9';
+    banner.style.color = '#C0392B';
+    nameEl.textContent = 'നിങ്ങൾക്ക് ഹാൾ അസൈൻ ചെയ്തിട്ടില്ല';
+    selEl.style.display = 'none';
+    return;
+  }
+
+  banner.style.display = 'flex';
+  banner.style.background = '#FFF4E0';
+  banner.style.borderColor = '#FFE0A3';
+  banner.style.color = '#8A6D3B';
+
+  if (assignedHalls.length === 1){
+    nameEl.textContent = assignedHalls[0].hall_name;
+    selEl.style.display = 'none';
+  } else {
+    nameEl.textContent = currentHall ? currentHall.hall_name : 'തിരഞ്ഞെടുക്കുക';
+    selEl.style.display = 'inline-block';
+    selEl.innerHTML = assignedHalls.map(h =>
+      `<option value="${h.id}" ${currentHall && h.id === currentHall.id ? 'selected' : ''}>
+         ${escapeHtml(h.hall_name)}
+       </option>`).join('');
+    selEl.onchange = () => {
+      const id = Number(selEl.value);
+      currentHall = assignedHalls.find(h => h.id === id) || null;
+      nameEl.textContent = currentHall ? currentHall.hall_name : '—';
+      toast(`ഹാൾ മാറ്റി: ${currentHall?.hall_name || ''}`, 'success');
+    };
+  }
+}
+  // mode screen-ൽ ഹാൾ പേര് കാണിക്കുക
+  const modeHallInfo = document.getElementById('modeHallInfo');
+  if (modeHallInfo){
+    if (currentHall){
+      modeHallInfo.style.display = 'block';
+      modeHallInfo.textContent = `🚪 നിങ്ങളുടെ ഹാൾ: ${currentHall.hall_name}`;
+    } else {
+      modeHallInfo.style.display = 'none';
+    }
+  }  
 function updateAuthBadge(){
   const badge = document.getElementById('authBadge');
   if(!badge) return;
@@ -683,8 +784,13 @@ async function doLogin(){
     currentUser = data.user;
     console.log('✅ Logged in:', currentUser.email);
     updateAuthBadge();
+    await loadInvigilatorHalls(currentUser.email);
     closeLogin();
-    toast('✅ Login successful', 'success');
+    if (!assignedHalls.length){
+      toast('⚠ ഈ ഇമെയിലിന് ഹാൾ അസൈൻ ചെയ്തിട്ടില്ല.', 'error');
+      return;
+    }
+    toast(`✅ Login — ഹാൾ: ${currentHall?.hall_name || ''}`, 'success');
     startScanner('attendance');
   }catch(err){
     console.error('Login:', err);
@@ -864,9 +970,20 @@ async function verifyQrContinuous(qrData){
     }
 
     if(currentUser){
+      if (!currentHall){
+        showScanOverlay('mark-fail', { ...d, reason: 'ഹാൾ തിരഞ്ഞെടുത്തിട്ടില്ല' });
+        await sleep(2200);
+        hideScanOverlay();
+        scanLock = false;
+        return;
+      }
       try{
         const { data: markData, error: markErr } = await sb.functions.invoke('mark-attendance', {
-          body: { applicationId: d.application_id }
+          body: {
+            applicationId: d.application_id,
+            hallId: currentHall.id,
+            hallName: currentHall.hall_name
+          }
         });
         if(markErr || !markData?.ok){
           showScanOverlay('mark-fail', { ...d, reason: markData?.reason || 'mark failed' });
@@ -920,6 +1037,9 @@ function showScanOverlay(type, data){
         <h3 class="scan-overlay-title" style="color:#007A5E">ഹാജർ രേഖപ്പെടുത്തി ✅</h3>
         <div class="scan-overlay-name">${escapeHtml(data.child_name || '')}</div>
         <div class="scan-overlay-id">${escapeHtml(data.application_id || '')}</div>
+        <p class="scan-overlay-sub" style="margin-top:.4rem; font-weight:700; color:#007A8E">
+          🚪 ${escapeHtml(currentHall?.hall_name || '')}
+        </p>
       </div>`; break;
 
     case 'valid':
@@ -936,6 +1056,11 @@ function showScanOverlay(type, data){
         <h3 class="scan-overlay-title" style="color:#B6771A">ഇതിനകം ഹാജർ രേഖപ്പെടുത്തി</h3>
         <div class="scan-overlay-name">${escapeHtml(data.child_name || '')}</div>
         <div class="scan-overlay-id">${escapeHtml(data.application_id || '')}</div>
+        ${data.exam_hall_name
+          ? `<p class="scan-overlay-sub" style="margin-top:.4rem; font-weight:700; color:#B6771A">
+               🚪 ${escapeHtml(data.exam_hall_name)}
+             </p>`
+          : ''}
         <p class="scan-overlay-sub">വീണ്ടും scan ആവശ്യമില്ല</p>
       </div>`; break;
 
@@ -1113,6 +1238,14 @@ function renderResult(res, qrData){
         <div class="attendance-status marked">
           <div class="attendance-label">Attendance</div>
           <div class="attendance-value">✅ ഹാജർ രേഖപ്പെടുത്തി</div>
+          ${d.exam_hall_name
+            ? `<div class="attendance-time" style="font-weight:700; color:#007A8E; margin-top:.35rem">
+                 🚪 ഹാൾ: ${escapeHtml(d.exam_hall_name)}
+               </div>`
+            : ''}
+          ${d.attendance_marked_by
+            ? `<div class="attendance-time">👤 ${escapeHtml(d.attendance_marked_by)}</div>`
+            : ''}
           ${d.attendance_marked_at
             ? `<div class="attendance-time">${formatDateTime(d.attendance_marked_at)}</div>`
             : ''}
@@ -1155,8 +1288,19 @@ async function markAttendance(appId){
   btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> <span>രേഖപ്പെടുത്തുന്നു...</span>';
 
   try{
+    if (!currentHall){
+      toast('ഹാൾ തിരഞ്ഞെടുത്തിട്ടില്ല', 'error');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-user-check"></i> <span>ഹാജർ രേഖപ്പെടുത്തുക</span>';
+      return;
+    }
+
     const { data, error } = await sb.functions.invoke('mark-attendance', {
-      body: { applicationId: appId }
+      body: {
+        applicationId: appId,
+        hallId: currentHall.id,
+        hallName: currentHall.hall_name
+      }
     });
     if(error) throw error;
 
