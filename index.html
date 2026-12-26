@@ -32,17 +32,12 @@
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth; -webkit-text-size-adjust:100%}
 body{margin:0; font-family:'Anek Malayalam','Poppins',sans-serif; color:var(--text);
-  overflow-x:hidden; line-height:1.55;
-  background-color:#EAF8FB;
+  background:var(--bg); overflow-x:hidden; line-height:1.55;
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23007A8E' stroke-opacity='0.10' stroke-width='1.4'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Ccircle cx='48' cy='48' r='4'/%3E%3C/g%3E%3Cg fill='%23FF6600' fill-opacity='0.12'%3E%3Ccircle cx='48' cy='12' r='2.6'/%3E%3Ccircle cx='12' cy='48' r='2.6'/%3E%3C/g%3E%3C/svg%3E"),
-    radial-gradient(circle at 10% 0%,   rgba(0,122,142,.22) 0, transparent 45%),
-    radial-gradient(circle at 92% 8%,   rgba(255,102,0,.22) 0, transparent 45%),
-    radial-gradient(circle at 50% 100%, rgba(0,184,148,.20) 0, transparent 50%),
-    linear-gradient(135deg,#E4F6FA 0%,#F4FAFC 30%,#FFF3E6 65%,#E4F6FA 100%);
-  background-size:72px 72px, auto, auto, auto, auto;
-  background-repeat:repeat, no-repeat, no-repeat, no-repeat, no-repeat;
-  background-attachment:fixed, fixed, fixed, fixed, fixed}
+    radial-gradient(circle at 8% 12%, rgba(0,122,142,.10) 0, transparent 38%),
+    radial-gradient(circle at 92% 18%, rgba(255,102,0,.10) 0, transparent 38%),
+    radial-gradient(circle at 50% 95%, rgba(0,184,148,.09) 0, transparent 42%);
+  background-attachment:fixed}
 a{text-decoration:none; color:inherit}
 img{max-width:100%; display:block}
 button{font-family:inherit; cursor:pointer}
@@ -68,51 +63,12 @@ h1,h2,h3{font-family:'Baloo 2','Anek Malayalam','Poppins',sans-serif; letter-spa
 .decor .e2{top:16%; right:6%; font-size:1.9rem; animation-delay:1.4s}
 .decor .e3{bottom:14%; left:8%; font-size:2rem; animation-delay:.7s}
 .decor .e4{bottom:20%; right:9%; font-size:1.7rem; animation-delay:2.1s}
-.decor .e5{top:34%; left:2%;  font-size:1.8rem; animation-delay:1.1s}
-.decor .e6{top:58%; right:4%; font-size:2rem;   animation-delay:2.6s}
-.decor .e7{top:76%; left:5%;  font-size:1.6rem; animation-delay:.4s}
-.decor .e8{top:44%; right:2%; font-size:1.7rem; animation-delay:3.2s}
-.decor .e9{bottom:6%; right:14%; font-size:1.6rem; animation-delay:1.8s}
-.decor .e10{top:22%; left:44%; font-size:1.5rem; animation-delay:2.2s}
 @keyframes floaty{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-22px) rotate(10deg)}}
 .blob{position:absolute; border-radius:50%; filter:blur(60px); opacity:.28; animation:blobMove 18s ease-in-out infinite}
 .blob.b1{width:320px; height:320px; background:var(--primary-light); top:-80px; left:-80px}
 .blob.b2{width:260px; height:260px; background:var(--accent); top:40%; right:-100px; animation-delay:3s}
 .blob.b3{width:280px; height:280px; background:var(--mint-light); bottom:-100px; left:30%; animation-delay:6s}
-.blob.b4{width:240px; height:240px; background:#A29BFE; top:8%; right:22%; animation-delay:4s}
-.blob.b5{width:220px; height:220px; background:#FFD93D; bottom:22%; right:6%; animation-delay:7s}
-.blob{opacity:.22}
 @keyframes blobMove{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-30px) scale(1.08)}66%{transform:translate(-30px,30px) scale(.95)}}
-
-/* ── Application ID field ── */
-.appid-input-wrap{
-  display:flex; align-items:stretch;
-  border:2px solid var(--border); border-radius:14px; overflow:hidden;
-  background:#F9FDFE; transition:var(--transition);
-}
-.appid-input-wrap:focus-within{
-  border-color:var(--primary);
-  background:#fff;
-  box-shadow:0 0 0 5px rgba(0,122,142,.14), 0 4px 12px rgba(0,122,142,.08);
-}
-.appid-prefix{
-  display:flex; align-items:center; padding:0 .95rem;
-  font-family:'Baloo 2',monospace; font-weight:800; letter-spacing:1px;
-  font-size:1rem; color:#fff; white-space:nowrap;
-  background:linear-gradient(135deg,var(--primary),var(--primary-light));
-}
-.appid-code{
-  border:none !important; border-radius:0 !important;
-  background:transparent !important; box-shadow:none !important;
-  font-family:'Baloo 2',monospace; font-weight:800;
-  font-size:1.2rem; letter-spacing:5px; text-align:center;
-  flex:1; min-width:0; padding:.75rem .4rem !important;
-}
-.appid-note{
-  display:flex; gap:.5rem; align-items:flex-start;
-  font-size:.78rem; color:var(--muted); line-height:1.6; margin:.2rem 0 0;
-}
-.appid-note i{color:var(--primary); margin-top:.25rem; font-size:.85rem}
 
 /* Header */
 header{position:sticky; top:0; z-index:60; background:rgba(255,255,255,.88);
@@ -261,7 +217,6 @@ header.scrolled{box-shadow:0 6px 24px rgba(0,122,142,.12)}
 .ic-parent{background:linear-gradient(135deg,#FF6600,#FFB347)}
 .ic-photo{background:linear-gradient(135deg,#FF6B6B,#FF9F43)}
 .ic-declare{background:linear-gradient(135deg,#00B894,#55EFC4)}
-.ic-id{background:linear-gradient(135deg,#6C5CE7,#A29BFE)}
 .card-title{font-size:1.1rem; font-weight:800; color:var(--primary-dark); margin:0; line-height:1.3}
 .card-title small{display:block; font-weight:600; font-size:.68rem; color:var(--muted);
   letter-spacing:.6px; margin-top:2px}
@@ -893,13 +848,10 @@ footer a{color:var(--accent); font-weight:700}
 <!-- Decorations -->
 <div class="decor" aria-hidden="true">
   <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
-  <div class="blob b4"></div><div class="blob b5"></div>
   <div class="emoji e1">⭐</div><div class="emoji e2">✏️</div>
   <div class="emoji e3">🔢</div><div class="emoji e4">🎨</div>
-  <div class="emoji e5">🎈</div><div class="emoji e6">🧮</div>
-  <div class="emoji e7">🌟</div><div class="emoji e8">📚</div>
-  <div class="emoji e9">🖍️</div><div class="emoji e10">🏆</div>
 </div>
+
 <!-- Loading -->
 <div class="loading" id="loadingOverlay">
   <div class="loading-inner">
@@ -1017,35 +969,6 @@ footer a{color:var(--accent); font-weight:700}
     <i class="fas fa-arrow-left"></i> <span class="ml">തിരികെ</span></button></div>
 
   <form id="applicationForm" autocomplete="on">
-
-    <!-- ══ APPLICATION NUMBER CARD ══ -->
-    <div class="card">
-      <div class="card-head">
-        <div class="card-icon ic-id"><i class="fas fa-hashtag"></i></div>
-        <div><h3 class="card-title ml">അപേക്ഷാ നമ്പർ <small>APPLICATION NUMBER</small></h3></div>
-      </div>
-
-      <div class="field" style="margin-bottom:.5rem">
-        <label for="appCodeInput" class="ml">
-          അവസാന 4 അക്കങ്ങൾ നിങ്ങൾ നൽകുക <span class="req">*</span>
-          <span class="en">Enter last 4 digits</span>
-        </label>
-        <div class="appid-input-wrap">
-          <span class="appid-prefix">LSS-2027-</span>
-          <input class="input appid-code" type="tel" id="appCodeInput" name="app_code"
-                 pattern="\d{4}" maxlength="4" inputmode="numeric" autocomplete="off"
-                 placeholder="0083" required oninput="onAppCodeInput(this)">
-        </div>
-        <div class="age-hint" id="appCodeHint"></div>
-      </div>
-
-      <p class="appid-note ml">
-        <i class="fas fa-circle-info"></i>
-        <span>ഇതായിരിക്കും നിങ്ങളുടെ ഐഡി: <b id="appIdPreview">LSS-2027-____</b><br>
-         ഇത് സൂക്ഷിച്ച് വയ്ക്കുക.</span>
-      </p>
-    </div>
-
     <div class="card">
       <div class="card-head">
         <div class="card-icon ic-child"><i class="fas fa-child"></i></div>
@@ -1078,14 +1001,14 @@ footer a{color:var(--accent); font-weight:700}
           </div>
         </div>
         <div class="field">
-          <label for="institution">4. പഠിക്കുന്ന സ്ഥാപനം <span class="req">*</span> <span class="en">Institution</span></label>
-          <input class="input" type="text" id="institution" name="institution" placeholder="ഇപ്പോൾ പഠിക്കുന്ന സ്ഥാപനം" required>
+          <label for="institution">4. പഠിക്കുന്ന സ്ഥാപനം <span class="en">Institution</span></label>
+          <input class="input" type="text" id="institution" name="institution" placeholder="ഇപ്പോൾ പഠിക്കുന്ന സ്ഥാപനം">
         </div>
       </div>
       <div class="field">
-        <label for="classInput">5. ക്ലാസ് <span class="req">*</span> <span class="en">Class</span></label>
-        <select class="input" id="classInput" name="class_name" required>
-          <option value="" disabled selected>— ക്ലാസ് തിരഞ്ഞെടുക്കുക —</option>
+        <label for="classInput">5. ക്ലാസ് <span class="en">Class</span></label>
+        <select class="input" id="classInput" name="class_name">
+          <option value="">—ക്ലാസ് —</option>
           <option value="Pre-KG">അങ്കണവാടി</option>
           <option value="LKG">LKG</option>
           <option value="UKG">UKG</option>
@@ -1117,25 +1040,25 @@ footer a{color:var(--accent); font-weight:700}
                  oninput="this.value=this.value.replace(/[^0-9]/g,'')">
         </div>
         <div class="field">
-          <label for="whatsappInput">9. WhatsApp നമ്പർ <span class="req">*</span> <span class="en">WhatsApp Number</span></label>
+          <label for="whatsappInput">9. WhatsApp നമ്പർ <span class="en">WhatsApp (if different)</span></label>
           <input class="input" type="tel" id="whatsappInput" name="whatsapp" pattern="\d{10}" maxlength="10"
-                 inputmode="numeric" autocomplete="tel-national" placeholder="10 അക്ക നമ്പർ" required
+                 inputmode="numeric" autocomplete="tel-national" placeholder="നൽകിയില്ലെങ്കിൽ മൊബൈൽ നമ്പർ"
                  oninput="this.value=this.value.replace(/[^0-9]/g,'')">
         </div>
       </div>
       <div class="field">
-        <label for="address">10. പൂർണ്ണമായ വിലാസം <span class="req">*</span> <span class="en">Full Address</span></label>
+        <label for="address">10. പൂർണ്ണമായ വിലാസം <span class="en">Full Address</span></label>
         <textarea class="input" id="address" name="address" rows="2" autocomplete="street-address"
-                  placeholder="വീട്ടു പേര്, സ്ഥലം, പോസ്റ്റ്..." required></textarea>
+                  placeholder="വീട്ടു പേര്, സ്ഥലം, പോസ്റ്റ്..."></textarea>
       </div>
       <div class="row">
         <div class="field">
-          <label for="panchayat">11. പഞ്ചായത്ത് <span class="req">*</span> <span class="en">Panchayat</span></label>
-          <input class="input" type="text" id="panchayat" name="panchayat" placeholder="പഞ്ചായത്ത്" required>
+          <label for="panchayat">11. പഞ്ചായത്ത് <span class="en">Panchayat</span></label>
+          <input class="input" type="text" id="panchayat" name="panchayat" placeholder="പഞ്ചായത്ത്">
         </div>
         <div class="field">
-          <label for="ward">12. വാർഡ് <span class="req">*</span> <span class="en">Ward</span></label>
-          <input class="input" type="text" id="ward" name="ward" placeholder="വാർഡ് നമ്പർ / പേര്" required>
+          <label for="ward">12. വാർഡ് <span class="en">Ward</span></label>
+          <input class="input" type="text" id="ward" name="ward" placeholder="വാർഡ് നമ്പർ / പേര്">
         </div>
       </div>
     </div>
@@ -1663,27 +1586,6 @@ function toggleSubmit(enabled){
   document.getElementById('submitBtn').disabled = !enabled;
 }
 
-/* ═══ Application code (last 4 digits) ═══ */
-function onAppCodeInput(el){
-  el.value = el.value.replace(/[^0-9]/g,'').slice(0,4);
-  const code    = el.value;
-  const hint    = document.getElementById('appCodeHint');
-  const preview = document.getElementById('appIdPreview');
-  if (preview) preview.textContent = 'LSS-2027-' + (code || '____');
-
-  if (!hint) return;
-  if (code.length === 4 && code === '0000'){
-    hint.className = 'age-hint err';
-    hint.textContent = '✗ 0000 ഉപയോഗിക്കാൻ പറ്റില്ല — മറ്റൊരു 4 അക്ക നമ്പർ നൽകുക';
-  } else if (code.length === 4){
-    hint.className = 'age-hint ok';
-    hint.innerHTML = '✓ നിങ്ങളുടെ അപേക്ഷാ നമ്പർ: <b>LSS-2027-' + code + '</b>';
-  } else {
-    hint.className = 'age-hint';
-    hint.textContent = '';
-  }
-}
-
 /* ═══════════════════════════════════════════════════════════
    APPLY SUBMIT
    ═══════════════════════════════════════════════════════════ */
@@ -1707,33 +1609,19 @@ if (appForm) {
     }
 
     const fd = new FormData(e.target);
-
-    /* ── Application code validation ── */
-    const appCode = (fd.get('app_code') || '').trim();
-    if (!/^\d{4}$/.test(appCode) || appCode === '0000'){
-      const h = document.getElementById('appCodeHint');
-      h.className = 'age-hint err';
-      h.textContent = '✗ അവസാന 4 അക്കങ്ങൾ ശരിയായി നൽകുക (0000 അല്ല)';
-      document.getElementById('appCodeInput')
-        .scrollIntoView({ behavior:'smooth', block:'center' });
-      return;
-    }
-    const newApplicationId = 'LSS-2027-' + appCode;
-
     const payload = {
-      application_id: newApplicationId,
       child_name: (fd.get('childName')||'').trim(),
       date_of_birth: fd.get('dob'),
       gender: fd.get('gender'),
-      institution: (fd.get('institution')||'').trim(),
-      class_name: (fd.get('class_name')||'').trim(),
+      institution: (fd.get('institution')||'').trim() || null,
+      class_name: (fd.get('class_name')||'').trim() || null,
       father_name: (fd.get('fatherName')||'').trim(),
       mother_name: (fd.get('motherName')||'').trim(),
       mobile: (fd.get('mobile')||'').trim(),
-      whatsapp: (fd.get('whatsapp')||'').trim(),
-      address: (fd.get('address')||'').trim(),
-      panchayat: (fd.get('panchayat')||'').trim(),
-      ward: (fd.get('ward')||'').trim(),
+      whatsapp: (fd.get('whatsapp')||'').trim() || (fd.get('mobile')||'').trim(),
+      address: (fd.get('address')||'').trim() || null,
+      panchayat: (fd.get('panchayat')||'').trim() || null,
+      ward: (fd.get('ward')||'').trim() || null,
       declaration_accepted: true
     };
 
@@ -1742,19 +1630,14 @@ if (appForm) {
     try{
       const { data: inserted, error } = await sb
         .from('applications').insert(payload).select('application_id').single();
-
-      if (error){
-        if (error.code === '23505'){
-          const detail = ((error.message||'') + ' ' + (error.details||'')).toLowerCase();
-          if (detail.includes('application_id'))
-            throw new Error(`ഈ അപേക്ഷാ നമ്പർ (${newApplicationId}) ഇതിനകം ഉപയോഗിച്ചു 🔁 — മറ്റൊരു 4 അക്ക നമ്പർ നൽകുക`);
-          throw new Error('ഈ മൊബൈൽ നമ്പർ ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട് 🔁');
-        }
-        if (error.code === '23514')
+      if(error){
+        if(error.code === '23505')
+          throw new Error('ഈ മൊബൈൽ നമ്പർ / വിവരങ്ങൾ ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട് 🔁');
+        if(error.code === '23514')
           throw new Error(`പ്രായം ${CONFIG.MIN_AGE}–${CONFIG.MAX_AGE} വയസ്സിനുള്ളിൽ ആയിരിക്കണം`);
         throw new Error(error.message || 'Submission failed');
       }
-      const applicationId = inserted.application_id || newApplicationId;
+      const applicationId = inserted.application_id;
 
       // Confirmation slip-നായി വിവരങ്ങൾ സൂക്ഷിക്കുക
       lastApplicationData = { ...payload, application_id: applicationId, photo: photoDataUrl };
@@ -1762,36 +1645,13 @@ if (appForm) {
       try{
         const blob = await (await fetch(photoDataUrl)).blob();
         const path = `${applicationId}.jpg`;
-
         const { error: upErr } = await sb.storage.from(CONFIG.BUCKET)
           .upload(path, blob, { contentType:'image/jpeg', upsert:true });
-
-        if (upErr){
-          console.error('❌ Photo upload failed:', upErr);
-          showError('Photo upload: ' + (upErr.message || 'unknown'));
-        } else {
-          console.log('✅ Photo uploaded:', path);
-
-          const { data: updated, error: dbErr } = await sb
-            .from('applications')
-            .update({ photo_path: path })
-            .eq('application_id', applicationId)
-            .select('application_id, photo_path');
-
-          if (dbErr){
-            console.error('❌ photo_path update failed:', dbErr);
-            showError('photo_path update: ' + (dbErr.message || 'unknown'));
-          } else if (!updated || !updated.length){
-            console.warn('⚠ photo_path update returned 0 rows — RLS block?');
-            showError('photo_path update: RLS blocked (no rows updated)');
-          } else {
-            console.log('✅ photo_path linked:', updated[0].photo_path);
-          }
+        if(!upErr){
+          await sb.from('applications').update({ photo_path: path })
+            .eq('application_id', applicationId);
         }
-      }catch(pe){
-        console.error('❌ Photo exception:', pe);
-        showError('Photo: ' + pe.message);
-      }
+      }catch(pe){ console.warn('photo:', pe); }
 
       // WhatsApp
       let waOk = false;
@@ -1845,13 +1705,6 @@ function resetApply(){
   if (wa) { wa.className = 'wa-status'; wa.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> WhatsApp അയയ്ക്കുന്നു...'; }
   const co = document.getElementById('confirmationOutput');
   if (co) { co.style.display = 'none'; co.innerHTML = ''; }
-  const acEl = document.getElementById('appCodeInput');
-  if (acEl) acEl.value = '';
-  const acHint = document.getElementById('appCodeHint');
-  if (acHint){ acHint.className = 'age-hint'; acHint.textContent = ''; }
-  const acPrev = document.getElementById('appIdPreview');
-  if (acPrev) acPrev.textContent = 'LSS-2027-____';
-
   lastApplicationData = null;
   removePhoto();
   toggleSubmit(false);
