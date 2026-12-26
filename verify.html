@@ -196,20 +196,20 @@ button{font-family:var(--ml-font); cursor:pointer}
   box-shadow:0 0 0 4px rgba(0,122,142,.12);
 }
 
-/* ═══ LOGIN INPUTS — allow lowercase (no uppercase transform) ═══ */
-#loginEmail, #loginPassword {
-  text-transform: none;
-  letter-spacing: 0;
-  font-weight: 500;
-  font-family: var(--ml-font);
+/* Identity input — no uppercase transform */
+#invigilatorId{
+  text-transform:none;
+  letter-spacing:0;
+  font-weight:600;
+  font-family:var(--ml-font);
 }
-#loginEmail::placeholder, #loginPassword::placeholder {
-  color: #A5BBC2;
-  font-style: italic;
-  font-weight: 400;
-  font-size: .86rem;
-  letter-spacing: .2px;
-  text-transform: none;
+#invigilatorId::placeholder{
+  color:#A5BBC2;
+  font-style:italic;
+  font-weight:400;
+  font-size:.86rem;
+  letter-spacing:.2px;
+  text-transform:none;
 }
 
 /* Result card */
@@ -481,14 +481,14 @@ button{font-family:var(--ml-font); cursor:pointer}
     <div class="vh-mode" id="modeBadge">
       <i class="fas fa-eye"></i> <span>Verify</span>
     </div>
-    <button class="vh-logout" id="logoutBtn" onclick="doLogout()" title="Logout">
+    <button class="vh-logout" id="logoutBtn" onclick="doLogout()" title="Clear identity">
       <i class="fas fa-sign-out-alt"></i>
-      <span>Logout</span>
+      <span>Clear</span>
     </button>
   </div>
 </header>
 
-<!-- ═══ Assigned Hall Banner (staff login-ഉം ഹാൾ അസൈൻ ചെയ്തിട്ടുണ്ടെങ്കിൽ മാത്രം) ═══ -->
+<!-- Hall Banner -->
 <div id="hallBanner" style="display:none; background:#FFF4E0; border-bottom:2px solid #FFE0A3;
      padding:.65rem 1rem; font-size:.82rem; font-weight:700; color:#8A6D3B;
      display:flex; align-items:center; gap:.6rem; justify-content:center; flex-wrap:wrap">
@@ -497,6 +497,40 @@ button{font-family:var(--ml-font); cursor:pointer}
   <select id="hallSelect" style="display:none; padding:.3rem .5rem; border-radius:8px;
           border:1.5px solid #FFD79A; background:#fff; font-family:inherit;
           font-weight:700; color:#8A6D3B; font-size:.8rem"></select>
+</div>
+
+<!-- SCREEN 0: Invigilator identity -->
+<div class="screen hidden" id="screenIdentity">
+  <div class="manual-box">
+    <h2 style="margin:0 0 .3rem; font-size:1.1rem; color:var(--primary-dark); text-align:center">
+      🧑‍🏫 ഇൻവിജിലേറ്റർ തിരിച്ചറിയൽ
+    </h2>
+    <p style="margin:0 0 1rem; font-size:.8rem; color:var(--muted); text-align:center">
+      നിങ്ങളുടെ ഇമെയിൽ അല്ലെങ്കിൽ ഫോൺ നമ്പർ നൽകുക
+    </p>
+
+    <label>Email അല്ലെങ്കിൽ Phone</label>
+    <input class="manual-input" type="text" id="invigilatorId"
+           placeholder="staff@school.com അല്ലെങ്കിൽ 9876543210"
+           autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
+           onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitIdentity(); }">
+
+    <div id="identityErr" class="modal-err" style="margin-top:.6rem"></div>
+
+    <button class="scan-btn primary" style="margin-top:.8rem" onclick="submitIdentity()">
+      <i class="fas fa-arrow-right-to-bracket"></i> <span>തുടരുക</span>
+    </button>
+    <button class="scan-btn manual" onclick="backToMode()">
+      <i class="fas fa-arrow-left"></i> <span>തിരികെ</span>
+    </button>
+
+    <div style="margin-top:1rem; padding:.7rem .85rem; background:#FFF4E0;
+                border-radius:10px; font-size:.72rem; color:#8A6D3B;
+                border:1.5px solid #FFE0A3; line-height:1.6">
+      💡 Admin panel-ൽ നിങ്ങളുടെ ഹാളിന് അസൈൻ ചെയ്ത ഇമെയിൽ/ഫോൺ
+      നൽകുക. ഒരിക്കൽ type ചെയ്താൽ ഈ browser-ൽ ഓർത്തുവെക്കും.
+    </div>
+  </div>
 </div>
 
 <!-- SCREEN 1: Mode select -->
@@ -510,9 +544,9 @@ button{font-family:var(--ml-font); cursor:pointer}
   <div class="mode-card" onclick="requestAttendanceMode()">
     <div class="mode-icon mi-attend"><i class="fas fa-clipboard-check"></i></div>
     <div class="mode-title">ഹാജർ രേഖപ്പെടുത്തുക</div>
-    <div class="mode-desc">Staff login ആവശ്യമാണ്</div>
+    <div class="mode-desc">ഇൻവിജിലേറ്റർ identity നൽകി സ്കാൻ ചെയ്യുക</div>
     <div class="auth-badge" id="authBadge">
-      <i class="fas fa-lock"></i> <span>Not logged in</span>
+      <i class="fas fa-user"></i> <span>Tap to identify</span>
     </div>
     <div id="modeHallInfo" style="margin-top:.6rem; font-size:.78rem; font-weight:700;
          color:#007A8E; display:none"></div>
@@ -575,28 +609,6 @@ button{font-family:var(--ml-font); cursor:pointer}
   </button>
 </div>
 
-<!-- Login modal -->
-<div class="modal-backdrop" id="loginModal">
-  <div class="modal">
-    <h2 class="modal-title">Staff Login</h2>
-    <p class="modal-sub">ഹാജർ രേഖപ്പെടുത്താൻ login ചെയ്യുക</p>
-    <div class="modal-err" id="loginErr"></div>
-    <input class="manual-input" type="email" id="loginEmail"
-           placeholder="staff@example.com" autocomplete="email"
-           autocapitalize="none" autocorrect="off" spellcheck="false"
-           onkeydown="if(event.key==='Enter'){ event.preventDefault(); doLogin(); }">
-    <input class="manual-input" type="password" id="loginPassword"
-           placeholder="••••••••" autocomplete="current-password"
-           onkeydown="if(event.key==='Enter'){ event.preventDefault(); doLogin(); }">
-    <button class="scan-btn primary" onclick="doLogin()">
-      <i class="fas fa-sign-in-alt"></i> <span>Login</span>
-    </button>
-    <button class="scan-btn manual" onclick="closeLogin()">
-      <span>Cancel</span>
-    </button>
-  </div>
-</div>
-
 <div class="toast" id="toast"></div>
 
 <script>
@@ -642,71 +654,155 @@ if (initError) showError('⚠ ' + initError);
 let scanner = null;
 let scanning = false;
 let currentMode = 'verify';
-let currentUser = null;
 let lastResult = null;
 let manualFallbackOpen = false;
 
-/* ═══ Hall state ═══ */
-let currentHall = null;          // { id, hall_name, invigilator_email }
+/* Hall / Invigilator state */
+let currentHall = null;          // { id, hall_name, invigilator_email, invigilator_phone }
 let assignedHalls = [];          // ഈ ഇൻവിജിലേറ്റർക്ക് അസൈൻ ചെയ്ത ഹാളുകൾ
+let currentInvigilator = null;   // email OR phone (localStorage-ൽ സേവ് ആകുന്നു)
 
 let scanLock = false;
 let lastScannedText = '';
 let lastScanTime = 0;
 let continuousMode = false;
 
-/* ═══ SESSION CHECK ═══ */
+/* ═══ LOADING HELPERS ═══ */
+function showLoading(title, sub){
+  let el = document.getElementById('loadingOverlay');
+  if (!el){
+    el = document.createElement('div');
+    el.id = 'loadingOverlay';
+    el.style.cssText = 'position:fixed; inset:0; z-index:9999; display:flex; ' +
+      'align-items:center; justify-content:center; background:rgba(0,90,105,.9); color:#fff; ' +
+      'font-family:var(--ml-font); text-align:center; padding:1rem';
+    el.innerHTML = '<div><i class="fas fa-circle-notch fa-spin" style="font-size:2.5rem"></i>' +
+      '<div id="loadingTitle" style="margin-top:1rem; font-weight:700; font-size:1.05rem"></div>' +
+      '<div id="loadingSub" style="font-size:.82rem; opacity:.85; margin-top:.3rem"></div></div>';
+    document.body.appendChild(el);
+  }
+  document.getElementById('loadingTitle').textContent = title || 'Loading...';
+  document.getElementById('loadingSub').textContent = sub || '';
+  el.style.display = 'flex';
+}
+function hideLoading(){
+  const el = document.getElementById('loadingOverlay');
+  if (el) el.style.display = 'none';
+}
+
+/* ═══ AUTO-IDENTIFY FROM LOCALSTORAGE ═══ */
 (async () => {
   if (!sb) return;
   try {
-    const { data: { session } } = await sb.auth.getSession();
-    if (session?.user) {
-      currentUser = session.user;
-      console.log('✅ Session:', currentUser.email);
-      updateAuthBadge();
-      await loadInvigilatorHalls(currentUser.email);
+    const saved = localStorage.getItem('invigilatorId');
+    if (saved) {
+      const ok = await identifyInvigilator(saved);
+      if (ok) {
+        updateAuthBadge();
+        console.log('✅ Auto-identified:', saved);
+      } else {
+        localStorage.removeItem('invigilatorId');
+      }
     }
-  } catch(e){ console.warn('Session:', e); }
+  } catch(e){ console.warn('Auto-identify:', e); }
 })();
 
 /* ═══════════════════════════════════════════════════════════
-   HALL LOADING (ഇൻവിജിലേറ്ററുടെ ഹാൾ കണ്ടെത്തൽ)
+   IDENTIFY INVIGILATOR (Email OR Phone — no password)
    ═══════════════════════════════════════════════════════════ */
-async function loadInvigilatorHalls(email){
-  if (!sb || !email) return;
-  assignedHalls = [];
-  currentHall = null;
+async function identifyInvigilator(identifier){
+  if (!sb || !identifier) return false;
+  const val = String(identifier).trim();
+  if (!val) return false;
+
+  const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+
   try {
-    const { data, error } = await sb
-      .from('exam_halls')
-      .select('*')
-      .eq('is_active', true)
-      .ilike('invigilator_email', email)
-      .order('hall_name');
+    let query;
 
-    if (error) { console.warn('Hall load:', error); }
-    assignedHalls = data || [];
-
-    if (assignedHalls.length === 1){
-      currentHall = assignedHalls[0];
-    } else if (assignedHalls.length > 1){
-      currentHall = assignedHalls[0];   // default ആദ്യത്തേത്
+    if (isEmail){
+      query = sb.from('exam_halls')
+        .select('*')
+        .eq('is_active', true)
+        .ilike('invigilator_email', val);
+    } else {
+      const phone10 = val.replace(/\D/g, '').slice(-10);
+      if (phone10.length < 10) return false;
+      query = sb.from('exam_halls')
+        .select('*')
+        .eq('is_active', true)
+        .ilike('invigilator_phone', `%${phone10}%`);
     }
+
+    const { data, error } = await query.order('hall_name');
+    if (error){ console.warn('Identify:', error); return false; }
+
+    // Phone case-ൽ exact last-10 match confirm ചെയ്യുക
+    let halls = data || [];
+    if (!isEmail){
+      const myPhone10 = val.replace(/\D/g, '').slice(-10);
+      halls = halls.filter(h =>
+        (h.invigilator_phone || '').replace(/\D/g, '').slice(-10) === myPhone10
+      );
+    }
+
+    if (!halls.length) return false;
+
+    currentInvigilator = val;
+    assignedHalls = halls;
+    currentHall = halls[0];
     updateHallBanner();
+    return true;
   } catch(e){
-    console.warn('loadInvigilatorHalls:', e);
+    console.warn('identifyInvigilator:', e);
+    return false;
   }
 }
 
+/* Identity screen-ൽ നിന്ന് submit */
+async function submitIdentity(){
+  const el = document.getElementById('invigilatorId');
+  const errEl = document.getElementById('identityErr');
+  const val = (el?.value || '').trim();
+
+  errEl.classList.remove('show');
+  errEl.textContent = '';
+
+  if (!val){
+    errEl.textContent = 'ഇമെയിൽ അല്ലെങ്കിൽ ഫോൺ നമ്പർ നൽകുക';
+    errEl.classList.add('show');
+    return;
+  }
+
+  showLoading('തിരയുന്നു...', 'ഹാൾ കണ്ടെത്തുന്നു');
+
+  const ok = await identifyInvigilator(val);
+  hideLoading();
+
+  if (!ok){
+    errEl.textContent = 'ഈ ഇമെയിൽ/ഫോൺ ഒരു ഹാളിനും അസൈൻ ചെയ്തിട്ടില്ല. Admin-നെ ബന്ധപ്പെടുക.';
+    errEl.classList.add('show');
+    return;
+  }
+
+  // localStorage-ൽ സേവ് — അടുത്ത തവണ auto
+  try { localStorage.setItem('invigilatorId', val); } catch(e){}
+  updateAuthBadge();
+  toast(`✅ സ്വാഗതം — ഹാൾ: ${currentHall?.hall_name || ''}`, 'success');
+  startScanner('attendance');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   HALL BANNER (fixed — no stray code)
+   ═══════════════════════════════════════════════════════════ */
 function updateHallBanner(){
   const banner = document.getElementById('hallBanner');
   const nameEl = document.getElementById('hallBannerName');
   const selEl  = document.getElementById('hallSelect');
   const modeHallInfo = document.getElementById('modeHallInfo');
-
   if (!banner) return;
 
-  if (!currentUser){
+  if (!currentInvigilator){
     banner.style.display = 'none';
     if (modeHallInfo) modeHallInfo.style.display = 'none';
     return;
@@ -742,7 +838,6 @@ function updateHallBanner(){
       const id = Number(selEl.value);
       currentHall = assignedHalls.find(h => h.id === id) || null;
       nameEl.textContent = currentHall ? currentHall.hall_name : '—';
-      // mode hall info-യും update ചെയ്യുക
       if (modeHallInfo){
         if (currentHall && assignedHalls.length){
           modeHallInfo.style.display = 'block';
@@ -764,22 +859,27 @@ function updateHallBanner(){
       modeHallInfo.style.display = 'none';
     }
   }
-} 
+}
+
+/* ═══ AUTH BADGE ═══ */
 function updateAuthBadge(){
   const badge = document.getElementById('authBadge');
   if(badge){
-    if(currentUser){
+    if(currentInvigilator){
       badge.className = 'auth-badge';
-      badge.innerHTML = `<i class="fas fa-check-circle"></i> <span>${escapeHtml(currentUser.email)}</span>`;
+      const label = currentInvigilator.length > 28
+        ? currentInvigilator.slice(0, 25) + '…'
+        : currentInvigilator;
+      badge.innerHTML = `<i class="fas fa-check-circle"></i> <span>${escapeHtml(label)}</span>`;
     } else {
       badge.className = 'auth-badge off';
-      badge.innerHTML = `<i class="fas fa-lock"></i> <span>Not logged in</span>`;
+      badge.innerHTML = `<i class="fas fa-user"></i> <span>Tap to identify</span>`;
     }
   }
-  // Header-ലെ logout button കാണിക്കുക/മറയ്ക്കുക
+  // Logout button toggle
   const logoutBtn = document.getElementById('logoutBtn');
   if (logoutBtn){
-    logoutBtn.classList.toggle('show', !!currentUser);
+    logoutBtn.classList.toggle('show', !!currentInvigilator);
   }
 }
 
@@ -799,70 +899,29 @@ function setMode(mode){
 }
 
 function requestAttendanceMode(){
-  if(currentUser){ startScanner('attendance'); return; }
-  document.getElementById('loginModal').classList.add('show');
-  setTimeout(() => document.getElementById('loginEmail').focus(), 250);
-}
-
-/* ═══ LOGIN ═══ */
-async function doLogin(){
-  if(!sb){ alert('Supabase not configured'); return; }
-  const email = document.getElementById('loginEmail').value.trim();
-  const password = document.getElementById('loginPassword').value;
-  const errEl = document.getElementById('loginErr');
-  errEl.classList.remove('show');
-
-  if(!email || !password){
-    errEl.textContent = 'Email + Password നൽകുക';
-    errEl.classList.add('show');
+  // Already identified → നേരിട്ട് scanner
+  if (currentInvigilator && assignedHalls.length > 0){
+    startScanner('attendance');
     return;
   }
-
-  try{
-    const { data, error } = await sb.auth.signInWithPassword({ email, password });
-    if(error) throw error;
-    currentUser = data.user;
-    console.log('✅ Logged in:', currentUser.email);
-    updateAuthBadge();
-    await loadInvigilatorHalls(currentUser.email);
-    closeLogin();
-    if (!assignedHalls.length){
-      toast('⚠ ഈ ഇമെയിലിന് ഹാൾ അസൈൻ ചെയ്തിട്ടില്ല.', 'error');
-      return;
-    }
-    toast(`✅ Login — ഹാൾ: ${currentHall?.hall_name || ''}`, 'success');
-    startScanner('attendance');
-  }catch(err){
-    console.error('Login:', err);
-    errEl.textContent = err.message || 'Login failed';
-    errEl.classList.add('show');
-  }
+  // Identity screen കാണിക്കുക
+  showScreen('screenIdentity');
+  setTimeout(() => {
+    const el = document.getElementById('invigilatorId');
+    if (el) el.focus();
+  }, 250);
 }
 
-function closeLogin(){
-  document.getElementById('loginModal').classList.remove('show');
-  document.getElementById('loginErr').classList.remove('show');
-  document.getElementById('loginPassword').value = '';
-}
-
-/* ═══ LOGOUT ═══ */
+/* ═══ LOGOUT / CLEAR IDENTITY ═══ */
 async function doLogout(){
-  if(!currentUser){ toast('ഇതിനകം logout ചെയ്തു', 'error'); return; }
-  if(!confirm('Logout ചെയ്ത് പുറത്തുപോകണോ?')) return;
-  await doLogoutConfirm();
-}
+  if (!currentInvigilator){ toast('ഇതിനകം ക്ലിയർ ചെയ്തു', 'error'); return; }
+  if (!confirm('Identity ക്ലിയർ ചെയ്യണോ?\nഅടുത്ത തവണ വീണ്ടും ഇമെയിൽ/ഫോൺ നൽകേണ്ടിവരും.')) return;
 
-async function doLogoutConfirm(){
-  try {
-    await stopScanner();
-  } catch(e){}
+  try { await stopScanner(); } catch(e){}
 
-  if (sb){
-    try { await sb.auth.signOut(); } catch(e){ console.warn('Signout:', e); }
-  }
+  try { localStorage.removeItem('invigilatorId'); } catch(e){}
 
-  // State reset
-  currentUser = null;
+  currentInvigilator = null;
   currentHall = null;
   assignedHalls = [];
   currentMode = 'verify';
@@ -871,18 +930,16 @@ async function doLogoutConfirm(){
   lastScanTime = 0;
   scanLock = false;
 
-  // UI reset
   updateAuthBadge();
   updateHallBanner();
   setMode('verify');
   showScreen('screenMode');
-  closeLogin();
 
-  toast('✅ Logout ചെയ്തു', 'success');
+  toast('✅ Identity ക്ലിയർ ചെയ്തു', 'success');
 }
 
 /* ═══ SCREENS ═══ */
-const SCREENS = ['screenMode','screenScan','screenManual','screenResult'];
+const SCREENS = ['screenIdentity','screenMode','screenScan','screenManual','screenResult'];
 function showScreen(id){
   SCREENS.forEach(s => {
     const el = document.getElementById(s);
@@ -1045,7 +1102,7 @@ async function verifyQrContinuous(qrData){
       return;
     }
 
-    if(currentUser){
+    if(currentInvigilator){
       if (!currentHall){
         showScanOverlay('mark-fail', { ...d, reason: 'ഹാൾ തിരഞ്ഞെടുത്തിട്ടില്ല' });
         await sleep(2200);
@@ -1058,7 +1115,7 @@ async function verifyQrContinuous(qrData){
           body: {
             applicationId: d.application_id,
             hallId: currentHall.id,
-            hallName: currentHall.hall_name
+            identifier: currentInvigilator
           }
         });
         if(markErr || !markData?.ok){
@@ -1264,7 +1321,7 @@ function renderResult(res, qrData){
   const isAdmin = res.isAdmin;
   const attended = d.exam_attended;
   const photo = d.photoUrl;
-  const canMark = currentMode === 'attendance' && currentUser && !attended;
+  const canMark = currentMode === 'attendance' && currentInvigilator && currentHall && !attended;
 
   const bannerClass = attended ? 'attended' : 'valid';
   const bannerIcon = attended ? 'fa-circle-check' : 'fa-shield-halved';
@@ -1341,9 +1398,11 @@ function renderResult(res, qrData){
           <div class="attendance-label">Attendance</div>
           <div class="attendance-value">⚠ ഹാജർ രേഖപ്പെടുത്തിയിട്ടില്ല</div>
           <div class="attendance-time" style="margin-top:.5rem">
-            ${currentMode === 'attendance' && !currentUser
-              ? 'ഹാജർ രേഖപ്പെടുത്താൻ Staff login ആവശ്യമാണ്'
-              : 'ഹാജർ രേഖപ്പെടുത്താൻ "Attendance" mode ഉപയോഗിക്കുക'}
+            ${currentMode === 'attendance' && !currentInvigilator
+              ? 'ഹാജർ രേഖപ്പെടുത്താൻ Identity നൽകണം'
+              : currentMode === 'attendance' && !currentHall
+                ? 'ഹാൾ തിരഞ്ഞെടുത്തിട്ടില്ല'
+                : 'ഹാജർ രേഖപ്പെടുത്താൻ "Attendance" mode ഉപയോഗിക്കുക'}
           </div>
         </div>
       `}
@@ -1358,7 +1417,7 @@ async function markAttendance(appId){
   if(!btn) return;
 
   if(!sb){ toast('Supabase not configured', 'error'); return; }
-  if(!currentUser){ toast('Login ആവശ്യമാണ്', 'error'); return; }
+  if(!currentInvigilator){ toast('ആദ്യം identify ചെയ്യുക', 'error'); return; }
 
   btn.disabled = true;
   btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> <span>രേഖപ്പെടുത്തുന്നു...</span>';
@@ -1375,7 +1434,7 @@ async function markAttendance(appId){
       body: {
         applicationId: appId,
         hallId: currentHall.id,
-        hallName: currentHall.hall_name
+        identifier: currentInvigilator
       }
     });
     if(error) throw error;
@@ -1402,7 +1461,8 @@ async function markAttendance(appId){
       const reasons = {
         already_marked: 'ഇതിനകം ഹാജർ രേഖപ്പെടുത്തിയിട്ടുണ്ട്',
         not_found: 'അപേക്ഷ കണ്ടെത്തിയില്ല',
-        unauthorized: 'Login ചെയ്യേണ്ടതുണ്ട്'
+        unauthorized: 'Identity ആവശ്യമാണ്',
+        not_assigned_to_hall: 'ഈ identifier ഈ ഹാളിന് അസൈൻ ചെയ്തിട്ടില്ല'
       };
       const reason = (data && data.reason) || 'unknown';
       toast(reasons[reason] || 'Error: ' + reason, 'error');
@@ -1459,7 +1519,7 @@ async function lookupManual(){
 
 /* ═══ SCAN NEXT ═══ */
 async function scanNext(){
-  if(currentMode === 'attendance' && !currentUser){
+  if(currentMode === 'attendance' && (!currentInvigilator || !currentHall)){
     showScreen('screenMode');
     return;
   }
