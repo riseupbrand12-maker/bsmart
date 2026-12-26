@@ -1001,18 +1001,18 @@ footer a{color:var(--accent); font-weight:700}
           </div>
         </div>
         <div class="field">
-          <label for="institution">4. പഠിക്കുന്ന സ്ഥാപനം <span class="en">Institution (ഉണ്ടെങ്കിൽ)</span></label>
+          <label for="institution">4. പഠിക്കുന്ന സ്ഥാപനം <span class="en">Institution</span></label>
           <input class="input" type="text" id="institution" name="institution" placeholder="ഇപ്പോൾ പഠിക്കുന്ന സ്ഥാപനം">
         </div>
       </div>
       <div class="field">
-        <label for="classInput">5. ക്ലാസ് <span class="en">Class (ഉണ്ടെങ്കിൽ)</span></label>
+        <label for="classInput">5. ക്ലാസ് <span class="en">Class</span></label>
         <select class="input" id="classInput" name="class_name">
           <option value="">—ക്ലാസ് —</option>
           <option value="Pre-KG">അങ്കണവാടി</option>
           <option value="LKG">LKG</option>
           <option value="UKG">UKG</option>
-          <option value="Other">Other</option>
+          <option value="Other">Pre KG</option>
         </select>
       </div>
     </div>
@@ -1803,7 +1803,6 @@ function buildConfirmationHtml(d){
       <div class="doc-note ml">
         <b>📌 പ്രധാന കുറിപ്പുകൾ:</b><br>
         • ഈ കൺഫർമേഷൻ സ്ലിപ്പ് സൂക്ഷിച്ച് വയ്ക്കുക<br>
-        • പരീക്ഷാ ദിവസം ഹാൾ ടിക്കറ്റ കൊണ്ടുവരിക<br>
         • സംശയങ്ങൾക്ക്: <b>${escapeHtml(CONFIG.PHONE)}</b>
       </div>
 
@@ -2021,9 +2020,7 @@ function buildHallTicketHtml(d, photoUrl){
       <div class="doc-note ml">
         <b>📌 നിർദ്ദേശങ്ങൾ:</b><br>
         • ഹാൾ ടിക്കറ്റ് പരീക്ഷാ ഹാളിലേക്ക് കൊണ്ടുവരിക<br>
-        • ആധാർ കാർഡിന്റെ ഒരു പകർപ്പ് കൊണ്ടുവരിക<br>
         • പരീക്ഷയ്ക്ക് 30 മിനിറ്റ് മുമ്പ് റിപ്പോർട്ട് ചെയ്യുക<br>
-        • ഇലക്ട്രോണിക് ഉപകരണങ്ങൾ അനുവദനീയമല്ല<br>
         • ബ്ലൂ/ബ്ലാക്ക് പേന മാത്രം ഉപയോഗിക്കുക<br>
         • QR കോഡ് സ്കാൻ ചെയ്ത് വിവരങ്ങൾ ഉറപ്പാക്കുക
       </div>
@@ -2085,7 +2082,7 @@ async function handleResult(e){
     const d = res.data;
     if(!isResultPublished(d)){
       msgEl.className = 'info-msg warn show';
-      msgEl.innerHTML = '<b>⏰ റിസൾട്ട് ഇനി പ്രഖ്യാപിച്ചിട്ടില്ല.</b><br>റിസൾട്ട് പ്രഖ്യാപിച്ച ശേഷം വീണ്ടും പരിശോധിക്കുക.';
+      msgEl.innerHTML = '<b>⏰ റിസൾട്ട് പ്രഖ്യാപിച്ചിട്ടില്ല.</b><br>റിസൾട്ട് പ്രഖ്യാപിച്ച ശേഷം വീണ്ടും പരിശോധിക്കുക.';
       return false;
     }
     out.innerHTML = buildResultHtml(d, d.photoUrl);
