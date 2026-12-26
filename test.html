@@ -968,7 +968,7 @@ footer a{color:var(--accent); font-weight:700}
         <div class="meta-chip" id="chipDate"><i class="fas fa-calendar-days"></i> 15 Jan 2027</div>
         <div class="meta-chip" id="chipDeadline"><i class="fas fa-hourglass-half"></i> Last: 10 Jan 2027</div>
         <div class="meta-chip" id="chipCenter"><i class="fas fa-location-dot"></i> ALP School Valambur W</div>
-        <div class="meta-chip" id="chipAge"><i class="fas fa-child-reaching"></i> Age 4–6 Years</div>
+        <div class="meta-chip" id="chipAge"><i class="fas fa-child-reaching"></i> Age — Years</div>
       </div>
     </div>
   </div>
@@ -1350,6 +1350,128 @@ let SETTINGS = {};
 let portalSettings = {};
 
 /* ═══════════════════════════════════════════════════════════
+   LOAD SETTINGS FROM portal_settings (admin panel auto-reflect)
+   ═══════════════════════════════════════════════════════════ */
+async function loadSettings(){
+  if (!sb) return;
+
+  try {
+    const { data, error } = await sb
+      .from('portal_settings')
+      .select('*');
+
+    if (error){
+      console.warn('portal_settings load error:', error);
+      applyAgeSettingsToUI(); // fallback 4–6 UI-ൽ കാണിക്കുക
+      return;
+    }
+    if (!data || !data.length){
+      console.warn('portal_settings empty — using fallback age');
+      applyAgeSettingsToUI();
+      return;
+    }
+
+    // 1) key/value row രൂപം + single-row flat columns — രണ്ടും ഒരുമിച്ച് handle
+    const map = {};
+    data.forEach(row => {
+      Object.keys(row).forEach(k => {
+        const lk = k.toLowerCase();
+        if (['id','created_at','updated_at'].includes(lk)) return;
+        const v = row[k];
+        if (v !== null && v !== undefined && v !== '') map[lk] = v;
+      });
+    });
+
+    // portalSettings variable sync (പഴയ code ഇത് ഉപയോഗിക്കുന്നുണ്ടെങ്കിൽ)
+    portalSettings = { ...portalSettings, ...map, rows: data };
+    SETTINGS = { ...SETTINGS, ...map };
+
+    const pick = (...keys) => {
+      for (const k of keys){
+        const lk = k.toLowerCase();
+        if (map[lk] !== undefined && map[lk] !== null && map[lk] !== '') return map[lk];
+      }
+      return null;
+    };
+
+    let minAge = parseInt(pick('min_age','age_min','minage','minimum_age','age_from','min','from_age','agemin'), 10);
+    let maxAge = parseInt(pick('max_age','age_max','maxage','maximum_age','age_to','max','to_age','agemax'), 10);
+
+    // 2) "4-6" / "4–6" പോലുള്ള single string
+    if (isNaN(minAge) || isNaN(maxAge)){
+      const rangeStr = pick('age_range','age_limit','age','allowed_age','age_group','agerange','age_limit_years');
+      if (rangeStr){
+        const m = String(rangeStr).match(/(\d+)\s*[-–—to]+\s*(\d+)/i);
+        if (m){
+          if (isNaN(minAge)) minAge = parseInt(m[1], 10);
+          if (isNaN(maxAge)) maxAge = parseInt(m[2], 10);
+        }
+      }
+    }
+
+    // 3) JSON value ഉദാ: {"min":4,"max":6} അല്ലെങ്കിൽ {"min_age":4,"max_age":6}
+    if (isNaN(minAge) || isNaN(maxAge)){
+      const jsonVal = pick('age_range','age_limit','age','config','settings','data','json','value');
+      if (jsonVal){
+        try {
+          const obj = typeof jsonVal === 'string' ? JSON.parse(jsonVal) : jsonVal;
+          if (obj && typeof obj === 'object'){
+            if (isNaN(minAge)){
+              const v = obj.min ?? obj.min_age ?? obj.minAge ?? obj.age_min ?? obj.ageMin ?? obj.from;
+              if (v !== undefined) minAge = parseInt(v, 10);
+            }
+            if (isNaN(maxAge)){
+              const v = obj.max ?? obj.max_age ?? obj.maxAge ?? obj.age_max ?? obj.ageMax ?? obj.to;
+              if (v !== undefined) maxAge = parseInt(v, 10);
+            }
+          }
+        } catch(_){}
+      }
+    }
+
+    if (!isNaN(minAge) && minAge >= 1) CONFIG.MIN_AGE = minAge;
+    if (!isNaN(maxAge) && maxAge >= 1) CONFIG.MAX_AGE = maxAge;
+
+    console.log(`✅ Age range loaded from portal_settings: ${CONFIG.MIN_AGE}–${CONFIG.MAX_AGE}`);
+    console.log('portal_settings parsed:', map);
+
+    applyAgeSettingsToUI();
+
+  } catch(e){
+    console.warn('loadSettings failed:', e);
+    applyAgeSettingsToUI();
+  }
+}
+
+/* ── Age settings UI-ൽ പ്രതിഫലിപ്പിക്കുക ── */
+function applyAgeSettingsToUI(){
+  // 1) Hero chip
+  const chipAge = document.getElementById('chipAge');
+  if (chipAge) {
+    chipAge.innerHTML = `<i class="fas fa-child-reaching"></i> Age ${CONFIG.MIN_AGE}–${CONFIG.MAX_AGE} Years`;
+  }
+
+  // 2) Hero sub text
+  const heroSub = document.getElementById('heroSub');
+  if (heroSub) {
+    heroSub.innerHTML = heroSub.innerHTML
+      .replace(/പ്രായം\s*\d+\s*[–-]\s*\d+\s*വയസ്സുള്ള/g,
+               `പ്രായം ${CONFIG.MIN_AGE}–${CONFIG.MAX_AGE} വയസ്സുള്ള`);
+  }
+
+  // 3) DOB bounds — function define ആയിട്ടുണ്ടെങ്കിൽ മാത്രം
+  if (typeof updateDobBounds === 'function') {
+    updateDobBounds();
+  }
+
+  // 4) നിലവിൽ DOB നൽകിയിട്ടുണ്ടെങ്കിൽ re-validate (const dobInput-ന് പകരം DOM query)
+  const dobEl = document.getElementById('dobInput');
+  if (dobEl && dobEl.value) {
+    dobEl.dispatchEvent(new Event('change'));
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
    SUPABASE CLIENT — variable "sb" (NOT "supabase")
    ═══════════════════════════════════════════════════════════ */
 let sb = null;
@@ -1449,17 +1571,17 @@ function updateDobBounds(){
   const exam = parseDate(CONFIG.EXAM_DATE);
   if (!exam) return;
 
-  // max DOB: exam - MIN_AGE years (also cap at today)
+  // Uses CONFIG.MIN_AGE / MAX_AGE — loadSettings()-ൽ update ചെയ്യുന്നു
   const maxDate = new Date(exam.getFullYear() - CONFIG.MIN_AGE, exam.getMonth(), exam.getDate());
   const today = new Date(); today.setHours(0,0,0,0);
   const maxDob = maxDate > today ? today : maxDate;
 
-  // min DOB: exam - (MAX_AGE + 1) years + 1 day
   const minDate = new Date(exam.getFullYear() - CONFIG.MAX_AGE - 1, exam.getMonth(), exam.getDate());
   minDate.setDate(minDate.getDate() + 1);
 
   dobInput.setAttribute('max', toISODate(maxDob));
   dobInput.setAttribute('min', toISODate(minDate));
+  console.log(`[DOB bounds] ${toISODate(minDate)} → ${toISODate(maxDob)}`);
 }
 
 if (dobInput) {
@@ -1478,6 +1600,7 @@ if (dobInput) {
       ageHint.textContent = `✓ പ്രായം: ${age.years} വയസ്സ് ${age.months} മാസം (ടെസ്റ്റ് ദിവസം)`;
     } else {
       ageHint.classList.add('err');
+      // CONFIG.MIN_AGE / MAX_AGE — loadSettings()-ൽ update ആയത് ഇവിടെ reflect ആകും
       ageHint.textContent = `✗ പ്രായം ${CONFIG.MIN_AGE}–${CONFIG.MAX_AGE} വയസ്സിനുള്ളിൽ ആയിരിക്കണം. നിലവിൽ: ${age.years} വയസ്സ്`;
     }
   });
@@ -1647,7 +1770,7 @@ if (appForm) {
     const age = calcAge(dobInput.value);
     if(!age || age.years < CONFIG.MIN_AGE || age.years > CONFIG.MAX_AGE){
       ageHint.className = 'age-hint err';
-      ageHint.textContent = `✗ പ്രായം ${CONFIG.MIN_AGE}–${CONFIG.MAX_AGE} വയസ്സ് ആയിരിക്കണം`;
+      ageHint.textContent = `✗ പ്രായം ${CONFIG.MIN_AGE}–${CONFIG.MAX_AGE} വയസ്സ് ആയിരിക്കണം (നിലവിൽ: ${age ? age.years : '?'} വയസ്സ്)`;
       ageHint.scrollIntoView({ behavior:'smooth', block:'center' });
       return;
     }
@@ -2619,6 +2742,26 @@ document.addEventListener('DOMContentLoaded', () => {
   loadPortalSettings();
   subscribeSettingsRealtime();
 });
+/* ═══ Auto-load settings AFTER all functions defined ═══ */
+(function initSettings(){
+  let tries = 0;
+  const maxTries = 20; // 10 സെക്കൻഡ് വരെ retry
+
+  async function tryLoad(){
+    tries++;
+    if (sb){
+      await loadSettings();
+      return;
+    }
+    if (tries < maxTries){
+      setTimeout(tryLoad, 500);
+    } else {
+      console.warn('⚠ Supabase not ready — settings not loaded, fallback 4–6');
+      applyAgeSettingsToUI();
+    }
+  }
+  tryLoad();
+})();
 </script>
 </body>
 </html>
