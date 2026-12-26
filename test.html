@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Poppins:wght@400;500;600;700;800&family=Anek+Malayalam:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
-<link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1..2/cropper.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
@@ -1371,15 +1371,12 @@ async function loadSettings(){
       return;
     }
 
-    // 1) key/value row രൂപം + single-row flat columns — രണ്ടും ഒരുമിച്ച് handle
+    // portal_settings = key/value rows ({ key: 'min_age', value: '4' })
     const map = {};
     data.forEach(row => {
-      Object.keys(row).forEach(k => {
-        const lk = k.toLowerCase();
-        if (['id','created_at','updated_at'].includes(lk)) return;
-        const v = row[k];
-        if (v !== null && v !== undefined && v !== '') map[lk] = v;
-      });
+      if (row.key !== undefined && row.key !== null) {
+        map[String(row.key).toLowerCase()] = row.value;
+      }
     });
 
     // portalSettings variable sync (പഴയ code ഇത് ഉപയോഗിക്കുന്നുണ്ടെങ്കിൽ)
@@ -1889,7 +1886,9 @@ if (appForm) {
     }catch(err){
       hideLoading();
       console.error(err);
-      alert(err.message || 'അപേക്ഷ സമർപ്പിക്കാൻ കഴിഞ്ഞില്ല');
+      setTimeout(() => {
+        alert(err.message || 'അപേക്ഷ സമർപ്പിക്കാൻ കഴിഞ്ഞില്ല');
+      }, 80);
     }
   });
 }
@@ -2742,26 +2741,19 @@ document.addEventListener('DOMContentLoaded', () => {
   loadPortalSettings();
   subscribeSettingsRealtime();
 });
-/* ═══ Auto-load settings AFTER all functions defined ═══ */
+/* ═══ Auto-load portal_settings after all functions ready ═══ */
 (function initSettings(){
   let tries = 0;
-  const maxTries = 20; // 10 സെക്കൻഡ് വരെ retry
-
   async function tryLoad(){
     tries++;
     if (sb){
       await loadSettings();
       return;
     }
-    if (tries < maxTries){
-      setTimeout(tryLoad, 500);
-    } else {
-      console.warn('⚠ Supabase not ready — settings not loaded, fallback 4–6');
-      applyAgeSettingsToUI();
-    }
+    if (tries < 20) setTimeout(tryLoad, 500);
+    else applyAgeSettingsToUI();
   }
   tryLoad();
 })();
-</script>
 </body>
 </html>
